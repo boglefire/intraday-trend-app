@@ -7,6 +7,9 @@ import { format, sub, startOfDay } from "date-fns";
 import type { NitiData, Series } from "@/lib/krx";
 import { SYMBOLS, findSymbol, type Group } from "@/lib/symbols";
 import { PRESETS, DEFAULT_PRESET, type NitiMode, type Preset } from "@/lib/presets";
+import type { NitiBasis } from "@/lib/niti";
+
+const BASIS_LABEL: Record<NitiBasis, string> = { original: "원래", intraday: "장중만", gap: "갭 포함" };
 import dynamic from "next/dynamic";
 
 // --- 아이콘 컴포넌트 ---
@@ -79,7 +82,7 @@ type ChartConfig = {
   asset: string;
   maPeriod: number;
   nitiMode: NitiMode;
-  gap: boolean;
+  basis: NitiBasis;
   data: NitiData[];
   loading: boolean;
   error: string | null;
@@ -89,10 +92,10 @@ type ChartConfig = {
 const GROUPS: Group[] = ["국내 선물", "해외 선물", "지수", "코인"];
 // 고른 차트 목록을 이 브라우저에 기억해 다음에 열 때 그대로 보여 줍니다.
 const SAVED_KEY = "intraday.charts.v1";
-type SavedChart = { asset: string; maPeriod: number; nitiMode: NitiMode; gap?: boolean };
+type SavedChart = { asset: string; maPeriod: number; nitiMode: NitiMode; basis?: NitiBasis; gap?: boolean };
 
 let nextChartId = 1;
-function toCharts(list: { asset: string; maPeriod?: number; nitiMode?: NitiMode; gap?: boolean }[]): ChartConfig[] {
+function toCharts(list: { asset: string; maPeriod?: number; nitiMode?: NitiMode; basis?: NitiBasis; gap?: boolean }[]): ChartConfig[] {
   return list
     .filter((c) => findSymbol(c.asset))
     .map((c) => ({
@@ -100,7 +103,7 @@ function toCharts(list: { asset: string; maPeriod?: number; nitiMode?: NitiMode;
       asset: c.asset,
       maPeriod: c.maPeriod ?? 20,
       nitiMode: c.nitiMode ?? "signed",
-      gap: c.gap ?? false,
+      basis: c.basis ?? (c.gap ? "gap" : "original"), // gap: 예전에 저장된 목록
       data: [],
       loading: true,
       error: null,
@@ -147,7 +150,7 @@ export default function Home() {
           endDate: end,
           maPeriod: String(chartConfig.maPeriod),
         });
-        if (chartConfig.gap) query.set("gap", "1");
+        if (chartConfig.basis !== "original") query.set("basis", chartConfig.basis);
         const response = await fetch(`/api/krx?${query}`, {
           signal: controller.signal,
         });
@@ -217,8 +220,8 @@ export default function Home() {
     setCharts(next);
     next.forEach((c) => fetchChartData(c, startDate, endDate));
   };
-  const toggleGap = (chart: ChartConfig) => {
-    const updated = { ...chart, gap: !chart.gap };
+  const setBasis = (chart: ChartConfig, basis: NitiBasis) => {
+    const updated = { ...chart, basis };
     setCharts((prev) => prev.map((c) => (c.id === chart.id ? updated : c)));
     fetchChartData(updated, startDate, endDate);
   };
@@ -260,7 +263,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!initialLoadDone.current) return;
-    const saved: SavedChart[] = charts.map(({ asset, maPeriod, nitiMode, gap }) => ({ asset, maPeriod, nitiMode, gap }));
+    const saved: SavedChart[] = charts.map(({ asset, maPeriod, nitiMode, basis }) => ({ asset, maPeriod, nitiMode, basis }));
     try {
       localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
     } catch {
@@ -462,8 +465,10 @@ export default function Home() {
                   나타냅니다. '상승·하락' 보기에서는 빨간 막대(위)가 상승한
                   날, 파란 막대(아래)가 하락한 날이고, '원래' 보기에서는
                   방향 없이 크기만 회색으로 보여 줍니다. 길수록 한 방향으로
-                  뚜렷하게 움직인 날입니다. '갭 포함'을 켜면 시가 대신 전날
-                  종가부터의 움직임(밤사이 뛴 폭 포함)으로 계산합니다.
+                  뚜렷하게 움직인 날입니다. 계산 방식은 세 가지입니다.
+                  '원래'는 (종가−시가) ÷ ATR, '장중만'은 (종가−시가) ÷ 평균(고가−저가)로
+                  분자·분모 모두 밤사이 갭을 빼고, '갭 포함'은 (종가−전날 종가) ÷ ATR로
+                  분자·분모 모두 갭을 넣습니다.
                 </li>
               </ul>
             </div>
@@ -477,13 +482,19 @@ export default function Home() {
                 <div className="flex items-start justify-between gap-3 mb-1">
                   <h3 className="text-xl font-semibold">
                     {findSymbol(chart.asset)?.label ?? chart.asset}
-                    {chart.gap && <span className="ml-2 text-sm font-normal text-muted-foreground">갭 포함</span>}
+                    {chart.basis !== "original" && <span className="ml-2 text-sm font-normal text-muted-foreground">{BASIS_LABEL[chart.basis]}</span>}
                   </h3>
                   <div className="flex shrink-0 gap-2">
-                  <label className="flex items-center gap-1 text-xs cursor-pointer select-none">
-                    <input type="checkbox" checked={chart.gap} onChange={() => toggleGap(chart)} />
-                    갭 포함
-                  </label>
+                  <select
+                    aria-label="NITI 계산 방식"
+                    value={chart.basis}
+                    onChange={(e) => setBasis(chart, e.target.value as NitiBasis)}
+                    className="h-7 text-xs"
+                  >
+                    {(Object.keys(BASIS_LABEL) as NitiBasis[]).map((b) => (
+                      <option key={b} value={b}>{BASIS_LABEL[b]}</option>
+                    ))}
+                  </select>
                   <div className="flex shrink-0 rounded-md border text-xs overflow-hidden" role="group" aria-label="NITI 막대 보기">
                     {([["signed", "상승·하락"], ["abs", "원래"]] as const).map(([m, label]) => (
                       <button

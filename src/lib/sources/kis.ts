@@ -26,7 +26,23 @@ function mustExist(code: string, now: Date): boolean {
   return y * 12 + m <= now.getUTCFullYear() * 12 + now.getUTCMonth() + 1;
 }
 
-async function contractBars(code: string, exchange: string, year: number, call: CallTool, now: Date): Promise<Bar[]> {
+// 한 월물은 두 해에 걸쳐 쓰입니다(예: GXMH26은 2025년 12월과 2026년 3월). 해마다 따로 받지 않도록
+// 월물의 전체 일봉을 한 번 받아 10분 동안 같은 프로세스 안에서 나눠 씁니다.
+const MEMO_MS = 10 * 60_000;
+const memos = new WeakMap<CallTool, Map<string, { at: number; p: Promise<Bar[]> }>>();
+function contractBarsShared(code: string, exchange: string, call: CallTool, now: Date): Promise<Bar[]> {
+  let memo = memos.get(call);
+  if (!memo) memos.set(call, (memo = new Map()));
+  const key = `${exchange}|${code}`;
+  const hit = memo.get(key);
+  if (hit && Date.now() - hit.at < MEMO_MS) return hit.p;
+  const p = contractBars(code, exchange, call, now);
+  memo.set(key, { at: Date.now(), p });
+  p.catch(() => memo!.delete(key)); // 실패는 남기지 않습니다
+  return p;
+}
+
+async function contractBars(code: string, exchange: string, call: CallTool, now: Date): Promise<Bar[]> {
   const bars: Bar[] = [];
   let indexKey = "";
   // 한 번에 40일까지만 옵니다(120을 청하면 그 120일 중 가장 오래된 40일만 줌). 최근부터 거슬러 받습니다.
@@ -54,7 +70,7 @@ async function contractBars(code: string, exchange: string, year: number, call: 
     }
     indexKey = String(d?.output1?.index_key ?? "").trim();
     const oldest = rows.map((r) => String(r.data_date ?? "").trim()).sort()[0];
-    if (!rows.length || !indexKey || !oldest || oldest < `${year}0101`) break;
+    if (!rows.length || !indexKey || !oldest) break; // 월물이 상장된 날까지 거슬러 받습니다
   }
   return bars;
 }
@@ -67,7 +83,7 @@ export async function loadKisYear(
   now: Date = new Date()
 ): Promise<Bar[]> {
   const codes = contractsFor(spec.product, spec.months, year);
-  const all = await Promise.all(codes.map((c) => contractBars(c, spec.exchange, year, call, now)));
+  const all = await Promise.all(codes.map((c) => contractBarsShared(c, spec.exchange, call, now)));
   const best = new Map<string, { key: number; bar: Bar }>();
   all.forEach((bars, i) => {
     const key = expiryKey(codes[i]);

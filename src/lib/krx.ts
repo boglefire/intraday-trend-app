@@ -1,7 +1,7 @@
 // 파일: src/lib/krx.ts — 종목 하나의 NITI 시계열을 만듭니다 (이름은 예전 API 경로 /api/krx 때문에 그대로).
 import { add, parse } from "date-fns";
 import type { Bar } from "./bars";
-import { computeNiti, windowFrom, type NitiPoint } from "./niti";
+import { computeNiti, windowFrom, type NitiBasis, type NitiPoint } from "./niti";
 import { runBacktest, type BacktestResult } from "./backtest";
 import { loadRange } from "./yearCache";
 import { hasSonbal } from "./sonbal";
@@ -55,26 +55,26 @@ export async function getSeries(
   startDateStr: string,
   endDateStr: string,
   maPeriod: number,
-  opts: { cache?: (fn: () => Promise<Bar[]>) => () => Promise<Bar[]>; loadYear?: (s: SymbolSpec, y: number) => Promise<Bar[]>; gap?: boolean } = {}
+  opts: { cache?: (fn: () => Promise<Bar[]>) => () => Promise<Bar[]>; loadYear?: (s: SymbolSpec, y: number) => Promise<Bar[]>; gap?: boolean; basis?: NitiBasis } = {}
 ): Promise<Series> {
   const { spec, bars, failedYears } = await getBars(id, startDateStr, endDateStr, maPeriod, opts);
-  const { points, nitiMean } = windowFrom(computeNiti(bars, ATR_PERIOD, maPeriod, { gap: opts.gap }), startDateStr);
+  const { points, nitiMean } = windowFrom(computeNiti(bars, ATR_PERIOD, maPeriod, { gap: opts.gap, basis: opts.basis }), startDateStr);
   return { points, nitiMean, failedYears, source: sourceLabel(spec) };
 }
 
-// 백테스트: 2020-01-02(가장 이른 자료)부터 오늘까지 한 종목, 갭 없음·갭 포함 둘 다. 날짜 목록은 빼고 돌려줍니다.
+// 백테스트: 2020-01-02(가장 이른 자료)부터 오늘까지 한 종목, 계산 방식 세 가지를 한 번 받은 자료로. 날짜 목록은 뺍니다.
 type Summary = Omit<BacktestResult, "days">;
 export async function getBacktest(
   id: string,
   maPeriod: number,
   today: string
-): Promise<{ plain: Summary; gap: Summary; source: string; failedYears: number[]; maPeriod: number }> {
+): Promise<Record<NitiBasis, Summary> & { source: string; failedYears: number[]; maPeriod: number }> {
   const { spec, bars, failedYears } = await getBars(id, "2020-01-02", today, maPeriod, {});
-  const one = (gap: boolean): Summary => {
-    const { days: _days, ...r } = runBacktest(computeNiti(bars, ATR_PERIOD, maPeriod, { gap }), bars, { gap });
+  const one = (basis: NitiBasis): Summary => {
+    const { days: _days, ...r } = runBacktest(computeNiti(bars, ATR_PERIOD, maPeriod, { basis }), bars, { gap: basis === "gap" });
     return r;
   };
-  return { plain: one(false), gap: one(true), source: sourceLabel(spec), failedYears, maPeriod };
+  return { original: one("original"), intraday: one("intraday"), gap: one("gap"), source: sourceLabel(spec), failedYears, maPeriod };
 }
 
 async function getBars(

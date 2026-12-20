@@ -1,7 +1,12 @@
 import type { Bar } from "./bars";
 
 // value: |종가-시가| ÷ ATR (방향 없는 강도), signed: (종가-시가) ÷ ATR (상승 +, 하락 -)
-// 갭 포함(gap)이면 시가 대신 전날 종가를 씁니다: 밤사이 뛴 폭까지 그날의 움직임으로 봅니다.
+// 계산 방식(basis):
+//   original: (종가-시가) ÷ ATR            분자는 갭 빠짐, 분모(ATR)는 갭 포함 — 원래 NITI
+//   intraday: (종가-시가) ÷ 평균(고가-저가)  분자·분모 모두 갭 빠짐 — 장중만
+//   gap:      (종가-전날 종가) ÷ ATR        분자·분모 모두 갭 포함
+// 분모는 모두 같은 Wilder 평활(20일)입니다.
+export type NitiBasis = "original" | "intraday" | "gap";
 export interface NitiPoint {
   time: string;
   close: number;
@@ -15,8 +20,9 @@ export function computeNiti(
   bars: Bar[],
   atrPeriod: number,
   maPeriod: number,
-  opts: { gap?: boolean } = {}
+  opts: { gap?: boolean; basis?: NitiBasis } = {}
 ): NitiPoint[] {
+  const basis: NitiBasis = opts.basis ?? (opts.gap ? "gap" : "original");
   const byDate = new Map<string, Bar>();
   for (const b of bars) byDate.set(b.date, b);
   const sorted = Array.from(byDate.values()).sort((a, b) =>
@@ -29,11 +35,10 @@ export function computeNiti(
     let atr: number | null = null;
     if (i > 0) {
       const prevClose = sorted[i - 1].close;
-      const tr = Math.max(
-        cur.high - cur.low,
-        Math.abs(cur.high - prevClose),
-        Math.abs(cur.low - prevClose)
-      );
+      const tr =
+        basis === "intraday"
+          ? cur.high - cur.low
+          : Math.max(cur.high - cur.low, Math.abs(cur.high - prevClose), Math.abs(cur.low - prevClose));
       trHistory.push(tr);
       if (i === atrPeriod - 1) {
         atr = trHistory.reduce((s, v) => s + v, 0) / atrPeriod;
@@ -43,7 +48,7 @@ export function computeNiti(
       }
     }
     prevAtr = atr;
-    const from = opts.gap && i > 0 ? sorted[i - 1].close : cur.open;
+    const from = basis === "gap" && i > 0 ? sorted[i - 1].close : cur.open;
     const body = cur.close - from;
     return {
       time: cur.date,

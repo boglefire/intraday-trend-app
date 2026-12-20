@@ -26,7 +26,9 @@ export async function GET(request: Request) {
   }
 
   try {
-    const series = await getSeries(asset, startDate, endDate, maPeriod, { gap: searchParams.get("gap") === "1" });
+    const b = searchParams.get("basis");
+    const basis = b === "intraday" || b === "gap" ? b : searchParams.get("gap") === "1" ? "gap" : "original";
+    const series = await getSeries(asset, startDate, endDate, maPeriod, { basis });
     // 받지 못한 해가 있으면 짧게만 담아 둡니다(곧 다시 시도).
     const maxAge = series.failedYears.length ? 60 : 3600;
     return NextResponse.json(series, {

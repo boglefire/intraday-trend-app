@@ -16,12 +16,13 @@ type Result = {
   move5DiffT: number;
   persistence: number;
 };
-type Both = { plain: Result; gap: Result; source: string; failedYears: number[] };
+type Both = { original: Result; intraday: Result; gap: Result; source: string; failedYears: number[] };
 type Cell = { status: "wait" | "ok" | "err"; r?: Both; err?: string };
 
 const GROUPS: Group[] = ["국내 선물", "해외 선물", "지수", "코인"];
 const VARIANTS = [
-  { key: "plain", label: "갭 없음" },
+  { key: "original", label: "원래" },
+  { key: "intraday", label: "장중만" },
   { key: "gap", label: "갭 포함" },
 ] as const;
 
@@ -50,8 +51,8 @@ export default function BacktestPage() {
     const jobs = SYMBOLS.map((s) => s.id);
     setCells(Object.fromEntries(jobs.map((id) => [id, { status: "wait" as const }])));
     let alive = true;
-    // 처음(저장 전)에는 한 종목이 수십~수백 번 시세를 부르므로 3종목씩만 동시에 계산합니다.
-    pool(jobs, 3, async (id) => {
+    // 처음(저장 전)에는 한 종목이 수십~수백 번 시세를 부르므로 4종목씩만 동시에 계산합니다.
+    pool(jobs, 4, async (id) => {
       const key = id;
       try {
         const q = new URLSearchParams({ asset: id, maPeriod: String(maPeriod) });
@@ -114,7 +115,7 @@ export default function BacktestPage() {
             <li><b>따라감</b>: 오늘 방향대로 다음 날도 움직인 크기(ATR 단위, +면 이어짐 · -면 되돌림)와 이어진 날의 비율.</li>
             <li><b>5일 이동</b>: 5거래일 뒤까지 종가가 움직인 거리(ATR 단위).</li>
             <li>t값이 <span className="text-green-700 font-semibold">2 이상</span>이거나 <span className="text-red-600 font-semibold">-2 이하</span>면 우연으로 보기 어려운 차이입니다. 수수료·슬리피지는 넣지 않았고, 매매 권유가 아닙니다.</li>
-            <li><b>갭 포함</b>은 하루의 움직임을 시가 대신 전날 종가부터 잽니다(밤사이 뛴 폭 포함). 다음 날 움직임도 같은 방식으로 잽니다.</li>
+            <li>계산 방식: <b>원래</b> (종가−시가)÷ATR · <b>장중만</b> (종가−시가)÷평균(고가−저가), 갭을 분자·분모 모두에서 뺌 · <b>갭 포함</b> (종가−전날 종가)÷ATR, 갭을 분자·분모 모두에 넣음. 다음 날 움직임도 같은 방식으로 잽니다(갭 포함만 종가→종가). 단위(ATR)는 각 방식의 분모입니다.</li>
           </ul>
           <div className="flex items-end gap-3 pt-2">
             <label className="text-xs">
@@ -126,7 +127,7 @@ export default function BacktestPage() {
           </div>
         </section>
 
-        <section className="grid md:grid-cols-2 gap-4">
+        <section className="grid md:grid-cols-3 gap-4">
           {summary.map((s) => (
             <div key={s.label} className="bg-background border rounded-lg p-4 text-sm">
               <h2 className="font-semibold mb-2">
@@ -172,9 +173,9 @@ export default function BacktestPage() {
                     const r = c?.r?.[v.key];
                     const missing = c?.r?.failedYears ?? [];
                     return (
-                      <tr key={`${s.id}${v.key}`} className={k === 1 ? "border-b" : ""}>
+                      <tr key={`${s.id}${v.key}`} className={k === VARIANTS.length - 1 ? "border-b" : ""}>
                         {k === 0 && (
-                          <td className="p-2 align-top" rowSpan={2}>
+                          <td className="p-2 align-top" rowSpan={VARIANTS.length}>
                             {s.label}
                             {missing.length > 0 && <div className="text-red-600">일부 기간 빠짐: {missing.join(", ")}년</div>}
                           </td>
