@@ -226,12 +226,27 @@ export async function getMarketDataAndNiti(
   const startDate = parse(startDateStr, "yyyy-MM-dd", new Date());
   const endDate = parse(endDateStr, "yyyy-MM-dd", new Date());
 
+  // ATR(20일)과 NITI MA(maPeriod일)가 시작일부터 채워지도록, 그만큼의 영업일을
+  // 시작일 앞에서 더 받아 계산한 뒤 잘라 냅니다. 영업일→달력일은 넉넉히 1.5배 + 15일.
+  const atrPeriod = 20;
+  const warmupDays = Math.ceil((atrPeriod + maPeriod) * 1.5) + 15;
+  const fetchStart = add(startDate, { days: -warmupDays });
+
   // endBasDt는 그날을 빼고 셉니다: 끝 날짜를 넣으려고 하루 더합니다.
   const rows = await fetchFuturesRows(
     product.like,
-    format(startDate, "yyyyMMdd"),
+    format(fetchStart, "yyyyMMdd"),
     format(add(endDate, { days: 1 }), "yyyyMMdd"),
     key
   );
-  return calculateNITI(frontMonth(rows, product.prefix), 20, maPeriod);
+  const all = calculateNITI(frontMonth(rows, product.prefix), atrPeriod, maPeriod);
+  const shown = all.filter((d) => d.time >= startDateStr);
+
+  // 평균선은 화면에 보이는 기간의 일일 NITI로 다시 계산합니다.
+  const values = shown
+    .map((d) => d.value)
+    .filter((v): v is number => v !== null);
+  const nitiMean =
+    values.length > 0 ? values.reduce((s, v) => s + v, 0) / values.length : null;
+  return shown.map((d) => ({ ...d, nitiMean }));
 }

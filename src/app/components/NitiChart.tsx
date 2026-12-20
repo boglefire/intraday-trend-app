@@ -127,6 +127,15 @@ const NitiChart: React.FC<{ data: NitiData[] }> = ({ data }) => {
           />
         )}
 
+        {/* 막대를 먼저 그려 선 뒤에 놓습니다 */}
+        <Bar
+          hide={hidden.value}
+          yAxisId="value"
+          dataKey="value"
+          name="일일 NITI"
+          fill="#9ca3af"
+          barSize={20}
+        />
         {/* --- 각 데이터를 해당 Y축에 할당, connectNulls로 초기 빈 값 처리 --- */}
         <Line
           hide={hidden.close}
@@ -149,14 +158,6 @@ const NitiChart: React.FC<{ data: NitiData[] }> = ({ data }) => {
           strokeWidth={2}
           dot={false}
           connectNulls={false}
-        />
-        <Bar
-          hide={hidden.value}
-          yAxisId="value"
-          dataKey="value"
-          name="일일 NITI"
-          fill="#9ca3af"
-          barSize={20}
         />
       </ComposedChart>
     </ResponsiveContainer>
