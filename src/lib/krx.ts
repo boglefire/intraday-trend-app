@@ -1,6 +1,8 @@
 // 파일: src/lib/krx.ts (최종 수정본)
 
 import { format, add, parse } from "date-fns";
+import type { Bar } from "./bars";
+import { computeNiti, windowFrom } from "./niti";
 
 export interface MarketData {
   TRD_DD: string;
@@ -13,7 +15,8 @@ export interface MarketData {
 export interface NitiData {
   time: string;
   close: number;
-  value: number | null; // 일일 NITI
+  value: number | null; // 일일 NITI (방향 없는 강도)
+  signed: number | null; // 상승 +, 하락 -
   ma: number | null; // NITI MA
   nitiMean: number | null; // NITI 평균값
 }
@@ -152,85 +155,14 @@ function frontMonth(rows: FuturesRow[], prefix: string): MarketData[] {
   }));
 }
 
-function calculateNITI(
-  data: MarketData[],
-  atrPeriod = 20,
-  maPeriod = 20
-): NitiData[] {
-  if (data.length === 0) return [];
-
-  const parsedData = data
-    .map((d) => ({
-      date: parse(d.TRD_DD.split(" ")[0], "yyyy/MM/dd", new Date()),
-      close: parseFloat(d.TDD_CLSPRC.replace(/,/g, "")),
-      open: parseFloat(d.TDD_OPNPRC.replace(/,/g, "")),
-      high: parseFloat(d.TDD_HGPRC.replace(/,/g, "")),
-      low: parseFloat(d.TDD_LWPRC.replace(/,/g, "")),
-    }))
-    .sort((a, b) => a.date.getTime() - b.date.getTime());
-
-  let trHistory: number[] = [];
-  // Wilder smoothing needs the previous day's ATR, which parsedData does not
-  // hold: carry it across iterations.
-  let prevAtr: number | null = null;
-  const calculated = parsedData.map((current, i, all) => {
-    if (i === 0) return { ...current, tr: 0, atr: null, niti: null };
-
-    const high = current.high;
-    const low = current.low;
-    const prevClose = all[i - 1].close;
-    const tr = Math.max(
-      high - low,
-      Math.abs(high - prevClose),
-      Math.abs(low - prevClose)
-    );
-    trHistory.push(tr);
-
-    let atr: number | null = null;
-    if (i >= atrPeriod - 1) {
-      if (i === atrPeriod - 1) {
-        atr = trHistory.reduce((sum, val) => sum + val, 0) / atrPeriod;
-      } else if (prevAtr) {
-        atr = (prevAtr * (atrPeriod - 1) + tr) / atrPeriod;
-      }
-    }
-    prevAtr = atr;
-
-    const niti = atr ? Math.abs(current.close - current.open) / atr : null;
-    return { ...current, tr, atr, niti };
-  });
-
-  // ★★★ NITI 평균값 계산 로직 ★★★
-  const allNitiValues = calculated
-    .map((d) => d.niti)
-    .filter((n) => n !== null) as number[];
-  const nitiMean =
-    allNitiValues.length > 0
-      ? allNitiValues.reduce((sum, val) => sum + val, 0) / allNitiValues.length
-      : null;
-
-  return calculated.map((current, i, all) => {
-    let ma: number | null = null;
-    // 최근 maPeriod일만 봅니다 (전체를 매번 자르지 않음).
-    const validNitiInWindow = all
-      .slice(Math.max(0, i - maPeriod + 1), i + 1)
-      .map((d) => d.niti)
-      .filter((n) => n !== null);
-
-    if (validNitiInWindow.length === maPeriod) {
-      ma =
-        validNitiInWindow.reduce((sum, val) => sum + (val as number), 0) /
-        maPeriod;
-    }
-
-    return {
-      time: format(current.date, "yyyy-MM-dd"),
-      close: current.close,
-      value: current.niti,
-      ma: ma,
-      nitiMean: nitiMean,
-    };
-  });
+function toBars(rows: MarketData[]): Bar[] {
+  return rows.map((d) => ({
+    date: format(parse(d.TRD_DD.split(" ")[0], "yyyy/MM/dd", new Date()), "yyyy-MM-dd"),
+    open: parseFloat(d.TDD_OPNPRC.replace(/,/g, "")),
+    high: parseFloat(d.TDD_HGPRC.replace(/,/g, "")),
+    low: parseFloat(d.TDD_LWPRC.replace(/,/g, "")),
+    close: parseFloat(d.TDD_CLSPRC.replace(/,/g, "")),
+  }));
 }
 
 export async function getMarketDataAndNiti(
@@ -261,14 +193,7 @@ export async function getMarketDataAndNiti(
     add(endDate, { days: 1 }),
     key
   );
-  const all = calculateNITI(frontMonth(rows, product.prefix), atrPeriod, maPeriod);
-  const shown = all.filter((d) => d.time >= startDateStr);
-
-  // 평균선은 화면에 보이는 기간의 일일 NITI로 다시 계산합니다.
-  const values = shown
-    .map((d) => d.value)
-    .filter((v): v is number => v !== null);
-  const nitiMean =
-    values.length > 0 ? values.reduce((s, v) => s + v, 0) / values.length : null;
-  return shown.map((d) => ({ ...d, nitiMean }));
+  const all = computeNiti(toBars(frontMonth(rows, product.prefix)), atrPeriod, maPeriod);
+  const { points, nitiMean } = windowFrom(all, startDateStr);
+  return points.map((p) => ({ ...p, nitiMean }));
 }
