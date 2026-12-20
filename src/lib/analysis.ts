@@ -34,7 +34,7 @@ const quantile = (vals: number[], p: number) => {
   return s.length ? s[Math.floor(p * (s.length - 1))] : NaN;
 };
 
-export function analyze(bars: Bar[], maPeriod: number): Analysis {
+export function analyze(bars: Bar[], maPeriod: number, bases: readonly NitiBasis[] = NITI_BASES): Analysis {
   const pts = computeNiti(bars, 20, maPeriod, { basis: "original" });
   const byDate = new Map(bars.map((b) => [b.date, b]));
   const rows = pts
@@ -68,7 +68,7 @@ export function analyze(bars: Bar[], maPeriod: number): Analysis {
       return hist.length < MIN_HISTORY ? null : v >= median(hist);
     });
   };
-  const regimes = Object.fromEntries(NITI_BASES.map((b) => [b, b === "original" ? reg : regimeOf(b)])) as Record<NitiBasis, (boolean | null)[]>;
+  const regimes = Object.fromEntries(bases.map((b) => [b, b === "original" ? reg : regimeOf(b)])) as Partial<Record<NitiBasis, (boolean | null)[]>>;
   const brQ = [0.2, 0.4, 0.6, 0.8].map((p) => quantile(rows.map((r) => r.br), p));
   const erLo = quantile(er.map((v) => v ?? NaN), 1 / 3), erHi = quantile(er.map((v) => v ?? NaN), 2 / 3);
 
@@ -102,8 +102,8 @@ export function analyze(bars: Bar[], maPeriod: number): Analysis {
       if (e !== null && e < erLo) add(`mom_erlo_h${H}`, i, H, mom);
     }
     add(`mom_all_h20_${half}`, i, 20, mom);
-    for (const b of NITI_BASES) {
-      const g = regimes[b][i];
+    for (const b of bases) {
+      const g = regimes[b]![i];
       if (g === null) continue;
       for (const H of [5, 20]) add(`mom_${b}_${g ? "hi" : "lo"}_h${H}`, i, H, mom);
       if (g) add(`mom_${b}_hi_h20_${half}`, i, 20, mom);

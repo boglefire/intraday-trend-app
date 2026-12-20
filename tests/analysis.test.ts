@@ -40,3 +40,14 @@ test("every basis gets its own momentum filter cells", () => {
     assert.ok(hi + lo > 0, b);
   }
 });
+
+test("only the asked bases get filter cells (the rest are computed on demand)", () => {
+  const bars: Bar[] = Array.from({ length: 500 }, (_, i) => {
+    const o = 100 + i + (i % 7 === 0 ? 3 : 0);
+    return { date: day(i), open: o, high: o + 2 + (i % 5), low: o - 1 - (i % 3), close: o + (i % 4) - 1 };
+  });
+  const r = analyze(bars, 20, ["original", "trendday", "gap"]);
+  assert.ok(r.cells["mom_trendday_hi_h20"] || r.cells["mom_trendday_lo_h20"]);
+  assert.equal(r.cells["mom_body_hi_h20"], undefined);
+  assert.equal(r.cells["mom_body_lo_h20"], undefined);
+});

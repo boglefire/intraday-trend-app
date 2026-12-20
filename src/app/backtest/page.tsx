@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { NitiBasis } from "@/lib/niti";
 import type { Analysis } from "@/lib/analysis";
 import AnalysisSection from "./Analysis";
@@ -19,7 +19,8 @@ type Result = {
   move5DiffT: number;
   persistence: number;
 };
-type Both = Record<NitiBasis, Result> & { analysis: Analysis; source: string; failedYears: number[] };
+// 기본 응답에는 원래·추세일만·갭 포함만 있고, extra=1로 받으면 나머지 4가지도 들어 있습니다.
+type Both = Partial<Record<NitiBasis, Result>> & { analysis: Analysis; bases?: NitiBasis[]; source: string; failedYears: number[] };
 type Cell = { status: "wait" | "ok" | "err"; r?: Both; err?: string };
 
 const GROUPS: Group[] = ["국내 선물", "해외 선물", "지수", "코인"];
@@ -56,17 +57,22 @@ export default function BacktestPage() {
   const [run, setRun] = useState(0);
   const [cells, setCells] = useState<Record<string, Cell>>({});
   const [showAll, setShowAll] = useState(false);
+  // '더 보기'를 열거나 다른 계산 방식을 볼 때만 나머지 4가지를 계산해 받아 옵니다.
+  const [extra, setExtra] = useState(false);
+  const lastRun = useRef(-1);
   const VARIANTS = showAll ? ALL_VARIANTS : ALL_VARIANTS.slice(0, 1);
 
   useEffect(() => {
     const jobs = SYMBOLS.map((s) => s.id);
-    setCells(Object.fromEntries(jobs.map((id) => [id, { status: "wait" as const }])));
+    // 다시 계산할 때만 표를 비웁니다. extra를 켤 때는 있던 결과를 두고 받는 대로 바꿉니다.
+    if (lastRun.current !== run) setCells(Object.fromEntries(jobs.map((id) => [id, { status: "wait" as const }])));
+    lastRun.current = run;
     let alive = true;
     // 처음(저장 전)에는 한 종목이 수십~수백 번 시세를 부르므로 4종목씩만 동시에 계산합니다.
     pool(jobs, 4, async (id) => {
       const key = id;
       try {
-        const q = new URLSearchParams({ asset: id, maPeriod: String(maPeriod) });
+        const q = new URLSearchParams({ asset: id, maPeriod: String(maPeriod), ...(extra ? { extra: "1" } : {}) });
         const res = await fetch(`/api/backtest?${q}`);
         const body = await res.json();
         if (!res.ok) throw new Error(body.details || body.error || `HTTP ${res.status}`);
@@ -78,7 +84,7 @@ export default function BacktestPage() {
     return () => {
       alive = false;
     };
-  }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [run, extra]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const done = Object.values(cells).filter((c) => c.status !== "wait").length;
   const total = Object.keys(cells).length;
@@ -88,7 +94,7 @@ export default function BacktestPage() {
       VARIANTS.map((v) => {
         const both = SYMBOLS.map((s) => cells[s.id]?.r).filter((r): r is Both => !!r);
         // 빠진 해가 있는 종목은 요약에서 뺍니다(표에는 표시).
-        const rs = both.filter((b) => b.failedYears.length === 0).map((b) => b[v.key]).filter((r) => r.n > 0);
+        const rs = both.filter((b) => b.failedYears.length === 0).map((b) => b[v.key]).filter((r): r is Result => !!r && r.n > 0);
         const count = (f: (r: Result) => boolean) => rs.filter(f).length;
         return {
           ...v,
@@ -136,7 +142,7 @@ export default function BacktestPage() {
             <button onClick={() => setRun((r) => r + 1)} className="bg-primary text-primary-foreground px-3 h-8 rounded-md text-sm">다시 계산</button>
             <span className="text-xs text-muted-foreground">{done}/{total} 완료</span>
             <label className="text-xs flex items-center gap-1 cursor-pointer select-none ml-auto">
-              <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
+              <input type="checkbox" checked={showAll} onChange={(e) => { setShowAll(e.target.checked); if (e.target.checked) setExtra(true); }} />
               추가 옵션: 다른 계산 방식도 보기
             </label>
           </div>
@@ -156,6 +162,8 @@ export default function BacktestPage() {
         <AnalysisSection
           items={SYMBOLS.map((s) => cells[s.id]?.r).filter((r): r is Both => !!r && r.failedYears.length === 0 && !!r.analysis)}
           maPeriod={maPeriod}
+          extraLoaded={SYMBOLS.every((s) => { const c = cells[s.id]; return c?.status !== "ok" || (c.r?.bases ?? []).includes("body"); })}
+          onNeedExtra={() => setExtra(true)}
         />
 
         <details className="bg-background border rounded-lg">
@@ -219,7 +227,9 @@ export default function BacktestPage() {
                           <td colSpan={11} className="p-1 text-muted-foreground">계산 중…</td>
                         ) : c.status === "err" ? (
                           <td colSpan={11} className="p-1 text-red-600">{c.err}</td>
-                        ) : r && r.n > 0 ? (
+                        ) : !r ? (
+                          <td colSpan={11} className="p-1 text-muted-foreground">계산 중… (다른 계산 방식은 켤 때 계산합니다)</td>
+                        ) : r.n > 0 ? (
                           <>
                             <td className="p-1 text-center whitespace-nowrap">{r.from?.slice(0, 7)}~ / {r.n}</td>
                             <td className="p-1 text-center">{f2(r.persistence)}</td>

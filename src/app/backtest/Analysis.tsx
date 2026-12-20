@@ -56,7 +56,7 @@ function Table({ title, note, cols, rows, items }: { title: string; note?: strin
   );
 }
 
-export default function AnalysisSection({ items, maPeriod }: { items: Item[]; maPeriod: number }) {
+export default function AnalysisSection({ items, maPeriod, extraLoaded, onNeedExtra }: { items: Item[]; maPeriod: number; extraLoaded: boolean; onNeedExtra: () => void }) {
   if (!items.length) return null;
   const vol = (k: string) => {
     const cs = items.map((x) => x.analysis.corr[k]).filter((v): v is number => v !== null && v !== undefined);
@@ -114,11 +114,11 @@ export default function AnalysisSection({ items, maPeriod }: { items: Item[]; ma
         rows={basisRows([["원래", "original"], ["추세일만", "trendday"], ["갭 포함", "gap"]])}
         items={items}
       />
-      <details className="bg-background border rounded-lg">
+      <details className="bg-background border rounded-lg" onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && onNeedExtra()}>
         <summary className="cursor-pointer p-4 text-sm font-semibold">더 보기: 의미가 적은 분석 (계산 방식 4가지, 깔끔한 날 5단계, 그 밖의 변동성 예측)</summary>
         <div className="p-4 pt-0 space-y-4">
           <Table
-            title="5-2. 나머지 계산 방식 (장중만·강도×깔끔함·몸통 비율·꼬리 차감)"
+            title={`5-2. 나머지 계산 방식 (장중만·강도×깔끔함·몸통 비율·꼬리 차감)${extraLoaded ? "" : " — 계산 중…"}`}
             note="장중만·강도×깔끔함은 원래와 거의 같은 정보, 몸통 비율·꼬리 차감은 높은/낮은 시기 차이가 작아 필터로 쓸모가 적었습니다."
             cols={COLS5}
             rows={basisRows([["장중만", "intraday"], ["강도×깔끔함", "clean"], ["몸통 비율", "body"], ["꼬리 차감", "wick"]])}

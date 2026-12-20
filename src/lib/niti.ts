@@ -13,6 +13,9 @@ import type { Bar } from "./bars";
 //   trendday: 시가가 범위 하위 20%·종가가 상위 20%(하락은 반대)인 추세일만 (종가-시가) ÷ ATR, 나머지 0
 export const NITI_BASES = ["original", "intraday", "gap", "body", "clean", "wick", "trendday"] as const;
 export type NitiBasis = (typeof NITI_BASES)[number];
+// 검증(2026-12-21)에서 의미가 있던 방식은 늘 계산하고, 나머지는 화면에서 '더 보기'를 열 때만 계산합니다.
+export const MAIN_BASES: NitiBasis[] = ["original", "trendday", "gap"];
+export const MORE_BASES: NitiBasis[] = ["intraday", "clean", "body", "wick"];
 export const isNitiBasis = (v: unknown): v is NitiBasis => NITI_BASES.includes(v as NitiBasis);
 
 function signedFor(basis: NitiBasis, cur: Bar, prevClose: number | null, atr: number): number {

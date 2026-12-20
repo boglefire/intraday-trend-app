@@ -14,7 +14,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Invalid maPeriod", details: "MA 주기는 1~250 사이여야 합니다." }, { status: 400 });
   }
   try {
-    const r = await getBacktest(asset, maPeriod, format(new Date(), "yyyy-MM-dd"));
+    // extra=1: '더 보기'의 계산 방식 4가지까지 함께 계산합니다.
+    const r = await getBacktest(asset, maPeriod, format(new Date(), "yyyy-MM-dd"), { extra: searchParams.get("extra") === "1" });
     return NextResponse.json(r, {
       headers: { "Cache-Control": `public, s-maxage=${r.failedYears.length ? 60 : 3600}, stale-while-revalidate=86400` },
     });

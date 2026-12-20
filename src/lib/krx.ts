@@ -1,7 +1,7 @@
 // 파일: src/lib/krx.ts — 종목 하나의 NITI 시계열을 만듭니다 (이름은 예전 API 경로 /api/krx 때문에 그대로).
 import { add, parse } from "date-fns";
 import type { Bar } from "./bars";
-import { computeNiti, windowFrom, NITI_BASES, type NitiBasis, type NitiPoint } from "./niti";
+import { computeNiti, windowFrom, MAIN_BASES, NITI_BASES, type NitiBasis, type NitiPoint } from "./niti";
 import { analyze, type Analysis } from "./analysis";
 import { annotate, REGIME_LOOKBACK, type Annotated } from "./annotate";
 import { runBacktest, type BacktestResult } from "./backtest";
@@ -71,15 +71,18 @@ type Summary = Omit<BacktestResult, "days">;
 export async function getBacktest(
   id: string,
   maPeriod: number,
-  today: string
-): Promise<Record<NitiBasis, Summary> & { analysis: Analysis; source: string; failedYears: number[]; maPeriod: number }> {
+  today: string,
+  opts: { extra?: boolean } = {}
+): Promise<Partial<Record<NitiBasis, Summary>> & { analysis: Analysis; bases: NitiBasis[]; source: string; failedYears: number[]; maPeriod: number }> {
   const { spec, bars, failedYears } = await getBars(id, "2020-01-02", today, maPeriod, {});
   const one = (basis: NitiBasis): Summary => {
     const { days: _days, ...r } = runBacktest(computeNiti(bars, ATR_PERIOD, maPeriod, { basis }), bars, { gap: basis === "gap" });
     return r;
   };
-  const all = Object.fromEntries(NITI_BASES.map((b) => [b, one(b)])) as Record<NitiBasis, Summary>;
-  return { ...all, analysis: analyze(bars, maPeriod), source: sourceLabel(spec), failedYears, maPeriod };
+  // 기본은 의미 있던 3가지만, extra면 7가지 모두 계산합니다.
+  const bases = opts.extra ? [...NITI_BASES] : MAIN_BASES;
+  const all = Object.fromEntries(bases.map((b) => [b, one(b)])) as Partial<Record<NitiBasis, Summary>>;
+  return { ...all, analysis: analyze(bars, maPeriod, bases), bases, source: sourceLabel(spec), failedYears, maPeriod };
 }
 
 async function getBars(
