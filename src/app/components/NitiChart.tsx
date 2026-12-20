@@ -14,6 +14,8 @@ import {
   Tooltip,
   Legend,
   ReferenceLine,
+  ReferenceArea,
+  Scatter,
   Cell,
 } from "recharts";
 import type { NitiData } from "@/lib/krx";
@@ -31,7 +33,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         <p className="font-bold text-foreground">{`날짜: ${label}`}</p>
         {payload.map(
           (pld: any) =>
-            pld.value !== null && (
+            pld.value !== null && pld.value !== undefined && (
               <p
                 key={pld.dataKey}
                 style={{ color: pld.stroke || pld.fill }}
@@ -41,6 +43,8 @@ const CustomTooltip = ({ active, payload, label }: any) => {
               </p>
             )
         )}
+        {payload[0]?.payload?.regime === true && <p className="text-xs text-amber-700">추세 시기</p>}
+        {payload[0]?.payload?.td ? <p className="text-xs">추세일 ({payload[0].payload.td > 0 ? "상승" : "하락"})</p> : null}
       </div>
     );
   }
@@ -54,6 +58,8 @@ const NitiChart: React.FC<{ data: NitiData[]; mode?: "signed" | "abs" }> = ({ da
     ma: false,
     signed: false,
     value: false,
+    er: false,
+    tdMark: false,
   });
 
   const handleLegendClick = (o: any) => {
@@ -74,15 +80,26 @@ const NitiChart: React.FC<{ data: NitiData[]; mode?: "signed" | "abs" }> = ({ da
     );
   };
 
-  // 데이터에서 평균값 가져오기
-  const nitiMean = data?.[0]?.nitiMean;
   // 막대 축은 0을 가운데 두고 위아래 같은 폭으로
   const barMax = Math.max(0.01, ...data.map((d) => Math.abs((abs ? d.value : d.signed) ?? 0)));
+  // 추세일 표시: 그날 막대 끝 조금 바깥에 점을 찍습니다.
+  const rows = data.map((d) => {
+    const v = abs ? d.value : d.signed;
+    return { ...d, tdMark: d.td && v !== null ? v + Math.sign(abs ? 1 : v || 1) * barMax * 0.08 : null };
+  });
+  // 추세 시기(지표 검증과 같은 기준)를 이어진 구간으로 묶어 배경을 칠합니다.
+  const spans: { x1: string; x2: string }[] = [];
+  for (let i = 0; i < data.length; i++) {
+    if (data[i].regime !== true) continue;
+    const s = i;
+    while (i + 1 < data.length && data[i + 1].regime === true) i++;
+    spans.push({ x1: data[s].time, x2: data[i].time });
+  }
 
   return (
     <ResponsiveContainer width="100%" height={400}>
       <ComposedChart
-        data={data}
+        data={rows}
         margin={{ top: 5, right: 30, left: 10, bottom: 5 }}
       >
         <CartesianGrid stroke="#e5e7eb" strokeDasharray="3 3" />
@@ -121,23 +138,11 @@ const NitiChart: React.FC<{ data: NitiData[]; mode?: "signed" | "abs" }> = ({ da
           hide={true}
           domain={abs ? [0, barMax] : [-barMax, barMax]}
         />
+        <YAxis yAxisId="er" orientation="right" hide={true} domain={[0, 1]} />
+        {spans.map((s) => (
+          <ReferenceArea key={s.x1} yAxisId="value" x1={s.x1} x2={s.x2} fill="#f59e0b" fillOpacity={0.08} strokeOpacity={0} ifOverflow="extendDomain" />
+        ))}
         {!abs && <ReferenceLine y={0} yAxisId="value" stroke="#d1d5db" />}
-
-        {/* 평균값 기준선 (NITI MA 축 기준) */}
-        {typeof nitiMean === "number" && !isNaN(nitiMean) && (
-          <ReferenceLine
-            y={nitiMean}
-            yAxisId="ma"
-            label={{
-              value: `NITI 평균 (${nitiMean.toFixed(2)})`,
-              position: "insideTopLeft",
-              fill: "#ef4444",
-              fontSize: 12,
-            }}
-            stroke="#ef4444"
-            strokeDasharray="4 4"
-          />
-        )}
 
         {/* 막대를 먼저 그려 선 뒤에 놓습니다 */}
         {abs ? (
@@ -174,6 +179,28 @@ const NitiChart: React.FC<{ data: NitiData[]; mode?: "signed" | "abs" }> = ({ da
           strokeWidth={2}
           dot={false}
           connectNulls={false}
+        />
+        <Line
+          hide={hidden.er}
+          yAxisId="er"
+          type="monotone"
+          dataKey="er"
+          name="효율비(20일)"
+          stroke="#0d9488"
+          strokeWidth={1.5}
+          strokeDasharray="4 3"
+          dot={false}
+          connectNulls={false}
+        />
+        <Scatter
+          hide={hidden.tdMark}
+          yAxisId="value"
+          dataKey="tdMark"
+          name="추세일"
+          fill="#111827"
+          legendType="diamond"
+          isAnimationActive={false}
+          shape={(p: any) => (p.cx == null || p.cy == null ? <g /> : <path d={`M${p.cx},${p.cy - 3.5}L${p.cx + 3},${p.cy}L${p.cx},${p.cy + 3.5}L${p.cx - 3},${p.cy}Z`} fill="#111827" />)}
         />
         <Line
           hide={hidden.ma}

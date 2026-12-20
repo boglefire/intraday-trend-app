@@ -21,6 +21,11 @@ const BASIS_LABEL: Record<NitiBasis, string> = {
 // 장중만·갭 포함은 추가 옵션입니다. 2020-01~2026-12 36종목 백테스트(/backtest)에서 장중만은 원래와 거의 같고
 // 갭 포함은 추세 지속 신호가 더 약해, 기본 화면은 '원래'만 보여 줍니다. 켜 두면 차트마다 계산 방식을 고를 수 있습니다.
 const SHOW_BASIS_KEY = "intraday.showBasis.v1";
+// 검증(2026-12-21, 36종목)에서 의미가 있던 방식: 원래(추세 추종 필터로 가장 잘 가름), 추세일만(그날 신호로 가장 안정),
+// 갭 포함(효율비와 겹칠 때 가장 좋음, 다만 뒤 기간에 약해짐). 나머지는 '더 보기'로 둡니다:
+// 장중만(원래와 거의 같음), 강도×깔끔함(원래와 시기 판단 91% 같음), 몸통 비율(지속성·예측력 없음), 꼬리 차감(필터 차이 작음).
+const MAIN_BASES: NitiBasis[] = ["original", "trendday", "gap"];
+const MORE_BASES: NitiBasis[] = ["intraday", "clean", "body", "wick"];
 import dynamic from "next/dynamic";
 
 // --- 아이콘 컴포넌트 ---
@@ -388,9 +393,9 @@ export default function Home() {
           <div className="text-xs">
             <label className="flex items-center gap-2 cursor-pointer select-none font-medium">
               <input type="checkbox" checked={showBasis} onChange={(e) => toggleShowBasis(e.target.checked)} />
-              추가 옵션: NITI 계산 방식 고르기 (장중만·갭 포함·꼬리 반영 대안)
+              추가 옵션: NITI 계산 방식 고르기 (추세일만·갭 포함, 더 보기)
             </label>
-            <p className="mt-1 text-muted-foreground leading-snug">2020-01부터 2026-12까지 36종목 백테스트에서 장중만은 원래와 결과가 거의 같고(추세 지속이 뚜렷한 종목 19개 대 20개), 갭 포함은 더 약했습니다(14개). 꼬리(휩쏘)를 반영한 대안(몸통 비율·강도×깔끔함·꼬리 차감·추세일만)은 1~6개로 더 약했습니다. 그래서 기본은 원래입니다.</p>
+            <p className="mt-1 text-muted-foreground leading-snug">기본은 원래입니다. 2020-01~2026-12 36종목 검증에서 원래가 추세 추종 필터로 가장 잘 갈랐고, 추세일만은 그날 신호로 두 기간 모두 가장 안정적이었으며, 갭 포함은 효율비와 함께 쓸 때 가장 좋았습니다(다만 뒤 기간에 약해짐). 장중만·강도×깔끔함·몸통 비율·꼬리 차감은 원래와 같은 정보이거나 의미가 적어 &apos;더 보기&apos;에 두었습니다.</p>
           </div>
           <div className="space-y-4">
             {charts.map((chart) => (
@@ -482,20 +487,25 @@ export default function Home() {
                   나타냅니다.
                 </li>
                 <li>
-                  <strong>NITI MA (주황색 선)</strong>: 추세 강도의 장기적인
-                  흐름을 보여줍니다. 이 값이 높고 '추세 강세 기준선' 위에
-                  있다면, 변동성이 크고 추세가 강한 시기임을 의미합니다.
+                  <strong>NITI MA (주황색 선)</strong>: 추세 강도의 흐름입니다.
+                  <strong> 옅은 주황 배경</strong>은 '추세 시기'로, 그날 NITI MA가 그 전 250거래일
+                  NITI MA의 중앙값 이상인 구간입니다(지표 검증과 같은 기준, 그날까지의 자료만 씀).
+                  검증 결과 추세 시기에는 20일 모멘텀(20일 종가 변화 방향)이 더 잘 맞았습니다.
                 </li>
                 <li>
-                  <strong>일일 NITI (막대)</strong>: 하루 동안의 추세 강도를
-                  나타냅니다. '상승·하락' 보기에서는 빨간 막대(위)가 상승한
-                  날, 파란 막대(아래)가 하락한 날이고, '원래' 보기에서는
-                  방향 없이 크기만 회색으로 보여 줍니다. 길수록 한 방향으로
-                  뚜렷하게 움직인 날입니다. 기본 계산은 (종가−시가) ÷ ATR입니다.
-                  추가 옵션으로 '장중만'((종가−시가) ÷ 평균(고가−저가), 분자·분모 모두
-                  밤사이 갭을 뺌)과 '갭 포함'((종가−전날 종가) ÷ ATR, 분자·분모 모두
-                  갭을 넣음)도 고를 수 있습니다. 백테스트에서는 둘 다 원래보다 나은
-                  점이 없었습니다.
+                  <strong>효율비 (청록 점선, 0~1)</strong>: |20일 종가 변화| ÷ 20일 동안의 일간 종가
+                  변화 절댓값 합입니다. 높을수록 여러 날에 걸쳐 매끈하게 한 방향으로 간 것이고,
+                  검증에서 모멘텀을 거르는 가장 강한 필터였습니다(종목마다 상위 1/3 기준).
+                </li>
+                <li>
+                  <strong>추세일 (◆)</strong>: 시가가 하루 범위 하위 20%·종가가 상위 20%(하락은 반대)인
+                  날입니다. 검증에서 그 뒤 5~20일 같은 방향으로 이어지는 경향이 두 기간 모두 있었습니다.
+                </li>
+                <li>
+                  <strong>일일 NITI (막대)</strong>: (종가−시가) ÷ ATR, 하루 동안 한 방향으로 간 정도입니다.
+                  '상승·하락' 보기에서는 빨간 막대(위)가 상승, 파란 막대(아래)가 하락한 날이고,
+                  '원래' 보기에서는 방향 없이 크기만 회색으로 보여 줍니다. 다음 날 방향은 맞히지
+                  못하므로(검증 48~50%) 국면을 보는 용도로 쓰세요.
                 </li>
               </ul>
             </div>
@@ -518,9 +528,14 @@ export default function Home() {
                     onChange={(e) => setBasis(chart, e.target.value as NitiBasis)}
                     className="h-7 text-xs"
                   >
-                    {(Object.keys(BASIS_LABEL) as NitiBasis[]).map((b) => (
+                    {MAIN_BASES.map((b) => (
                       <option key={b} value={b}>{BASIS_LABEL[b]}</option>
                     ))}
+                    <optgroup label="더 보기 (검증에서 의미 적음)">
+                      {MORE_BASES.map((b) => (
+                        <option key={b} value={b}>{BASIS_LABEL[b]}</option>
+                      ))}
+                    </optgroup>
                   </select>}
                   <div className="flex shrink-0 rounded-md border text-xs overflow-hidden" role="group" aria-label="NITI 막대 보기">
                     {([["signed", "상승·하락"], ["abs", "원래"]] as const).map(([m, label]) => (

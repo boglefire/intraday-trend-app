@@ -104,10 +104,10 @@ export function computeNiti(
 }
 
 // 화면에 보일 기간만 남기고, 평균선은 그 기간의 일일 NITI로 구합니다.
-export function windowFrom(
-  points: NitiPoint[],
+export function windowFrom<T extends NitiPoint>(
+  points: T[],
   start: string
-): { points: NitiPoint[]; nitiMean: number | null } {
+): { points: T[]; nitiMean: number | null } {
   const shown = points.filter((p) => p.time >= start);
   const vals = shown.map((p) => p.value).filter((v): v is number => v !== null);
   return {

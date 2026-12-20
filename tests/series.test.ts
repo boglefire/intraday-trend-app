@@ -48,7 +48,8 @@ test("warm-up days are fetched and cut; failed years are reported", async () => 
       return days("2026-01-01", 120);
     },
   });
-  assert.deepEqual(asked.sort(), [2025, 2026]);
+  // 추세 시기 계산용으로 250거래일을 더 받으므로 2024년도 청합니다.
+  assert.deepEqual(asked.sort(), [2024, 2025, 2026]);
   assert.deepEqual(r.failedYears, [2025]);
   assert.equal(r.points[0].time, "2026-03-01");
   assert.ok(r.points.every((p) => p.value !== null && p.ma !== null));

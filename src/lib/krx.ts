@@ -3,6 +3,7 @@ import { add, parse } from "date-fns";
 import type { Bar } from "./bars";
 import { computeNiti, windowFrom, NITI_BASES, type NitiBasis, type NitiPoint } from "./niti";
 import { analyze, type Analysis } from "./analysis";
+import { annotate, REGIME_LOOKBACK, type Annotated } from "./annotate";
 import { runBacktest, type BacktestResult } from "./backtest";
 import { loadRange } from "./yearCache";
 import { hasSonbal } from "./sonbal";
@@ -23,7 +24,7 @@ export class SeriesError extends Error {
 }
 
 export interface Series {
-  points: NitiPoint[];
+  points: Annotated[];
   nitiMean: number | null;
   failedYears: number[];
   source: string;
@@ -58,8 +59,10 @@ export async function getSeries(
   maPeriod: number,
   opts: { cache?: (fn: () => Promise<Bar[]>) => () => Promise<Bar[]>; loadYear?: (s: SymbolSpec, y: number) => Promise<Bar[]>; gap?: boolean; basis?: NitiBasis } = {}
 ): Promise<Series> {
-  const { spec, bars, failedYears } = await getBars(id, startDateStr, endDateStr, maPeriod, opts);
-  const { points, nitiMean } = windowFrom(computeNiti(bars, ATR_PERIOD, maPeriod, { gap: opts.gap, basis: opts.basis }), startDateStr);
+  // 추세 시기(그 전 250거래일 MA와 비교)가 시작일부터 나오도록 그만큼 더 앞에서 받습니다.
+  const { spec, bars, failedYears } = await getBars(id, startDateStr, endDateStr, maPeriod, { ...opts, extraTradingDays: REGIME_LOOKBACK });
+  const all = annotate(computeNiti(bars, ATR_PERIOD, maPeriod, { gap: opts.gap, basis: opts.basis }), bars);
+  const { points, nitiMean } = windowFrom(all, startDateStr);
   return { points, nitiMean, failedYears, source: sourceLabel(spec) };
 }
 
@@ -84,7 +87,7 @@ async function getBars(
   startDateStr: string,
   endDateStr: string,
   maPeriod: number,
-  opts: { cache?: (fn: () => Promise<Bar[]>) => () => Promise<Bar[]>; loadYear?: (s: SymbolSpec, y: number) => Promise<Bar[]> }
+  opts: { cache?: (fn: () => Promise<Bar[]>) => () => Promise<Bar[]>; loadYear?: (s: SymbolSpec, y: number) => Promise<Bar[]>; extraTradingDays?: number }
 ): Promise<{ spec: SymbolSpec; bars: Bar[]; failedYears: number[] }> {
   const spec = findSymbol(id);
   if (!spec) throw new SeriesError(400, `모르는 종목입니다: ${id}`);
@@ -96,7 +99,7 @@ async function getBars(
   const start = parse(startDateStr, "yyyy-MM-dd", new Date());
   const end = parse(endDateStr, "yyyy-MM-dd", new Date());
   // ATR(20일)과 NITI MA가 시작일부터 채워지도록 그만큼의 영업일을 앞에서 더 받습니다(달력일 1.5배 + 15일).
-  const warmupDays = Math.ceil((ATR_PERIOD + maPeriod) * 1.5) + 15;
+  const warmupDays = Math.ceil((ATR_PERIOD + maPeriod + (opts.extraTradingDays ?? 0)) * 1.5) + 15;
   const fetchStart = add(start, { days: -warmupDays });
 
   const load = opts.loadYear ?? loadYearFor;
@@ -112,4 +115,4 @@ async function getBars(
 }
 
 // 화면이 쓰는 한 점: 시계열 점에 평균선 값을 붙인 것.
-export type NitiData = NitiPoint & { nitiMean: number | null };
+export type NitiData = Annotated & { nitiMean: number | null };

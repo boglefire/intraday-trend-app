@@ -27,12 +27,12 @@ const GROUPS: Group[] = ["국내 선물", "해외 선물", "지수", "코인"];
 // 2020-01~2026-12 36종목 결과: 장중만은 원래와 거의 같고, 갭 포함은 추세 지속 신호가 더 약했습니다.
 const ALL_VARIANTS = [
   { key: "original", label: "원래" },
-  { key: "intraday", label: "장중만" },
-  { key: "gap", label: "갭 포함" },
-  { key: "body", label: "몸통 비율" },
-  { key: "clean", label: "강도×깔끔함" },
-  { key: "wick", label: "꼬리 차감" },
   { key: "trendday", label: "추세일만" },
+  { key: "gap", label: "갭 포함" },
+  { key: "intraday", label: "장중만" },
+  { key: "clean", label: "강도×깔끔함" },
+  { key: "body", label: "몸통 비율" },
+  { key: "wick", label: "꼬리 차감" },
 ] as const;
 
 const f2 = (v: number) => (Number.isFinite(v) ? v.toFixed(2) : "-");
@@ -143,16 +143,24 @@ export default function BacktestPage() {
         </section>
 
         <section className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm space-y-1">
-          <h2 className="font-semibold">결과 요약 (2020-01~2026-12, 36종목, MA 20)</h2>
+          <h2 className="font-semibold">핵심 결론 (2020-01~2026-12, 36종목, MA 20)</h2>
           <ul className="list-disc pl-5 space-y-1">
-            <li>추세 시기 다음 날에도 NITI가 높은 경향은 있습니다: 원래 방식에서 20개 종목이 의미 있게 높았고, 반대인 종목은 없었습니다. 다만 오늘·내일 NITI의 상관은 평균 0.09로 약합니다.</li>
-            <li>다음 날 방향은 맞히지 못합니다: 같은 방향으로 이어진 비율이 추세 시기 49%, 횡보 시기 49%입니다.</li>
-            <li>장중만은 원래와 거의 같고(19개), 갭 포함은 더 약했습니다(14개).</li>
-            <li>꼬리(휩쏘)를 반영한 대안은 모두 더 약했습니다: 강도×깔끔함 6개, 추세일만 2개, 꼬리 차감 1개, 몸통 비율 1개(반대 3개). 몸통 비율은 오늘·내일 상관이 −0.03으로, 오늘 깔끔하게 움직였다고 내일도 깔끔하지는 않았습니다. 다음 날 방향을 맞힌 비율도 모두 48~50%입니다.</li>
-            <li>그래서 기본은 원래이고, 나머지는 추가 옵션으로 남겨 두었습니다. 원래 NITI의 지속성은 변동성이 큰 시기가 며칠 이어지는 성질에서 오는 몫이 큰 것으로 보입니다(추정).</li>
+            <li><b>다음 날 방향은 어떤 방식도 맞히지 못합니다</b>(같은 방향 48~50%). 그래서 다음 날 지표 표는 맨 아래에 접어 두었습니다.</li>
+            <li><b>쓸모 있는 것은 국면 판단입니다</b>: NITI MA가 높은 '추세 시기'에 20일 모멘텀이 더 잘 맞았고(아래 3·5), 두 기간 모두 유지됐습니다.</li>
+            <li><b>효율비(20일)</b>가 가장 강한 필터였고, NITI와 거의 독립이라 함께 쓰면 더 나았습니다(아래 3·5 마지막 칸).</li>
+            <li><b>추세일</b>(시가·종가가 하루 범위 양 끝)은 그 뒤 5~20일 같은 방향으로 이어지는 경향이 두 기간 모두 있었습니다(아래 2).</li>
+            <li>계산 방식은 원래·추세일만·갭 포함만 앞에 두고, 장중만·강도×깔끔함·몸통 비율·꼬리 차감은 '더 보기'로 옮겼습니다.</li>
           </ul>
         </section>
 
+        <AnalysisSection
+          items={SYMBOLS.map((s) => cells[s.id]?.r).filter((r): r is Both => !!r && r.failedYears.length === 0 && !!r.analysis)}
+          maPeriod={maPeriod}
+        />
+
+        <details className="bg-background border rounded-lg">
+          <summary className="cursor-pointer p-4 text-sm font-semibold">다음 날 지표 (종목별 표·요약) — 방향 예측력이 없어 접어 둠</summary>
+          <div className="p-4 pt-0 space-y-4">
         <section className={`grid gap-4 ${showAll ? "md:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-1 max-w-xl"}`}>
           {summary.map((s) => (
             <div key={s.label} className="bg-background border rounded-lg p-4 text-sm">
@@ -171,11 +179,6 @@ export default function BacktestPage() {
             </div>
           ))}
         </section>
-
-        <AnalysisSection
-          items={SYMBOLS.map((s) => cells[s.id]?.r).filter((r): r is Both => !!r && r.failedYears.length === 0 && !!r.analysis)}
-          maPeriod={maPeriod}
-        />
 
         <section className="bg-background border rounded-lg overflow-x-auto">
           <table className="w-full text-xs">
@@ -241,6 +244,9 @@ export default function BacktestPage() {
             ))}
           </table>
         </section>
+          </div>
+        </details>
+
       </div>
     </div>
   );
