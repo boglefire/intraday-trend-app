@@ -1,6 +1,6 @@
 import type { Bar } from "../bars";
 import { callToolRaw, type CallTool } from "../sonbal";
-import { num, validBar, VIEW } from "./common";
+import { fetchRetry, num, validBar, VIEW } from "./common";
 import { directKey } from "./datagokr";
 
 // 국내 지수: 공공데이터포털 금융위원회_지수시세정보. 지수 이름은 idxNm 그대로(예: "코스피 200").
@@ -9,7 +9,7 @@ const INDEX_API = "https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V2/
 
 async function direct(index: string, begin: string, end: string, key: string): Promise<unknown> {
   const p = new URLSearchParams({ serviceKey: key, resultType: "json", idxNm: index, beginBasDt: begin, endBasDt: end, numOfRows: "400", pageNo: "1" });
-  const res = await fetch(`${INDEX_API}?${p}`, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+  const res = await fetchRetry(`${INDEX_API}?${p}`, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
   const text = await res.text();
   if (!res.ok || !text.trim().startsWith("{")) throw new Error(`data.go.kr index HTTP ${res.status}: ${text.slice(0, 200)}`);
   const d = JSON.parse(text);

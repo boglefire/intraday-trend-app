@@ -62,16 +62,19 @@ export async function getSeries(
   return { points, nitiMean, failedYears, source: sourceLabel(spec) };
 }
 
-// 백테스트: 2020-01-02(가장 이른 자료)부터 오늘까지 한 종목의 결과. 날짜 목록은 빼고 돌려줍니다.
+// 백테스트: 2020-01-02(가장 이른 자료)부터 오늘까지 한 종목, 갭 없음·갭 포함 둘 다. 날짜 목록은 빼고 돌려줍니다.
+type Summary = Omit<BacktestResult, "days">;
 export async function getBacktest(
   id: string,
   maPeriod: number,
-  gap: boolean,
   today: string
-): Promise<Omit<BacktestResult, "days"> & { source: string; failedYears: number[]; gap: boolean; maPeriod: number }> {
+): Promise<{ plain: Summary; gap: Summary; source: string; failedYears: number[]; maPeriod: number }> {
   const { spec, bars, failedYears } = await getBars(id, "2020-01-02", today, maPeriod, {});
-  const { days: _days, ...r } = runBacktest(computeNiti(bars, ATR_PERIOD, maPeriod, { gap }), bars, { gap });
-  return { ...r, source: sourceLabel(spec), failedYears, gap, maPeriod };
+  const one = (gap: boolean): Summary => {
+    const { days: _days, ...r } = runBacktest(computeNiti(bars, ATR_PERIOD, maPeriod, { gap }), bars, { gap });
+    return r;
+  };
+  return { plain: one(false), gap: one(true), source: sourceLabel(spec), failedYears, maPeriod };
 }
 
 async function getBars(

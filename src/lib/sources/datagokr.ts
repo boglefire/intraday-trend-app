@@ -1,6 +1,6 @@
 import type { Bar } from "../bars";
 import { callToolRaw, type CallTool } from "../sonbal";
-import { num, VIEW } from "./common";
+import { fetchRetry, num, VIEW } from "./common";
 
 // 국내 선물: 공공데이터포털 금융위원회_파생상품시세정보(data.go.kr), 자료는 2020-01-02부터.
 // DATA_GO_KR_SERVICE_KEY가 있으면 직접(빠름), 없으면 Sonbal의 datagokr_derivative_price로 받습니다.
@@ -34,7 +34,7 @@ async function fetchPage(
     numOfRows: String(PAGE_SIZE),
     pageNo: String(pageNo),
   });
-  const response = await fetch(`${DERIVATIVE_API}?${params}`, {
+  const response = await fetchRetry(`${DERIVATIVE_API}?${params}`, {
     cache: "no-store",
   });
   const text = await response.text();

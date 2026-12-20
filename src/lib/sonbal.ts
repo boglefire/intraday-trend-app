@@ -3,6 +3,7 @@
 
 export class SonbalError extends Error {
   readonly cause: string;
+  retryInS?: number;
   constructor(cause: string, message: string) {
     super(message);
     this.name = "SonbalError";
@@ -111,7 +112,21 @@ export async function callTool(name: string, args: Record<string, unknown>): Pro
 }
 
 // 봉투 전체(data와 page)를 돌려줍니다. 긴 답은 page.next_offset으로 이어 받습니다.
+// 토큰의 분당 호출 한도에 걸리면(rate_limited) 허브가 알려 준 시간만큼 쉬고 다시 보냅니다(최대 3번, 한 번에 15초까지).
 export const callToolRaw: CallTool = async (name, args) => {
+  for (let wait = 0; ; wait++) {
+    try {
+      return await callOnce(name, args);
+    } catch (e) {
+      const retryIn = e instanceof SonbalError ? e.retryInS : undefined;
+      if (!(e instanceof SonbalError) || e.cause !== "rate_limited" || wait >= 3) throw e;
+      const s = Math.min(15, retryIn ?? 5);
+      await new Promise((r) => setTimeout(r, s * 1000 + Math.random() * 500));
+    }
+  }
+};
+
+async function callOnce(name: string, args: Record<string, unknown>): Promise<Envelope> {
   for (let attempt = 0; attempt < 2; attempt++) {
     if (!sessionId) await open();
     const r = await post(
@@ -130,8 +145,12 @@ export const callToolRaw: CallTool = async (name, args) => {
       result?.structuredContent ??
       (typeof result?.content?.[0]?.text === "string" ? JSON.parse(result.content[0].text) : undefined);
     if (!env) throw new SonbalError("bad_answer", `Sonbal ${name}: empty answer`);
-    if (env.ok === false) throw new SonbalError(env.cause ?? "tool_error", `Sonbal ${name}: ${env.error ?? "failed"}`);
+    if (env.ok === false) {
+      const err = new SonbalError(env.cause ?? "tool_error", `Sonbal ${name}: ${env.error ?? "failed"}`);
+      if (typeof env.retry_in_s === "number") err.retryInS = env.retry_in_s;
+      throw err;
+    }
     return env as Envelope;
   }
   throw new SonbalError("hub_error", "Sonbal session could not be reopened");
-};
+}

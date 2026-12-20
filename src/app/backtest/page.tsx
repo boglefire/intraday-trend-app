@@ -15,15 +15,14 @@ type Result = {
   followDiffT: number;
   move5DiffT: number;
   persistence: number;
-  source: string;
-  failedYears: number[];
 };
-type Cell = { status: "wait" | "ok" | "err"; r?: Result; err?: string };
+type Both = { plain: Result; gap: Result; source: string; failedYears: number[] };
+type Cell = { status: "wait" | "ok" | "err"; r?: Both; err?: string };
 
 const GROUPS: Group[] = ["국내 선물", "해외 선물", "지수", "코인"];
 const VARIANTS = [
-  { gap: false, label: "갭 없음" },
-  { gap: true, label: "갭 포함" },
+  { key: "plain", label: "갭 없음" },
+  { key: "gap", label: "갭 포함" },
 ] as const;
 
 const f2 = (v: number) => (Number.isFinite(v) ? v.toFixed(2) : "-");
@@ -48,13 +47,14 @@ export default function BacktestPage() {
   const [cells, setCells] = useState<Record<string, Cell>>({});
 
   useEffect(() => {
-    const jobs = SYMBOLS.flatMap((s) => VARIANTS.map((v) => ({ id: s.id, gap: v.gap })));
-    setCells(Object.fromEntries(jobs.map((j) => [`${j.id}|${j.gap}`, { status: "wait" as const }])));
+    const jobs = SYMBOLS.map((s) => s.id);
+    setCells(Object.fromEntries(jobs.map((id) => [id, { status: "wait" as const }])));
     let alive = true;
-    pool(jobs, 6, async ({ id, gap }) => {
-      const key = `${id}|${gap}`;
+    // 처음(저장 전)에는 한 종목이 수십~수백 번 시세를 부르므로 3종목씩만 동시에 계산합니다.
+    pool(jobs, 3, async (id) => {
+      const key = id;
       try {
-        const q = new URLSearchParams({ asset: id, maPeriod: String(maPeriod), gap: gap ? "1" : "0" });
+        const q = new URLSearchParams({ asset: id, maPeriod: String(maPeriod) });
         const res = await fetch(`/api/backtest?${q}`);
         const body = await res.json();
         if (!res.ok) throw new Error(body.details || body.error || `HTTP ${res.status}`);
@@ -74,11 +74,14 @@ export default function BacktestPage() {
   const summary = useMemo(
     () =>
       VARIANTS.map((v) => {
-        const rs = SYMBOLS.map((s) => cells[`${s.id}|${v.gap}`]?.r).filter((r): r is Result => !!r && r.n > 0);
+        const both = SYMBOLS.map((s) => cells[s.id]?.r).filter((r): r is Both => !!r);
+        // 빠진 해가 있는 종목은 요약에서 뺍니다(표에는 표시).
+        const rs = both.filter((b) => b.failedYears.length === 0).map((b) => b[v.key]).filter((r) => r.n > 0);
         const count = (f: (r: Result) => boolean) => rs.filter(f).length;
         return {
           ...v,
           n: rs.length,
+          partial: both.filter((b) => b.failedYears.length > 0).length,
           persistence: rs.length ? rs.reduce((s, r) => s + r.persistence, 0) / rs.length : NaN,
           nextNiti: count((r) => r.nextNitiDiffT >= 2),
           move5: count((r) => r.move5DiffT >= 2),
@@ -126,7 +129,10 @@ export default function BacktestPage() {
         <section className="grid md:grid-cols-2 gap-4">
           {summary.map((s) => (
             <div key={s.label} className="bg-background border rounded-lg p-4 text-sm">
-              <h2 className="font-semibold mb-2">{s.label} · 종목 {s.n}개 요약</h2>
+              <h2 className="font-semibold mb-2">
+                {s.label} · 종목 {s.n}개 요약
+                {s.partial > 0 && <span className="ml-2 text-xs font-normal text-red-600">(일부 기간이 빠진 {s.partial}개 제외)</span>}
+              </h2>
               <ul className="space-y-1">
                 <li>평균 지속성(오늘·내일 NITI 상관): <b>{f2(s.persistence)}</b></li>
                 <li>추세 시기 다음 날 NITI가 더 큼(t≥2): <b>{s.nextNiti}</b>개</li>
@@ -162,11 +168,17 @@ export default function BacktestPage() {
                 <tr><td colSpan={13} className="bg-muted/30 p-2 font-semibold">{g}</td></tr>
                 {SYMBOLS.filter((s) => s.group === g).flatMap((s) =>
                   VARIANTS.map((v, k) => {
-                    const c = cells[`${s.id}|${v.gap}`];
-                    const r = c?.r;
+                    const c = cells[s.id];
+                    const r = c?.r?.[v.key];
+                    const missing = c?.r?.failedYears ?? [];
                     return (
-                      <tr key={`${s.id}${v.gap}`} className={k === 1 ? "border-b" : ""}>
-                        {k === 0 && <td className="p-2 align-top" rowSpan={2}>{s.label}</td>}
+                      <tr key={`${s.id}${v.key}`} className={k === 1 ? "border-b" : ""}>
+                        {k === 0 && (
+                          <td className="p-2 align-top" rowSpan={2}>
+                            {s.label}
+                            {missing.length > 0 && <div className="text-red-600">일부 기간 빠짐: {missing.join(", ")}년</div>}
+                          </td>
+                        )}
                         <td className="p-1 text-muted-foreground">{v.label}</td>
                         {!c || c.status === "wait" ? (
                           <td colSpan={11} className="p-1 text-muted-foreground">계산 중…</td>
