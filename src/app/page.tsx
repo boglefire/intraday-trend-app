@@ -10,6 +10,9 @@ import { PRESETS, DEFAULT_PRESET, type NitiMode, type Preset } from "@/lib/prese
 import type { NitiBasis } from "@/lib/niti";
 
 const BASIS_LABEL: Record<NitiBasis, string> = { original: "원래", intraday: "장중만", gap: "갭 포함" };
+// 장중만·갭 포함은 추가 옵션입니다. 2020-01~2026-12 36종목 백테스트(/backtest)에서 장중만은 원래와 거의 같고
+// 갭 포함은 추세 지속 신호가 더 약해, 기본 화면은 '원래'만 보여 줍니다. 켜 두면 차트마다 계산 방식을 고를 수 있습니다.
+const SHOW_BASIS_KEY = "intraday.showBasis.v1";
 import dynamic from "next/dynamic";
 
 // --- 아이콘 컴포넌트 ---
@@ -128,6 +131,14 @@ export default function Home() {
   );
   const [endDate, setEndDate] = useState(format(new Date(), "yyyy-MM-dd"));
   const [charts, setCharts] = useState<ChartConfig[]>([]);
+  const [showBasis, setShowBasis] = useState(false);
+  useEffect(() => {
+    try { setShowBasis(localStorage.getItem(SHOW_BASIS_KEY) === "1"); } catch {}
+  }, []);
+  const toggleShowBasis = (on: boolean) => {
+    setShowBasis(on);
+    try { localStorage.setItem(SHOW_BASIS_KEY, on ? "1" : "0"); } catch {}
+  };
   const initialLoadDone = useRef(false);
   // 차트마다 진행 중인 요청: 새 요청이 오면 이전 것을 취소해 늦게 온 옛 결과가 덮어쓰지 않게 합니다.
   const inFlight = useRef(new Map<number, AbortController>());
@@ -366,6 +377,13 @@ export default function Home() {
               ))}
             </select>
           </div>
+          <div className="text-xs">
+            <label className="flex items-center gap-2 cursor-pointer select-none font-medium">
+              <input type="checkbox" checked={showBasis} onChange={(e) => toggleShowBasis(e.target.checked)} />
+              추가 옵션: NITI 계산 방식 고르기 (장중만·갭 포함)
+            </label>
+            <p className="mt-1 text-muted-foreground leading-snug">2020-01부터 2026-12까지 36종목 백테스트에서 장중만은 원래와 결과가 거의 같고(추세 지속이 뚜렷한 종목 19개 대 20개), 갭 포함은 더 약했습니다(14개). 그래서 기본은 원래입니다.</p>
+          </div>
           <div className="space-y-4">
             {charts.map((chart) => (
               <div key={chart.id} className="p-3 border rounded-lg bg-muted/50">
@@ -465,10 +483,11 @@ export default function Home() {
                   나타냅니다. '상승·하락' 보기에서는 빨간 막대(위)가 상승한
                   날, 파란 막대(아래)가 하락한 날이고, '원래' 보기에서는
                   방향 없이 크기만 회색으로 보여 줍니다. 길수록 한 방향으로
-                  뚜렷하게 움직인 날입니다. 계산 방식은 세 가지입니다.
-                  '원래'는 (종가−시가) ÷ ATR, '장중만'은 (종가−시가) ÷ 평균(고가−저가)로
-                  분자·분모 모두 밤사이 갭을 빼고, '갭 포함'은 (종가−전날 종가) ÷ ATR로
-                  분자·분모 모두 갭을 넣습니다.
+                  뚜렷하게 움직인 날입니다. 기본 계산은 (종가−시가) ÷ ATR입니다.
+                  추가 옵션으로 '장중만'((종가−시가) ÷ 평균(고가−저가), 분자·분모 모두
+                  밤사이 갭을 뺌)과 '갭 포함'((종가−전날 종가) ÷ ATR, 분자·분모 모두
+                  갭을 넣음)도 고를 수 있습니다. 백테스트에서는 둘 다 원래보다 나은
+                  점이 없었습니다.
                 </li>
               </ul>
             </div>
@@ -485,7 +504,7 @@ export default function Home() {
                     {chart.basis !== "original" && <span className="ml-2 text-sm font-normal text-muted-foreground">{BASIS_LABEL[chart.basis]}</span>}
                   </h3>
                   <div className="flex shrink-0 gap-2">
-                  <select
+                  {(showBasis || chart.basis !== "original") && <select
                     aria-label="NITI 계산 방식"
                     value={chart.basis}
                     onChange={(e) => setBasis(chart, e.target.value as NitiBasis)}
@@ -494,7 +513,7 @@ export default function Home() {
                     {(Object.keys(BASIS_LABEL) as NitiBasis[]).map((b) => (
                       <option key={b} value={b}>{BASIS_LABEL[b]}</option>
                     ))}
-                  </select>
+                  </select>}
                   <div className="flex shrink-0 rounded-md border text-xs overflow-hidden" role="group" aria-label="NITI 막대 보기">
                     {([["signed", "상승·하락"], ["abs", "원래"]] as const).map(([m, label]) => (
                       <button

@@ -20,7 +20,9 @@ type Both = { original: Result; intraday: Result; gap: Result; source: string; f
 type Cell = { status: "wait" | "ok" | "err"; r?: Both; err?: string };
 
 const GROUPS: Group[] = ["국내 선물", "해외 선물", "지수", "코인"];
-const VARIANTS = [
+// 기본은 '원래'만 보여 줍니다. 장중만·갭 포함은 추가 옵션(같은 요청에서 함께 계산되므로 켜도 다시 받지 않음).
+// 2020-01~2026-12 36종목 결과: 장중만은 원래와 거의 같고, 갭 포함은 추세 지속 신호가 더 약했습니다.
+const ALL_VARIANTS = [
   { key: "original", label: "원래" },
   { key: "intraday", label: "장중만" },
   { key: "gap", label: "갭 포함" },
@@ -46,6 +48,8 @@ export default function BacktestPage() {
   const [maPeriod, setMaPeriod] = useState(20);
   const [run, setRun] = useState(0);
   const [cells, setCells] = useState<Record<string, Cell>>({});
+  const [showAll, setShowAll] = useState(false);
+  const VARIANTS = showAll ? ALL_VARIANTS : ALL_VARIANTS.slice(0, 1);
 
   useEffect(() => {
     const jobs = SYMBOLS.map((s) => s.id);
@@ -92,7 +96,7 @@ export default function BacktestPage() {
           revertAll: count((r) => r.all.followT <= -2),
         };
       }),
-    [cells]
+    [cells, showAll] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   return (
@@ -115,7 +119,7 @@ export default function BacktestPage() {
             <li><b>따라감</b>: 오늘 방향대로 다음 날도 움직인 크기(ATR 단위, +면 이어짐 · -면 되돌림)와 이어진 날의 비율.</li>
             <li><b>5일 이동</b>: 5거래일 뒤까지 종가가 움직인 거리(ATR 단위).</li>
             <li>t값이 <span className="text-green-700 font-semibold">2 이상</span>이거나 <span className="text-red-600 font-semibold">-2 이하</span>면 우연으로 보기 어려운 차이입니다. 수수료·슬리피지는 넣지 않았고, 매매 권유가 아닙니다.</li>
-            <li>계산 방식: <b>원래</b> (종가−시가)÷ATR · <b>장중만</b> (종가−시가)÷평균(고가−저가), 갭을 분자·분모 모두에서 뺌 · <b>갭 포함</b> (종가−전날 종가)÷ATR, 갭을 분자·분모 모두에 넣음. 다음 날 움직임도 같은 방식으로 잽니다(갭 포함만 종가→종가). 단위(ATR)는 각 방식의 분모입니다.</li>
+            <li>계산 방식: 기본은 <b>원래</b> (종가−시가)÷ATR입니다. 추가 옵션으로 <b>장중만</b> (종가−시가)÷평균(고가−저가), 갭을 분자·분모 모두에서 뺌 · <b>갭 포함</b> (종가−전날 종가)÷ATR, 갭을 분자·분모 모두에 넣음도 볼 수 있습니다. 다음 날 움직임도 같은 방식으로 잽니다(갭 포함만 종가→종가). 단위(ATR)는 각 방식의 분모입니다.</li>
           </ul>
           <div className="flex items-end gap-3 pt-2">
             <label className="text-xs">
@@ -124,10 +128,23 @@ export default function BacktestPage() {
             </label>
             <button onClick={() => setRun((r) => r + 1)} className="bg-primary text-primary-foreground px-3 h-8 rounded-md text-sm">다시 계산</button>
             <span className="text-xs text-muted-foreground">{done}/{total} 완료</span>
+            <label className="text-xs flex items-center gap-1 cursor-pointer select-none ml-auto">
+              <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
+              추가 옵션: 장중만·갭 포함도 보기
+            </label>
           </div>
         </section>
 
-        <section className="grid md:grid-cols-3 gap-4">
+        <section className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm space-y-1">
+          <h2 className="font-semibold">결과 요약 (2020-01~2026-12, 36종목, MA 20)</h2>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>추세 시기 다음 날에도 NITI가 높은 경향은 있습니다: 원래 방식에서 20개 종목이 의미 있게 높았고, 반대인 종목은 없었습니다. 다만 오늘·내일 NITI의 상관은 평균 0.09로 약합니다.</li>
+            <li>다음 날 방향은 맞히지 못합니다: 같은 방향으로 이어진 비율이 추세 시기 49%, 횡보 시기 49%입니다.</li>
+            <li>장중만은 원래와 거의 같고(19개), 갭 포함은 더 약했습니다(14개). 그래서 기본은 원래이고, 나머지는 추가 옵션으로 남겨 두었습니다.</li>
+          </ul>
+        </section>
+
+        <section className={`grid gap-4 ${showAll ? "md:grid-cols-3" : "md:grid-cols-1 max-w-xl"}`}>
           {summary.map((s) => (
             <div key={s.label} className="bg-background border rounded-lg p-4 text-sm">
               <h2 className="font-semibold mb-2">
