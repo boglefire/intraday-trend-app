@@ -47,11 +47,13 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return null;
 };
 
-const NitiChart: React.FC<{ data: NitiData[] }> = ({ data }) => {
+const NitiChart: React.FC<{ data: NitiData[]; mode?: "signed" | "abs" }> = ({ data, mode = "signed" }) => {
+  const abs = mode === "abs";
   const [hidden, setHidden] = useState({
     close: false,
     ma: false,
     signed: false,
+    value: false,
   });
 
   const handleLegendClick = (o: any) => {
@@ -75,7 +77,7 @@ const NitiChart: React.FC<{ data: NitiData[] }> = ({ data }) => {
   // 데이터에서 평균값 가져오기
   const nitiMean = data?.[0]?.nitiMean;
   // 막대 축은 0을 가운데 두고 위아래 같은 폭으로
-  const barMax = Math.max(0.01, ...data.map((d) => Math.abs(d.signed ?? 0)));
+  const barMax = Math.max(0.01, ...data.map((d) => Math.abs((abs ? d.value : d.signed) ?? 0)));
 
   return (
     <ResponsiveContainer width="100%" height={400}>
@@ -117,9 +119,9 @@ const NitiChart: React.FC<{ data: NitiData[] }> = ({ data }) => {
           yAxisId="value"
           orientation="right"
           hide={true}
-          domain={[-barMax, barMax]}
+          domain={abs ? [0, barMax] : [-barMax, barMax]}
         />
-        <ReferenceLine y={0} yAxisId="value" stroke="#d1d5db" />
+        {!abs && <ReferenceLine y={0} yAxisId="value" stroke="#d1d5db" />}
 
         {/* 평균값 기준선 (NITI MA 축 기준) */}
         {typeof nitiMean === "number" && !isNaN(nitiMean) && (
@@ -138,18 +140,29 @@ const NitiChart: React.FC<{ data: NitiData[] }> = ({ data }) => {
         )}
 
         {/* 막대를 먼저 그려 선 뒤에 놓습니다 */}
-        <Bar
-          hide={hidden.signed}
-          yAxisId="value"
-          dataKey="signed"
-          name="일일 NITI (▲상승 ▼하락)"
-          fill={FLAT}
-          barSize={20}
-        >
-          {data.map((d) => (
-            <Cell key={d.time} fill={barColor(d.signed)} />
-          ))}
-        </Bar>
+        {abs ? (
+          <Bar
+            hide={hidden.value}
+            yAxisId="value"
+            dataKey="value"
+            name="일일 NITI"
+            fill={FLAT}
+            barSize={20}
+          />
+        ) : (
+          <Bar
+            hide={hidden.signed}
+            yAxisId="value"
+            dataKey="signed"
+            name="일일 NITI (▲상승 ▼하락)"
+            fill={FLAT}
+            barSize={20}
+          >
+            {data.map((d) => (
+              <Cell key={d.time} fill={barColor(d.signed)} />
+            ))}
+          </Bar>
+        )}
         {/* --- 각 데이터를 해당 Y축에 할당, connectNulls로 초기 빈 값 처리 --- */}
         <Line
           hide={hidden.close}

@@ -6,6 +6,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { format, sub, startOfDay } from "date-fns";
 import type { NitiData, Series } from "@/lib/krx";
 import { SYMBOLS, findSymbol, type Group } from "@/lib/symbols";
+import { PRESETS, DEFAULT_PRESET, type NitiMode, type Preset } from "@/lib/presets";
 import dynamic from "next/dynamic";
 
 // --- 아이콘 컴포넌트 ---
@@ -77,6 +78,7 @@ type ChartConfig = {
   id: number;
   asset: string;
   maPeriod: number;
+  nitiMode: NitiMode;
   data: NitiData[];
   loading: boolean;
   error: string | null;
@@ -84,6 +86,34 @@ type ChartConfig = {
   failedYears?: number[];
 };
 const GROUPS: Group[] = ["국내 선물", "해외 선물", "지수", "코인"];
+// 고른 차트 목록을 이 브라우저에 기억해 다음에 열 때 그대로 보여 줍니다.
+const SAVED_KEY = "intraday.charts.v1";
+type SavedChart = { asset: string; maPeriod: number; nitiMode: NitiMode };
+
+let nextChartId = 1;
+function toCharts(list: { asset: string; maPeriod?: number; nitiMode?: NitiMode }[]): ChartConfig[] {
+  return list
+    .filter((c) => findSymbol(c.asset))
+    .map((c) => ({
+      id: nextChartId++,
+      asset: c.asset,
+      maPeriod: c.maPeriod ?? 20,
+      nitiMode: c.nitiMode ?? "signed",
+      data: [],
+      loading: true,
+      error: null,
+    }));
+}
+function loadSaved(): ChartConfig[] | null {
+  try {
+    const raw = localStorage.getItem(SAVED_KEY);
+    const list = raw ? (JSON.parse(raw) as SavedChart[]) : null;
+    const charts = Array.isArray(list) ? toCharts(list) : [];
+    return charts.length ? charts : null;
+  } catch {
+    return null;
+  }
+}
 const QUICK_DATES = ["1M", "6M", "1Y", "2Y", "MAX"] as const;
 
 // ======================== 메인 페이지 컴포넌트 ========================
@@ -172,18 +202,20 @@ export default function Home() {
 
   // --- 차트 추가/제거 ---
   const addChart = () => {
-    if (charts.length >= 4) return;
-    const newChart: ChartConfig = {
-      id: Date.now(),
-      asset: "코스피200",
-      maPeriod: 20,
-      data: [],
-      loading: true,
-      error: null,
-    };
+    const [newChart] = toCharts([{ asset: charts.at(-1)?.asset ?? "코스피200" }]);
     setCharts((prev) => [...prev, newChart]);
     fetchChartData(newChart, startDate, endDate);
   };
+  // 기본 세트: 지금 차트를 세트의 차트로 바꿉니다.
+  const applyPreset = (preset: Preset) => {
+    inFlight.current.forEach((c) => c.abort());
+    inFlight.current.clear();
+    const next = toCharts(preset.charts);
+    setCharts(next);
+    next.forEach((c) => fetchChartData(c, startDate, endDate));
+  };
+  const setNitiMode = (id: number, nitiMode: NitiMode) =>
+    setCharts((prev) => prev.map((c) => (c.id === id ? { ...c, nitiMode } : c)));
   const removeChart = (id: number) => {
     inFlight.current.get(id)?.abort();
     inFlight.current.delete(id);
@@ -206,24 +238,8 @@ export default function Home() {
   // --- 최초 로딩 시 기본 차트 설정 ---
   useEffect(() => {
     if (!initialLoadDone.current) {
-      const initialCharts: ChartConfig[] = [
-        {
-          id: 1,
-          asset: "미니코스피200",
-          maPeriod: 20,
-          data: [],
-          loading: false,
-          error: null,
-        },
-        {
-          id: 2,
-          asset: "코스닥150",
-          maPeriod: 20,
-          data: [],
-          loading: false,
-          error: null,
-        },
-      ];
+      const initialCharts =
+        loadSaved() ?? toCharts(PRESETS.find((p) => p.name === DEFAULT_PRESET)!.charts);
       setCharts(initialCharts);
       const oneYearAgo = format(sub(new Date(), { years: 1 }), "yyyy-MM-dd");
       const today = format(new Date(), "yyyy-MM-dd");
@@ -233,6 +249,16 @@ export default function Home() {
       initialLoadDone.current = true;
     }
   }, [fetchChartData]);
+
+  useEffect(() => {
+    if (!initialLoadDone.current) return;
+    const saved: SavedChart[] = charts.map(({ asset, maPeriod, nitiMode }) => ({ asset, maPeriod, nitiMode }));
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
+    } catch {
+      /* 저장 공간을 못 쓰면 기억만 안 합니다 */
+    }
+  }, [charts]);
 
   // ======================== JSX 렌더링 시작 ========================
   return (
@@ -305,6 +331,27 @@ export default function Home() {
 
         <div className="border-t border-border pt-6 flex-1 flex flex-col gap-4">
           <h2 className="text-lg font-semibold">차트 목록</h2>
+          <div>
+            <label htmlFor="preset" className="text-xs font-medium text-muted-foreground">
+              기본 세트 (고르면 지금 차트를 바꿉니다)
+            </label>
+            <select
+              id="preset"
+              value=""
+              onChange={(e) => {
+                const p = PRESETS.find((x) => x.name === e.target.value);
+                if (p) applyPreset(p);
+              }}
+              className="h-9 w-full mt-1 text-sm"
+            >
+              <option value="">세트 불러오기…</option>
+              {PRESETS.map((p) => (
+                <option key={p.name} value={p.name}>
+                  {p.name} ({p.charts.length}) · {p.note}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="space-y-4">
             {charts.map((chart) => (
               <div key={chart.id} className="p-3 border rounded-lg bg-muted/50">
@@ -368,14 +415,14 @@ export default function Home() {
               </div>
             ))}
           </div>
-          {charts.length < 4 && (
+          {(
             <div className="mt-auto pt-4">
               <button
                 onClick={addChart}
                 className="bg-primary text-primary-foreground hover:bg-primary/90 w-full py-2 rounded-md flex items-center justify-center gap-2"
               >
                 <PlusIcon />
-                차트 추가 ({charts.length}/4)
+                차트 추가 (지금 {charts.length}개)
               </button>
             </div>
           )}
@@ -401,9 +448,10 @@ export default function Home() {
                 </li>
                 <li>
                   <strong>일일 NITI (막대)</strong>: 하루 동안의 추세 강도를
-                  나타냅니다. 빨간 막대(위)는 상승한 날, 파란 막대(아래)는
-                  하락한 날이고, 길수록 한 방향으로 뚜렷하게 움직인
-                  날입니다.
+                  나타냅니다. '상승·하락' 보기에서는 빨간 막대(위)가 상승한
+                  날, 파란 막대(아래)가 하락한 날이고, '원래' 보기에서는
+                  방향 없이 크기만 회색으로 보여 줍니다. 길수록 한 방향으로
+                  뚜렷하게 움직인 날입니다.
                 </li>
               </ul>
             </div>
@@ -414,9 +462,24 @@ export default function Home() {
           {charts.length > 0 ? (
             charts.map((chart) => (
               <section key={chart.id} className="card p-4 sm:p-6">
-                <h3 className="text-xl font-semibold mb-1">
-                  {findSymbol(chart.asset)?.label ?? chart.asset}
-                </h3>
+                <div className="flex items-start justify-between gap-3 mb-1">
+                  <h3 className="text-xl font-semibold">
+                    {findSymbol(chart.asset)?.label ?? chart.asset}
+                  </h3>
+                  <div className="flex shrink-0 rounded-md border text-xs overflow-hidden" role="group" aria-label="NITI 막대 보기">
+                    {([["signed", "상승·하락"], ["abs", "원래"]] as const).map(([m, label]) => (
+                      <button
+                        key={m}
+                        type="button"
+                        aria-pressed={chart.nitiMode === m}
+                        onClick={() => setNitiMode(chart.id, m)}
+                        className={`px-2.5 py-1 ${chart.nitiMode === m ? "bg-primary text-primary-foreground" : "bg-background hover:bg-muted"}`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <p className="text-xs text-muted-foreground mb-3">
                   {chart.source ?? "\u00a0"}
                   {chart.failedYears && chart.failedYears.length > 0 && (
@@ -437,7 +500,7 @@ export default function Home() {
                     </div>
                   )}
                   {!chart.loading && !chart.error && chart.data.length > 0 && (
-                    <NitiChart data={chart.data} />
+                    <NitiChart data={chart.data} mode={chart.nitiMode} />
                   )}
                   {!chart.loading &&
                     !chart.error &&
