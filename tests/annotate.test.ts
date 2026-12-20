@@ -25,3 +25,19 @@ test("annotate: regime uses only the past, ER is 0..1, trend days are marked", (
   const again = annotate(computeNiti(later, 20, 20), later);
   assert.deepEqual(again.slice(0, 399).map((p) => p.regime), pts.slice(0, 399).map((p) => p.regime));
 });
+
+test("annotate: ER level against the past 250 days and 20-day direction", () => {
+  const bars: Bar[] = Array.from({ length: 400 }, (_, i) =>
+    i < 300
+      ? { date: day(i), open: 100, high: 100.5 + (i % 2) * 0.5, low: 99.5, close: 100 + (i % 2 ? 0.2 : -0.2) }
+      : { date: day(i), open: 100 + (i - 300) * 2, high: 102.1 + (i - 300) * 2, low: 99.9 + (i - 300) * 2, close: 102 + (i - 300) * 2 }
+  );
+  const pts = annotate(computeNiti(bars, 20, 20), bars);
+  assert.equal(pts[100].erLevel, null); // not enough history
+  assert.equal(pts[350].erLevel, "high"); // smooth climb after a choppy year
+  assert.equal(pts[350].mom, 1);
+  assert.equal(pts[10].mom, 0); // no 20-day history yet
+  const down = bars.map((b) => ({ date: b.date, open: 1000 - b.open, high: 1000 - b.low, low: 1000 - b.high, close: 1000 - b.close }));
+  const d = annotate(computeNiti(down, 20, 20), down);
+  assert.equal(d[350].mom, -1);
+});

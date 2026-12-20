@@ -138,6 +138,8 @@ function loadSaved(): ChartConfig[] | null {
 const QUICK_DATES = ["1M", "6M", "1Y", "2Y", "MAX"] as const;
 
 // ======================== 메인 페이지 컴포넌트 ========================
+const SERIES_VERSION = "3";
+
 // 차트 위 범례 견본
 function Swatch({ kind, color, children }: { kind: "box" | "line" | "dash"; color: string; children: React.ReactNode }) {
   const mark =
@@ -146,31 +148,67 @@ function Swatch({ kind, color, children }: { kind: "box" | "line" | "dash"; colo
   return <span className="inline-flex items-center gap-1.5">{mark}{children}</span>;
 }
 
-// 차트 위 '지금 상태' 줄: 마지막 날 기준 국면, NITI MA, 효율비, 최근 추세일
+// 차트 위 '지금 상태' 줄: 마지막 날 기준 국면, 효율비 수준, 20일 방향, 최근 추세일, 그리고 검증 결과에 따른 한 줄 판단.
+// 판단 기준(지표 검증, 기울기 뺀 값): 추세 시기 + 효율비 상위 1/3일 때 20일 모멘텀이 가장 잘 맞았고(+0.37 ATR),
+// 횡보 시기에는 모멘텀 효과가 거의 없었습니다. 추세일은 그 뒤 5~20일 같은 방향으로 이어지는 경향이 있었습니다.
 function StatusBar({ data }: { data: NitiData[] }) {
   const last = data[data.length - 1];
   let streak = 0;
   for (let i = data.length - 1; i >= 0 && data[i].regime === last.regime && last.regime !== null; i--) streak++;
-  const td = [...data].reverse().find((d) => d.td);
+  const tdIdx = (() => { for (let i = data.length - 1; i >= 0; i--) if (data[i].td) return i; return -1; })();
+  const td = tdIdx >= 0 ? data[tdIdx] : null;
+  const erLevel = last.erLevel ?? null;
+  const tdRecent = td !== null && data.length - 1 - tdIdx < 20;
+  const dir = last.mom === 1 || last.mom === -1 ? last.mom : 0;
+  const checks = [
+    { ok: last.regime === true, label: "추세 시기" },
+    { ok: erLevel === "high", label: "효율비 높음" },
+    { ok: dir !== 0, label: "20일 방향 있음" },
+    { ok: tdRecent && dir !== 0 && td!.td === dir, label: "최근 20일 안 추세일이 같은 방향" },
+  ];
+  const n = checks.filter((c) => c.ok).length;
+  const arrow = dir > 0 ? <span className="text-red-500">▲상승</span> : dir < 0 ? <span className="text-blue-500">▼하락</span> : <span>–</span>;
+  let verdict: { text: string; cls: string };
+  if (last.regime === null || erLevel === null) verdict = { text: "판단할 자료가 아직 모자랍니다", cls: "bg-muted text-muted-foreground" };
+  else if (last.regime && erLevel === "high" && dir !== 0) verdict = { text: "20일 흐름을 따라가기 좋았던 조합", cls: "border-emerald-300 bg-emerald-50 text-emerald-800" };
+  else if (last.regime || erLevel === "high") verdict = { text: "추세 근거 일부만 있음", cls: "border-amber-300 bg-amber-50 text-amber-800" };
+  else if (erLevel === "low") verdict = { text: "횡보·출렁임 — 방향 판단을 쉬는 구간", cls: "bg-muted text-muted-foreground" };
+  else verdict = { text: "뚜렷한 추세 근거 없음", cls: "bg-muted text-muted-foreground" };
   const chip = "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5";
+  const lv = erLevel === "high" ? "높음" : erLevel === "mid" ? "보통" : erLevel === "low" ? "낮음" : "–";
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs mb-2">
-      <span className="text-muted-foreground">{last.time} 기준</span>
-      {last.regime === null ? (
-        <span className={`${chip} text-muted-foreground`}>국면 판단 전</span>
-      ) : last.regime ? (
-        <span className={`${chip} border-amber-300 bg-amber-50 text-amber-800 font-medium`}>추세 시기 · {streak}일째</span>
-      ) : (
-        <span className={`${chip} bg-muted text-muted-foreground font-medium`}>횡보 시기 · {streak}일째</span>
-      )}
-      {last.ma !== null && <span className={chip}>NITI MA <b className="tabular-nums">{last.ma.toFixed(2)}</b></span>}
-      {last.er !== null && (
-        <span className={chip}>
-          효율비 <b className="tabular-nums">{last.er.toFixed(2)}</b>
-          <span className="inline-block w-10 h-1.5 rounded bg-muted overflow-hidden"><span className="block h-full bg-teal-600" style={{ width: `${Math.round(last.er * 100)}%` }} /></span>
+    <div className="mb-2 space-y-1.5 text-xs">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className={`${chip} font-semibold ${verdict.cls}`} title={checks.map((c) => `${c.ok ? "✓" : "✗"} ${c.label}`).join("\n")}>
+          {verdict.text} · 점검 {n}/4
         </span>
-      )}
-      {td && <span className={chip}>최근 추세일 <b>{td.time.slice(5)}</b> {td.td > 0 ? <span className="text-red-500">▲</span> : <span className="text-blue-500">▼</span>}</span>}
+        <span className="text-muted-foreground">{last.time} 기준 · 과거 통계일 뿐 매매 권유가 아닙니다</span>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {last.regime === null ? (
+          <span className={`${chip} text-muted-foreground`}>국면 판단 전</span>
+        ) : last.regime ? (
+          <span className={`${chip} border-amber-300 bg-amber-50 text-amber-800`}>✓ 추세 시기 · {streak}일째</span>
+        ) : (
+          <span className={`${chip} text-muted-foreground`}>✗ 횡보 시기 · {streak}일째</span>
+        )}
+        {last.er !== null && (
+          <span className={`${chip} ${erLevel === "high" ? "border-teal-300 bg-teal-50 text-teal-800" : ""}`} title="그날 효율비가 그 전 250거래일 중 상위 1/3이면 높음, 하위 1/3이면 낮음">
+            {erLevel === "high" ? "✓" : "✗"} 효율비 <b className="tabular-nums">{last.er.toFixed(2)}</b> {lv}
+            <span className="inline-block w-10 h-1.5 rounded bg-muted overflow-hidden"><span className="block h-full bg-teal-600" style={{ width: `${Math.round(last.er * 100)}%` }} /></span>
+          </span>
+        )}
+        <span className={chip}>{dir !== 0 ? "✓" : "✗"} 20일 방향 <b>{arrow}</b></span>
+        {td ? (
+          <span className={chip} title="최근 20거래일 안에 있고 20일 방향과 같으면 ✓">
+            {checks[3].ok ? "✓" : "✗"} 최근 추세일 <b>{td.time.slice(5)}</b> {td.td > 0 ? <span className="text-red-500">▲</span> : <span className="text-blue-500">▼</span>}
+            {!tdRecent && <span className="text-muted-foreground">(20일 넘음)</span>}
+          </span>
+        ) : (
+          <span className={`${chip} text-muted-foreground`}>✗ 추세일 없음</span>
+        )}
+        {last.ma !== null && <span className={`${chip} text-muted-foreground`}>NITI MA <b className="tabular-nums">{last.ma.toFixed(2)}</b></span>}
+      </div>
     </div>
   );
 }
@@ -212,6 +250,7 @@ export default function Home() {
           maPeriod: String(chartConfig.maPeriod),
         });
         if (chartConfig.basis !== "original") query.set("basis", chartConfig.basis);
+        query.set("v", SERIES_VERSION); // 응답 모양이 바뀌면 올려서 브라우저·CDN에 남은 옛 응답을 쓰지 않게 합니다
         const response = await fetch(`/api/krx?${query}`, {
           signal: controller.signal,
         });
@@ -534,6 +573,7 @@ export default function Home() {
               <li><strong className="text-foreground">효율비(청록 점선, 0~1)</strong>: |20일 종가 변화| ÷ 20일 동안의 일간 종가 변화 절댓값 합. 높을수록 여러 날에 걸쳐 매끈하게 한 방향으로 간 것이고, 검증에서 모멘텀을 거르는 가장 강한 필터였습니다.</li>
               <li><strong className="text-foreground">추세일(◆)</strong>: 시가가 하루 범위 하위 20%·종가가 상위 20%(하락은 반대)인 날. 그 뒤 5~20일 같은 방향으로 이어지는 경향이 두 기간 모두 있었습니다.</li>
               <li><strong className="text-foreground">일일 NITI(막대)</strong>: (종가−시가) ÷ ATR. 빨간 막대가 상승, 파란 막대가 하락한 날이고 '크기만'은 방향 없이 회색입니다. 다음 날 방향은 맞히지 못하므로(48~50%) 국면을 보는 용도입니다.</li>
+              <li><strong className="text-foreground">맨 위 판단 줄</strong>: ✓ 추세 시기, ✓ 효율비 높음(그 전 250거래일 중 상위 1/3), ✓ 20일 방향, ✓ 최근 20일 안 추세일이 같은 방향 — 네 가지 중 몇 개가 맞는지입니다. 추세 시기와 효율비 높음이 함께일 때 검증에서 20일 흐름을 따라가는 쪽이 가장 잘 맞았습니다(기울기 뺀 +0.37 ATR). 횡보 시기에 효율비도 낮으면 방향 판단을 쉬는 구간으로 봅니다.</li>
               <li>값은 모두 과거 자료로 계산한 통계이며 매매 권유가 아닙니다. 자세한 검증은 <a href="/backtest" className="text-primary underline underline-offset-2">지표 검증</a>에 있습니다.</li>
             </ul>
           </details>
