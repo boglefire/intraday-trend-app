@@ -110,7 +110,7 @@ export default function BacktestPage() {
     <div className="min-h-screen bg-secondary p-4 md:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex items-baseline justify-between gap-4 flex-wrap">
-          <h1 className="text-2xl font-bold tracking-tighter text-primary">NITI 백테스트</h1>
+          <h1 className="text-2xl font-bold tracking-tighter text-primary">지표 검증 <span className="text-base font-normal text-muted-foreground">· 백테스트와 추가 분석</span></h1>
           <a href="/" className="text-sm text-primary underline underline-offset-2">← 차트로</a>
         </div>
 

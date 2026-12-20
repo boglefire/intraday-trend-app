@@ -298,10 +298,10 @@ export default function Home() {
       <aside className="w-full md:w-[380px] flex-shrink-0 border-b md:border-b-0 md:border-r border-border bg-background p-6 flex flex-col gap-8">
         <div>
           <h1 className="text-2xl font-bold tracking-tighter text-primary">
-            Intraday 추세 분석
+            추세 국면 분석
           </h1>
           <a href="/backtest" className="text-xs text-primary underline underline-offset-2">
-            NITI 백테스트 결과 보기 →
+            지표 검증 보기 (백테스트·추가 분석) →
           </a>
           <p className="text-muted-foreground mt-2 text-sm">
             자산별 NITI 지표를 통해 일중 추세의 강도를 분석합니다.
