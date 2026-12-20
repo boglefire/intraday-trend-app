@@ -219,8 +219,10 @@ export async function getMarketDataAndNiti(
 ): Promise<NitiData[]> {
   const product = PRODUCTS[asset];
   if (!product) throw new Error("Invalid asset");
-  const key = process.env.DATA_GO_KR_SERVICE_KEY;
-  if (!key) throw new Error("DATA_GO_KR_SERVICE_KEY is not set");
+  // Decoding 키를 받지만, Encoding 키(%2B 등)를 넣어도 풀어서 씁니다.
+  const raw = process.env.DATA_GO_KR_SERVICE_KEY?.trim();
+  if (!raw) throw new Error("DATA_GO_KR_SERVICE_KEY is not set");
+  const key = raw.includes("%") ? decodeURIComponent(raw) : raw;
   const startDate = parse(startDateStr, "yyyy-MM-dd", new Date());
   const endDate = parse(endDateStr, "yyyy-MM-dd", new Date());
 
