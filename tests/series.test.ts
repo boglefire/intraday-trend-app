@@ -64,3 +64,18 @@ test("every year failing is an error, not an empty chart", async () => {
     (e: unknown) => e instanceof SeriesError && e.status === 502
   );
 });
+
+test("years before a symbol's first usable year are not asked for", async () => {
+  process.env.SONBAL_URL = "https://hub.example/mcp";
+  process.env.SONBAL_TOKEN = "t";
+  const asked: number[] = [];
+  // BTCUSDT since 2019: a chart from 2019-03 needs 2018 for warm-up, which must not be fetched
+  await getSeries("BTCUSDT", "2019-03-01", "2019-12-31", 20, {
+    cache: noCache,
+    loadYear: async (_s, y) => {
+      asked.push(y);
+      return days(`${y}-01-01`, 200);
+    },
+  });
+  assert.deepEqual(asked.sort(), [2019]);
+});

@@ -2,7 +2,10 @@
 // id는 화면 설정에 저장되는 값이라 바꾸지 않습니다(국내 5개는 예전 이름 그대로).
 export type Group = "국내 선물" | "해외 선물" | "지수" | "코인";
 
-type Base = { id: string; label: string; group: Group };
+// since: 쓸 수 있는 자료가 시작하는 해. 그 전 해는 받지 않습니다(없으면 2020).
+//   국내 선물·지수 2010~2019는 KRX OPEN API에서 한 번 받아 둔 자료(data/backfill, 암호화)를 씁니다.
+//   Yahoo는 해마다 품질을 검사해(고가=저가 8% 미만, 시가=전날 종가 30% 미만, 시가·종가가 고저 범위 밖 2% 미만인 해가 그 뒤로 이어지는 첫해) 정했습니다(2026-12-21).
+type Base = { id: string; label: string; group: Group; since?: number };
 export type SymbolSpec =
   | (Base & { source: "datagokr"; like: string; prefix: string })
   | (Base & { source: "yahoo"; ticker: string })
@@ -16,50 +19,50 @@ const QUARTERLY = "HMUZ";
 const MONTHLY = "FGHJKMNQUVXZ";
 
 export const SYMBOLS: SymbolSpec[] = [
-  { id: "코스피200", label: "코스피200", group: "국내 선물", source: "datagokr", like: "코스피200 F", prefix: "코스피200 F" },
-  { id: "미니코스피200", label: "미니코스피200", group: "국내 선물", source: "datagokr", like: "미니코스피 F", prefix: "미니코스피 F" },
-  { id: "코스닥150", label: "코스닥150", group: "국내 선물", source: "datagokr", like: "코스닥150 F", prefix: "코스닥150 F" },
-  { id: "미국달러", label: "미국달러", group: "국내 선물", source: "datagokr", like: "미국달러 F", prefix: "미국달러 F" },
+  { id: "코스피200", since: 2010, label: "코스피200", group: "국내 선물", source: "datagokr", like: "코스피200 F", prefix: "코스피200 F" },
+  { id: "미니코스피200", since: 2015, label: "미니코스피200", group: "국내 선물", source: "datagokr", like: "미니코스피 F", prefix: "미니코스피 F" },
+  { id: "코스닥150", since: 2015, label: "코스닥150", group: "국내 선물", source: "datagokr", like: "코스닥150 F", prefix: "코스닥150 F" },
+  { id: "미국달러", since: 2010, label: "미국달러", group: "국내 선물", source: "datagokr", like: "미국달러 F", prefix: "미국달러 F" },
   // 실제 종목명은 "10년국채   F 202703"처럼 공백이 여러 개라 검색어는 이름만 씁니다.
-  { id: "10년국채", label: "10년국채", group: "국내 선물", source: "datagokr", like: "10년국채", prefix: "10년국채 F" },
+  { id: "10년국채", since: 2010, label: "10년국채", group: "국내 선물", source: "datagokr", like: "10년국채", prefix: "10년국채 F" },
 
   // CME 마이크로는 Yahoo에 과거 시세가 없어 같은 가격의 일반 계약 연속물을 씁니다.
-  { id: "MES", label: "MES 마이크로 S&P500", group: "해외 선물", source: "yahoo", ticker: "ES=F" },
-  { id: "MNQ", label: "MNQ 마이크로 나스닥100", group: "해외 선물", source: "yahoo", ticker: "NQ=F" },
-  { id: "MYM", label: "MYM 마이크로 다우", group: "해외 선물", source: "yahoo", ticker: "YM=F" },
-  { id: "MCL", label: "MCL 마이크로 WTI 원유", group: "해외 선물", source: "yahoo", ticker: "CL=F" },
-  { id: "MGC", label: "MGC 마이크로 금", group: "해외 선물", source: "yahoo", ticker: "GC=F" },
-  { id: "MHG", label: "MHG 마이크로 구리", group: "해외 선물", source: "yahoo", ticker: "HG=F" },
-  { id: "NG", label: "NG 천연가스", group: "해외 선물", source: "yahoo", ticker: "NG=F" },
-  { id: "ZL", label: "ZL 대두유", group: "해외 선물", source: "yahoo", ticker: "ZL=F" },
-  { id: "ZM", label: "ZM 대두박", group: "해외 선물", source: "yahoo", ticker: "ZM=F" },
-  { id: "ZW", label: "ZW 소맥", group: "해외 선물", source: "yahoo", ticker: "ZW=F" },
-  { id: "LE", label: "LE 생우", group: "해외 선물", source: "yahoo", ticker: "LE=F" },
-  { id: "6J", label: "6J 엔화", group: "해외 선물", source: "yahoo", ticker: "6J=F" },
+  { id: "MES", since: 2005, label: "MES 마이크로 S&P500", group: "해외 선물", source: "yahoo", ticker: "ES=F" },
+  { id: "MNQ", since: 2004, label: "MNQ 마이크로 나스닥100", group: "해외 선물", source: "yahoo", ticker: "NQ=F" },
+  { id: "MYM", since: 2002, label: "MYM 마이크로 다우", group: "해외 선물", source: "yahoo", ticker: "YM=F" },
+  { id: "MCL", since: 2001, label: "MCL 마이크로 WTI 원유", group: "해외 선물", source: "yahoo", ticker: "CL=F" },
+  { id: "MGC", since: 2020, label: "MGC 마이크로 금", group: "해외 선물", source: "yahoo", ticker: "GC=F" },
+  { id: "MHG", since: 2012, label: "MHG 마이크로 구리", group: "해외 선물", source: "yahoo", ticker: "HG=F" },
+  { id: "NG", since: 2004, label: "NG 천연가스", group: "해외 선물", source: "yahoo", ticker: "NG=F" },
+  { id: "ZL", since: 2012, label: "ZL 대두유", group: "해외 선물", source: "yahoo", ticker: "ZL=F" },
+  { id: "ZM", since: 2012, label: "ZM 대두박", group: "해외 선물", source: "yahoo", ticker: "ZM=F" },
+  { id: "ZW", since: 2012, label: "ZW 소맥", group: "해외 선물", source: "yahoo", ticker: "ZW=F" },
+  { id: "LE", since: 2012, label: "LE 생우", group: "해외 선물", source: "yahoo", ticker: "LE=F" },
+  { id: "6J", since: 2002, label: "6J 엔화", group: "해외 선물", source: "yahoo", ticker: "6J=F" },
   { id: "GXM", label: "GXM 마이크로 DAX (Eurex)", group: "해외 선물", source: "kis", product: "GXM", exchange: "EUREX", months: QUARTERLY },
   { id: "OMK", label: "OMK 미니 닛케이225 (OSE)", group: "해외 선물", source: "kis", product: "OMK", exchange: "OSE", months: QUARTERLY },
   { id: "VN", label: "VN VN30 (HNX)", group: "해외 선물", source: "kis", product: "VN", exchange: "HNX", months: MONTHLY },
 
   // 선물의 기초 지수. 선물과 따로 고릅니다.
   // Yahoo ^KS200은 일봉 과거 시세가 없어 공공데이터포털 지수시세를 씁니다.
-  { id: "IDX-KS200", label: "코스피200 지수", group: "지수", source: "datagokr_index", index: "코스피 200" },
-  { id: "IDX-KQ150", label: "코스닥150 지수", group: "지수", source: "datagokr_index", index: "코스닥 150" },
-  { id: "IDX-SPX", label: "S&P500 지수", group: "지수", source: "yahoo", ticker: "^GSPC" },
-  { id: "IDX-NDX", label: "나스닥100 지수", group: "지수", source: "yahoo", ticker: "^NDX" },
-  { id: "IDX-DJI", label: "다우 지수", group: "지수", source: "yahoo", ticker: "^DJI" },
-  { id: "IDX-DAX", label: "DAX 지수", group: "지수", source: "yahoo", ticker: "^GDAXI" },
-  { id: "IDX-N225", label: "닛케이225 지수", group: "지수", source: "yahoo", ticker: "^N225" },
-  { id: "IDX-HSI", label: "항셍 지수", group: "지수", source: "yahoo", ticker: "^HSI" },
-  { id: "IDX-VN30", label: "VN30 지수", group: "지수", source: "vndirect", code: "VN30" },
+  { id: "IDX-KS200", since: 2010, label: "코스피200 지수", group: "지수", source: "datagokr_index", index: "코스피 200" },
+  { id: "IDX-KQ150", since: 2015, label: "코스닥150 지수", group: "지수", source: "datagokr_index", index: "코스닥 150" },
+  { id: "IDX-SPX", since: 2007, label: "S&P500 지수", group: "지수", source: "yahoo", ticker: "^GSPC" },
+  { id: "IDX-NDX", since: 2000, label: "나스닥100 지수", group: "지수", source: "yahoo", ticker: "^NDX" },
+  { id: "IDX-DJI", since: 2014, label: "다우 지수", group: "지수", source: "yahoo", ticker: "^DJI" },
+  { id: "IDX-DAX", since: 1994, label: "DAX 지수", group: "지수", source: "yahoo", ticker: "^GDAXI" },
+  { id: "IDX-N225", since: 1989, label: "닛케이225 지수", group: "지수", source: "yahoo", ticker: "^N225" },
+  { id: "IDX-HSI", since: 1992, label: "항셍 지수", group: "지수", source: "yahoo", ticker: "^HSI" },
+  { id: "IDX-VN30", since: 2017, label: "VN30 지수", group: "지수", source: "vndirect", code: "VN30" },
 
-  { id: "BTCUSDT", label: "BTCUSDT (Binance 선물)", group: "코인", source: "binance", pair: "BTCUSDT" },
-  { id: "ETHUSDT", label: "ETHUSDT (Binance 선물)", group: "코인", source: "binance", pair: "ETHUSDT" },
-  { id: "SOLUSDT", label: "SOLUSDT (Binance 선물)", group: "코인", source: "binance", pair: "SOLUSDT" },
-  { id: "BNBUSDT", label: "BNBUSDT (Binance 선물)", group: "코인", source: "binance", pair: "BNBUSDT" },
+  { id: "BTCUSDT", since: 2019, label: "BTCUSDT (Binance 선물)", group: "코인", source: "binance", pair: "BTCUSDT" },
+  { id: "ETHUSDT", since: 2019, label: "ETHUSDT (Binance 선물)", group: "코인", source: "binance", pair: "ETHUSDT" },
+  { id: "SOLUSDT", since: 2020, label: "SOLUSDT (Binance 선물)", group: "코인", source: "binance", pair: "SOLUSDT" },
+  { id: "BNBUSDT", since: 2020, label: "BNBUSDT (Binance 선물)", group: "코인", source: "binance", pair: "BNBUSDT" },
   { id: "OPENAIUSDT", label: "OPENAIUSDT (Binance 선물)", group: "코인", source: "binance", pair: "OPENAIUSDT" },
-  { id: "KRW-BTC", label: "btc (업비트 원화)", group: "코인", source: "upbit", market: "KRW-BTC" },
-  { id: "KRW-ETH", label: "eth (업비트 원화)", group: "코인", source: "upbit", market: "KRW-ETH" },
-  { id: "KRW-SOL", label: "sol (업비트 원화)", group: "코인", source: "upbit", market: "KRW-SOL" },
+  { id: "KRW-BTC", since: 2017, label: "btc (업비트 원화)", group: "코인", source: "upbit", market: "KRW-BTC" },
+  { id: "KRW-ETH", since: 2017, label: "eth (업비트 원화)", group: "코인", source: "upbit", market: "KRW-ETH" },
+  { id: "KRW-SOL", since: 2021, label: "sol (업비트 원화)", group: "코인", source: "upbit", market: "KRW-SOL" },
 ];
 
 export const findSymbol = (id: string): SymbolSpec | undefined => SYMBOLS.find((s) => s.id === id);
@@ -75,3 +78,7 @@ export function sourceLabel(s: SymbolSpec): string {
     case "upbit": return "업비트 원화 마켓 일봉 (KST 9시)";
   }
 }
+
+export const DEFAULT_SINCE = 2020;
+export const firstYear = (s: SymbolSpec): number => s.since ?? DEFAULT_SINCE;
+export const EARLIEST_YEAR = Math.min(...SYMBOLS.map(firstYear));

@@ -152,9 +152,9 @@ export default function RangeBar({
         ))}
       </div>
       <div className="relative h-3 text-[10px] text-muted-foreground">
-        {years.map((y) => (
+        {years.filter((y) => years.length <= 12 || y % 5 === 0).map((y) => (
           <span key={y} className="absolute -translate-x-1/2" style={{ left: `${pct(toDay(`${y}-01-01`))}%` }}>
-            {String(y).slice(2)}
+            {years.length <= 12 ? String(y).slice(2) : y}
           </span>
         ))}
       </div>

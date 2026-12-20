@@ -2,7 +2,13 @@
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // 특별한 설정이 없다면 비워두어도 괜찮습니다.
+  // 국내 2010~2019 자료(암호화 파일)를 서버 함수에 함께 싣습니다.
+  experimental: {
+    outputFileTracingIncludes: {
+      "/api/krx": ["./data/backfill/**"],
+      "/api/backtest": ["./data/backfill/**"],
+    },
+  },
 };
 
 export default nextConfig;

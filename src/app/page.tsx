@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import RangeBar from "@/app/components/RangeBar";
 import { format, sub, startOfDay } from "date-fns";
 import type { NitiData, Series } from "@/lib/krx";
-import { SYMBOLS, findSymbol, type Group } from "@/lib/symbols";
+import { SYMBOLS, findSymbol, firstYear, EARLIEST_YEAR, type Group } from "@/lib/symbols";
 import { PRESETS, DEFAULT_PRESET, type NitiMode, type Preset } from "@/lib/presets";
 import type { NitiBasis } from "@/lib/niti";
 
@@ -374,12 +374,17 @@ export default function Home() {
     setCharts((prev) => prev.filter((c) => c.id !== id));
   };
 
+  // 지금 차트들의 자료가 시작하는 가장 이른 해(종목마다 다름, symbols.ts의 since)
+  const earliestOfCharts = () => {
+    const ys = charts.map((c) => findSymbol(c.asset)).filter(Boolean).map((s) => firstYear(s!));
+    return ys.length ? Math.min(...ys) : EARLIEST_YEAR;
+  };
   // --- 기간 간편 선택 ---
   const quickStart = (period: (typeof QUICK_DATES)[number]) => {
     const end = startOfDay(new Date());
     const start =
       period === "3M" ? sub(end, { months: 3 }) : period === "6M" ? sub(end, { months: 6 }) : period === "1Y" ? sub(end, { years: 1 })
-      : period === "2Y" ? sub(end, { years: 2 }) : period === "5Y" ? sub(end, { years: 5 }) : new Date("2020-01-02");
+      : period === "2Y" ? sub(end, { years: 2 }) : period === "5Y" ? sub(end, { years: 5 }) : new Date(`${earliestOfCharts()}-01-01`);
     return format(start, "yyyy-MM-dd");
   };
   const handleQuickDateSelect = (period: (typeof QUICK_DATES)[number]) => {
@@ -390,7 +395,7 @@ export default function Home() {
     else if (period === "1Y") start = sub(end, { years: 1 });
     else if (period === "2Y") start = sub(end, { years: 2 });
     else if (period === "5Y") start = sub(end, { years: 5 });
-    else start = new Date("2020-01-02"); // data.go.kr 자료 시작일
+    else start = new Date(`${earliestOfCharts()}-01-01`); // 지금 차트들 가운데 가장 이른 자료 시작
     setStartDate(format(start, "yyyy-MM-dd"));
     setEndDate(format(end, "yyyy-MM-dd"));
   };
@@ -442,7 +447,7 @@ export default function Home() {
           <h2 className="text-lg font-semibold mb-4">기간 설정</h2>
           <div className="space-y-4">
             <RangeBar
-              min="2020-01-02"
+              min={`${EARLIEST_YEAR}-01-01`}
               max={format(new Date(), "yyyy-MM-dd")}
               start={startDate}
               end={endDate}

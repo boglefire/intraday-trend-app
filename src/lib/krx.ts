@@ -7,7 +7,8 @@ import { annotate, REGIME_LOOKBACK, type Annotated } from "./annotate";
 import { runBacktest, type BacktestResult } from "./backtest";
 import { loadRange } from "./yearCache";
 import { hasSonbal } from "./sonbal";
-import { findSymbol, sourceLabel, type SymbolSpec } from "./symbols";
+import { findSymbol, firstYear, sourceLabel, type SymbolSpec } from "./symbols";
+import { BACKFILL_LAST_YEAR, loadBackfillYear } from "./backfill";
 import { loadDatagokrYear } from "./sources/datagokr";
 import { loadYahooYear } from "./sources/yahoo";
 import { loadKisYear } from "./sources/kis";
@@ -41,6 +42,10 @@ export function cacheKey(s: SymbolSpec): string {
 }
 
 function loadYearFor(s: SymbolSpec, year: number): Promise<Bar[]> {
+  // 국내 선물·지수 2010~2019는 받아 둔 KRX 자료(data.go.kr는 2020년부터만 있음).
+  if ((s.source === "datagokr" || s.source === "datagokr_index") && year <= BACKFILL_LAST_YEAR) {
+    return Promise.resolve(loadBackfillYear(s.id, year));
+  }
   switch (s.source) {
     case "datagokr": return loadDatagokrYear(s, year);
     case "yahoo": return loadYahooYear(s, year);
@@ -66,7 +71,7 @@ export async function getSeries(
   return { points, nitiMean, failedYears, source: sourceLabel(spec) };
 }
 
-// 백테스트: 2020-01-02(가장 이른 자료)부터 오늘까지 한 종목, 계산 방식 세 가지를 한 번 받은 자료로. 날짜 목록은 뺍니다.
+// 백테스트: 종목마다 쓸 수 있는 가장 이른 해(since)부터 오늘까지 한 종목, 계산 방식 세 가지를 한 번 받은 자료로. 날짜 목록은 뺍니다.
 type Summary = Omit<BacktestResult, "days">;
 export async function getBacktest(
   id: string,
@@ -74,7 +79,8 @@ export async function getBacktest(
   today: string,
   opts: { extra?: boolean } = {}
 ): Promise<Partial<Record<NitiBasis, Summary>> & { analysis: Analysis; bases: NitiBasis[]; source: string; failedYears: number[]; maPeriod: number }> {
-  const { spec, bars, failedYears } = await getBars(id, "2020-01-02", today, maPeriod, {});
+  const s0 = findSymbol(id);
+  const { spec, bars, failedYears } = await getBars(id, `${s0 ? firstYear(s0) : 2020}-01-01`, today, maPeriod, {});
   const one = (basis: NitiBasis): Summary => {
     const { days: _days, ...r } = runBacktest(computeNiti(bars, ATR_PERIOD, maPeriod, { basis }), bars, { gap: basis === "gap" });
     return r;
@@ -106,8 +112,10 @@ async function getBars(
   const fetchStart = add(start, { days: -warmupDays });
 
   const load = opts.loadYear ?? loadYearFor;
-  const { bars, failedYears } = await loadRange(cacheKey(spec), fetchStart, end, (y) => load(spec, y), { cache: opts.cache });
-  const yearsAsked = end.getFullYear() - fetchStart.getFullYear() + 1;
+  // 쓸 수 있는 자료가 시작하는 해(symbols.ts의 since) 전은 받지 않습니다.
+  const from = fetchStart.getFullYear() < firstYear(spec) ? new Date(firstYear(spec), 0, 1) : fetchStart;
+  const { bars, failedYears } = await loadRange(cacheKey(spec), from, end, (y) => load(spec, y), { cache: opts.cache });
+  const yearsAsked = end.getFullYear() - from.getFullYear() + 1;
   if (failedYears.length === yearsAsked) {
     if (!direct && !hasSonbal()) {
       throw new SeriesError(503, "SONBAL_TOKEN(또는 SONBAL_URL)이 없어 이 종목의 시세를 받을 수 없습니다.");

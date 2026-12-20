@@ -10,7 +10,8 @@ import { corr, median } from "./backtest";
 export type Cell = { n: number; s: number; ss: number };
 export type Analysis = { cells: Record<string, Cell>; corr: Record<string, number | null> };
 
-export const SPLIT_DATE = "2023-07-01";
+// 2020 이전 = 이번 분석(2020~2026)에 쓰지 않은 기간(표본 밖), 2020 이후 = 분석 기간.
+export const SPLIT_DATE = "2020-01-01";
 const LOOKBACK = 250;
 const MIN_HISTORY = 120;
 

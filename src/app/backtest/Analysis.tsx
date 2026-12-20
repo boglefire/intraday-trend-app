@@ -18,7 +18,7 @@ function pooled(items: Item[], key: string) {
   };
 }
 
-const COLS5 = ["높은 시기 5일", "낮은 시기 5일", "높은 시기 20일", "낮은 시기 20일", "높은 20일 · 앞 기간", "높은 20일 · 뒤 기간", "높은 + 효율비 상위 20일"];
+const COLS5 = ["높은 시기 5일", "낮은 시기 5일", "높은 시기 20일", "낮은 시기 20일", "높은 20일 · 2020 전(표본 밖)", "높은 20일 · 2020~", "높은 + 효율비 상위 20일"];
 const basisRows = (list: [string, string][]): [string, string[]][] =>
   list.map(([label, b]) => [label, [`mom_${b}_hi_h5`, `mom_${b}_lo_h5`, `mom_${b}_hi_h20`, `mom_${b}_lo_h20`, `mom_${b}_hi_h20_a`, `mom_${b}_hi_h20_b`, `mom_${b}_hi_erhi_h20`]]);
 
@@ -88,7 +88,7 @@ export default function AnalysisSection({ items, maPeriod, extraLoaded, onNeedEx
           <summary className="cursor-pointer select-none text-primary">숫자 읽는 법</summary>
           <p className="mt-1 text-muted-foreground leading-relaxed">
             굵은 숫자가 평균, 옆의 t가 종목을 합친 t값입니다(초록 t≥2, 빨강 t≤−2). n은 표본 수, '종목 +a/−b'는 종목 하나만 봐도
-            t≥2 / t≤−2인 종목 수입니다. 같은 칸 안에서는 기간이 겹치지 않게 뽑았고, 기울기는 종목마다·앞뒤 기간마다 따로 뺐습니다.
+            t≥2 / t≤−2인 종목 수입니다. 같은 칸 안에서는 기간이 겹치지 않게 뽑았고, 기울기는 종목마다·2020년 전과 후마다 따로 뺐습니다.
             종목을 합친 t값은 같은 날 종목끼리 함께 움직이는 만큼 크게 나올 수 있고, 여러 가지를 함께 시험했으므로 t 2~3은 우연일 수 있습니다.
             수수료·슬리피지는 넣지 않았고 매매 권유가 아닙니다.
           </p>
@@ -117,8 +117,8 @@ export default function AnalysisSection({ items, maPeriod, extraLoaded, onNeedEx
           items={items}
         />
         <Table
-          title="4. 기간을 나눠도 같은가 (2020-01~2023-06 / 2023-07~)"
-          cols={["앞 기간", "뒤 기간"]}
+          title="4. 이번 분석에 쓰지 않은 기간(2020년 전)에서도 같은가"
+          cols={["2020년 전 (표본 밖)", "2020년~ (분석 기간)"]}
           rows={[
             ["추세일 20일", ["td_yes_h20_a", "td_yes_h20_b"]],
             ["깔끔(4·5단계) 5일", ["clean_top_h5_a", "clean_top_h5_b"]],
