@@ -67,7 +67,9 @@ async function fetchPage(
   });
   const text = await response.text();
   if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
+    throw new Error(
+      `HTTP error! status: ${response.status} ${text.replace(/\s+/g, " ").slice(0, 200)}`
+    );
   }
   let data;
   try {
