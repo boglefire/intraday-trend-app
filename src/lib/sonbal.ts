@@ -119,7 +119,8 @@ export const callToolRaw: CallTool = async (name, args) => {
       return await callOnce(name, args);
     } catch (e) {
       const retryIn = e instanceof SonbalError ? e.retryInS : undefined;
-      if (!(e instanceof SonbalError) || e.cause !== "rate_limited" || wait >= 3) throw e;
+      // 오래 기다리라는 답(사이트가 이 네트워크를 잠시 막음 등)은 기다리지 않고 바로 실패로 돌립니다.
+      if (!(e instanceof SonbalError) || e.cause !== "rate_limited" || wait >= 3 || (retryIn ?? 0) > 20) throw e;
       const s = Math.min(15, retryIn ?? 5);
       await new Promise((r) => setTimeout(r, s * 1000 + Math.random() * 500));
     }

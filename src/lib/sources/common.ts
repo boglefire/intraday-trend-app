@@ -27,3 +27,15 @@ export async function fetchRetry(
     await sleep(base * 2 ** k + Math.random() * base);
   }
 }
+
+// 같은 사이트에 한꺼번에 몰아 보내지 않도록 호출 시작 간격을 둡니다(예: 업비트는 초당 요청 수 제한).
+export function pacer(gapMs: number) {
+  let next = 0;
+  return async <T>(fn: () => Promise<T>): Promise<T> => {
+    const now = Date.now();
+    const at = Math.max(now, next);
+    next = at + gapMs;
+    if (at > now) await sleep(at - now);
+    return fn();
+  };
+}
