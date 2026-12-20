@@ -1,5 +1,5 @@
 import type { Bar } from "./bars";
-import { computeNiti } from "./niti";
+import { computeNiti, NITI_BASES, type NitiBasis } from "./niti";
 import { corr, median } from "./backtest";
 
 // 백테스트 페이지의 '추가 분석'. 종목 하나의 일봉으로 칸(cell)마다 합계를 내고, 페이지가 종목들을 합칩니다.
@@ -58,6 +58,17 @@ export function analyze(bars: Bar[], maPeriod: number): Analysis {
     return hist.length < MIN_HISTORY ? null : r.ma >= median(hist);
   });
   const er = rows.map((_, i) => efficiencyRatio(closes, i, 20));
+  // 계산 방식마다 같은 기준(그날 MA가 그 전 250일 MA 중앙값 이상)으로 높은/낮은 시기를 정합니다.
+  const regimeOf = (basis: NitiBasis): (boolean | null)[] => {
+    const ma = new Map(computeNiti(bars, 20, maPeriod, { basis }).map((p) => [p.time, p.ma]));
+    const m = rows.map((r) => ma.get(r.t) ?? null);
+    return m.map((v, i) => {
+      if (v === null) return null;
+      const hist = m.slice(Math.max(0, i - LOOKBACK), i).filter((x): x is number => x !== null);
+      return hist.length < MIN_HISTORY ? null : v >= median(hist);
+    });
+  };
+  const regimes = Object.fromEntries(NITI_BASES.map((b) => [b, b === "original" ? reg : regimeOf(b)])) as Record<NitiBasis, (boolean | null)[]>;
   const brQ = [0.2, 0.4, 0.6, 0.8].map((p) => quantile(rows.map((r) => r.br), p));
   const erLo = quantile(er.map((v) => v ?? NaN), 1 / 3), erHi = quantile(er.map((v) => v ?? NaN), 2 / 3);
 
@@ -74,6 +85,7 @@ export function analyze(bars: Bar[], maPeriod: number): Analysis {
     const r = rows[i];
     const half = r.t < SPLIT_DATE ? "a" : "b";
     const mom = Math.sign(r.c - rows[i - 20].c);
+    const e = er[i];
     if (Number.isFinite(r.br)) {
       const q = brQ.filter((x) => r.br > x).length + 1; // 1..5
       add(`clean_q${q}_h5`, i, 5, r.dir);
@@ -86,11 +98,17 @@ export function analyze(bars: Bar[], maPeriod: number): Analysis {
       add(`mom_all_h${H}`, i, H, mom);
       if (reg[i] === true) add(`mom_reg_h${H}`, i, H, mom);
       if (reg[i] === false) add(`mom_flat_h${H}`, i, H, mom);
-      const e = er[i];
       if (e !== null && e >= erHi) add(`mom_erhi_h${H}`, i, H, mom);
       if (e !== null && e < erLo) add(`mom_erlo_h${H}`, i, H, mom);
     }
     add(`mom_all_h20_${half}`, i, 20, mom);
+    for (const b of NITI_BASES) {
+      const g = regimes[b][i];
+      if (g === null) continue;
+      for (const H of [5, 20]) add(`mom_${b}_${g ? "hi" : "lo"}_h${H}`, i, H, mom);
+      if (g) add(`mom_${b}_hi_h20_${half}`, i, 20, mom);
+      if (g && e !== null && e >= erHi) add(`mom_${b}_hi_erhi_h20`, i, 20, mom);
+    }
     if (reg[i] === true) add(`mom_reg_h20_${half}`, i, 20, mom);
   }
 

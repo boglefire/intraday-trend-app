@@ -28,3 +28,15 @@ test("forward samples do not overlap within a horizon", () => {
   assert.ok(m20.s > 0); // up trend continued up
   assert.ok(r.cells["td_yes_h20"].n > 0); // opens at the low, closes at the high
 });
+
+test("every basis gets its own momentum filter cells", () => {
+  const bars: Bar[] = Array.from({ length: 500 }, (_, i) => {
+    const o = 100 + i + (i % 7 === 0 ? 3 : 0);
+    return { date: day(i), open: o, high: o + 2 + (i % 5), low: o - 1 - (i % 3), close: o + (i % 4) - 1 };
+  });
+  const r = analyze(bars, 20);
+  for (const b of ["original", "intraday", "gap", "body", "clean", "wick", "trendday"]) {
+    const hi = r.cells[`mom_${b}_hi_h20`]?.n ?? 0, lo = r.cells[`mom_${b}_lo_h20`]?.n ?? 0;
+    assert.ok(hi + lo > 0, b);
+  }
+});

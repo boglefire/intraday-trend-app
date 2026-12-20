@@ -109,8 +109,18 @@ export default function AnalysisSection({ items, maPeriod }: { items: Item[]; ma
           items={items}
         />
       </div>
+      <Table
+        title="5. 계산 방식마다: 그 방식의 MA가 높은 시기에만 20일 모멘텀을 따랐다면"
+        note="각 방식의 NITI MA가 그 전 250일 중앙값 이상이면 '높은 시기'. 높은 시기와 낮은 시기의 차이가 클수록 추세 추종 필터로 쓸모 있습니다. 마지막 칸은 효율비 상위 1/3과 겹친 날만."
+        cols={["높은 시기 5일", "낮은 시기 5일", "높은 시기 20일", "낮은 시기 20일", "높은 20일 · 앞 기간", "높은 20일 · 뒤 기간", "높은 + 효율비 상위 20일"]}
+        rows={([["원래", "original"], ["장중만", "intraday"], ["갭 포함", "gap"], ["몸통 비율", "body"], ["강도×깔끔함", "clean"], ["꼬리 차감", "wick"], ["추세일만", "trendday"]] as const).map(([label, b]) => [
+          label,
+          [`mom_${b}_hi_h5`, `mom_${b}_lo_h5`, `mom_${b}_hi_h20`, `mom_${b}_lo_h20`, `mom_${b}_hi_h20_a`, `mom_${b}_hi_h20_b`, `mom_${b}_hi_erhi_h20`],
+        ])}
+        items={items}
+      />
       <div className="bg-background border rounded-lg p-4 text-sm">
-        <h3 className="font-semibold">5. 변동성 예측: 20일 평균값과 다음 5일 변동폭(고가−저가 ÷ ATR)의 상관</h3>
+        <h3 className="font-semibold">6. 변동성 예측: 20일 평균값과 다음 5일 변동폭(고가−저가 ÷ ATR)의 상관</h3>
         <ul className="mt-2 text-xs space-y-1">
           {[["원래 NITI", "vol_niti"], ["강도×깔끔함", "vol_clean"], ["몸통 비율", "vol_body"], ["(비교) 변동폭÷ATR 20일 평균", "vol_range"]].map(([label, k]) => {
             const v = vol(k);
@@ -119,12 +129,13 @@ export default function AnalysisSection({ items, maPeriod }: { items: Item[]; ma
         </ul>
       </div>
       <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm space-y-1">
-        <h3 className="font-semibold">6. 이 페이지 밖에서 한 분석 (2026-12-21, MA 20)</h3>
+        <h3 className="font-semibold">7. 이 페이지 밖에서 한 분석 (2026-12-21, MA 20)</h3>
         <ul className="list-disc pl-5 text-xs space-y-1">
           <li><b>코인 시간봉으로 잰 장중 경로 효율</b>(|종가−시가| ÷ 시간봉 종가 변화 절댓값 합, Binance 현물 BTC·ETH·SOL·BNB 2020~): 몸통 비율과의 상관이 0.91이라 일봉 몸통 비율이 좋은 대용치입니다. 상위 20% 날은 오늘 방향으로 1일 +0.04(t 2.2), 5일 +0.17(t 3.0), 20일 +0.64(t 3.0) ATR로, 몸통 비율 상위 20%(5일 +0.16, 20일 +0.58)보다 조금 강했습니다. 변동성 예측력은 없었습니다(상관 0.00).</li>
           <li><b>일간 수익률 자기상관</b>: 추세 시기 −0.01, 횡보 시기 +0.02로 거의 0입니다. NITI 시기가 '내일도 같은 방향'을 뜻하지는 않습니다.</li>
           <li><b>갭</b>(코인 제외, 갭 0.3 ATR 이상): 장중에 갭 방향으로 더 간 날 50.7%, 그날 갭을 다 메운 날 16.6%, 다음 날 갭 방향 +0.02 ATR(t 2.6).</li>
           <li><b>종목 고르기</b>: 매월 NITI MA 상위 1/3 종목의 모멘텀 20일 성과(+0.23, t 2.1)가 하위 1/3(+0.49, t 3.8)보다 낮았습니다. 같은 종목 안에서는 추세 시기에 모멘텀이 잘 맞았지만, 종목끼리 고를 때는 반대로 나와 결론을 내리기 어렵습니다.</li>
+          <li><b>계산 방식별 정리</b>: 추세 추종 필터로는 원래(높은 시기 5일 +0.089 대 낮은 시기 +0.021)가 가장 잘 갈랐고, 강도×깔끔함·갭 포함이 비슷했습니다. 몸통 비율·꼬리 차감·추세일만은 MA로 시기를 나누면 거의 차이가 없었습니다(추세일만 20일 +0.38 대 +0.36). 대신 추세일만은 '그날' 신호로 쓸 때 두 기간 모두 5일 +0.06(t 2.0)·+0.09(t 2.9)로 가장 안정적이었습니다. 효율비 상위와 원래·갭 포함·강도×깔끔함의 높은 시기가 겹칠 때 모멘텀 20일이 +0.50~0.56으로 가장 좋았고, 효율비만 쓸 때(+0.43)보다 나았습니다.</li>
           <li>자세한 수치와 재현 방법: 저장소 <code>docs/analysis/2026-12-21-niti-alternatives.md</code></li>
         </ul>
       </div>
