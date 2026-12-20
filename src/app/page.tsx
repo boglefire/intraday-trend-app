@@ -10,20 +10,20 @@ import { PRESETS, DEFAULT_PRESET, type NitiMode, type Preset } from "@/lib/prese
 import type { NitiBasis } from "@/lib/niti";
 
 const BASIS_LABEL: Record<NitiBasis, string> = {
-  original: "원래",
-  intraday: "장중만",
-  gap: "갭 포함",
-  body: "몸통 비율",
-  clean: "강도×깔끔함",
-  wick: "꼬리 차감",
-  trendday: "추세일만",
+  original: "NITI",
+  intraday: "장중 NITI",
+  gap: "갭 포함 NITI",
+  body: "몸통비 NITI",
+  clean: "깔끔 NITI",
+  wick: "꼬리 차감 NITI",
+  trendday: "추세일 NITI",
 };
-// 장중만·갭 포함은 추가 옵션입니다. 2020-01~2026-12 36종목 백테스트(/backtest)에서 장중만은 원래와 거의 같고
-// 갭 포함은 추세 지속 신호가 더 약해, 기본 화면은 '원래'만 보여 줍니다. 켜 두면 차트마다 계산 방식을 고를 수 있습니다.
+// 장중 NITI·갭 포함 NITI는 추가 옵션입니다. 2020-01~2026-12 36종목 백테스트(/backtest)에서 장중 NITI는 NITI와 거의 같고
+// 갭 포함 NITI는 추세 지속 신호가 더 약해, 기본 화면은 NITI만 보여 줍니다. 켜 두면 차트마다 계산 방식을 고를 수 있습니다.
 const SHOW_BASIS_KEY = "intraday.showBasis.v1";
-// 검증(2026-12-21, 36종목)에서 의미가 있던 방식: 원래(추세 추종 필터로 가장 잘 가름), 추세일만(그날 신호로 가장 안정),
-// 갭 포함(효율비와 겹칠 때 가장 좋음, 다만 뒤 기간에 약해짐). 나머지는 '더 보기'로 둡니다:
-// 장중만(원래와 거의 같음), 강도×깔끔함(원래와 시기 판단 91% 같음), 몸통 비율(지속성·예측력 없음), 꼬리 차감(필터 차이 작음).
+// 검증(2026-12-21, 36종목)에서 의미가 있던 방식: NITI(추세 추종 필터로 가장 잘 가름), 추세일 NITI(그날 신호로 가장 안정),
+// 갭 포함 NITI(효율비와 겹칠 때 가장 좋음, 다만 뒤 기간에 약해짐). 나머지는 '더 보기'로 둡니다:
+// 장중 NITI(NITI와 거의 같음), 깔끔 NITI(NITI와 시기 판단 91% 같음), 몸통비 NITI(지속성·예측력 없음), 꼬리 차감 NITI(필터 차이 작음).
 const MAIN_BASES: NitiBasis[] = ["original", "trendday", "gap"];
 const MORE_BASES: NitiBasis[] = ["intraday", "clean", "body", "wick"];
 import dynamic from "next/dynamic";
@@ -393,9 +393,9 @@ export default function Home() {
           <div className="text-xs">
             <label className="flex items-center gap-2 cursor-pointer select-none font-medium">
               <input type="checkbox" checked={showBasis} onChange={(e) => toggleShowBasis(e.target.checked)} />
-              추가 옵션: NITI 계산 방식 고르기 (추세일만·갭 포함, 더 보기)
+              추가 옵션: NITI 계산 방식 고르기 (추세일 NITI·갭 포함 NITI, 더 보기)
             </label>
-            <p className="mt-1 text-muted-foreground leading-snug">기본은 원래입니다. 2020-01~2026-12 36종목 검증에서 원래가 추세 추종 필터로 가장 잘 갈랐고, 추세일만은 그날 신호로 두 기간 모두 가장 안정적이었으며, 갭 포함은 효율비와 함께 쓸 때 가장 좋았습니다(다만 뒤 기간에 약해짐). 장중만·강도×깔끔함·몸통 비율·꼬리 차감은 원래와 같은 정보이거나 의미가 적어 &apos;더 보기&apos;에 두었습니다.</p>
+            <p className="mt-1 text-muted-foreground leading-snug">기본은 NITI입니다. 2020-01~2026-12 36종목 검증에서 NITI가 추세 추종 필터로 가장 잘 갈랐고, 추세일 NITI는 그날 신호로 두 기간 모두 가장 안정적이었으며, 갭 포함 NITI는 효율비와 함께 쓸 때 가장 좋았습니다(다만 뒤 기간에 약해짐). 장중 NITI·깔끔 NITI·몸통비 NITI·꼬리 차감 NITI는 NITI와 같은 정보이거나 의미가 적어 &apos;더 보기&apos;에 두었습니다.</p>
           </div>
           <div className="space-y-4">
             {charts.map((chart) => (
@@ -504,7 +504,7 @@ export default function Home() {
                 <li>
                   <strong>일일 NITI (막대)</strong>: (종가−시가) ÷ ATR, 하루 동안 한 방향으로 간 정도입니다.
                   '상승·하락' 보기에서는 빨간 막대(위)가 상승, 파란 막대(아래)가 하락한 날이고,
-                  '원래' 보기에서는 방향 없이 크기만 회색으로 보여 줍니다. 다음 날 방향은 맞히지
+                  '크기만' 보기에서는 방향 없이 크기만 회색으로 보여 줍니다. 다음 날 방향은 맞히지
                   못하므로(검증 48~50%) 국면을 보는 용도로 쓰세요.
                 </li>
               </ul>
@@ -538,7 +538,7 @@ export default function Home() {
                     </optgroup>
                   </select>}
                   <div className="flex shrink-0 rounded-md border text-xs overflow-hidden" role="group" aria-label="NITI 막대 보기">
-                    {([["signed", "상승·하락"], ["abs", "원래"]] as const).map(([m, label]) => (
+                    {([["signed", "상승·하락"], ["abs", "크기만"]] as const).map(([m, label]) => (
                       <button
                         key={m}
                         type="button"

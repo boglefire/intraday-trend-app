@@ -3,7 +3,9 @@ import { computeNiti, NITI_BASES, type NitiBasis } from "./niti";
 import { corr, median } from "./backtest";
 
 // 백테스트 페이지의 '추가 분석'. 종목 하나의 일봉으로 칸(cell)마다 합계를 내고, 페이지가 종목들을 합칩니다.
-// 값은 모두 "정한 방향으로 H거래일 뒤까지 종가가 움직인 거리 ÷ 그날 ATR"이고, 한 칸 안에서는 H일씩 겹치지 않게 뽑습니다.
+// 값은 모두 "정한 방향으로 H거래일 뒤까지 종가가 움직인 거리 ÷ 그날 ATR"에서 그 종목의 평균 이동(기울기)을 뺀
+// 초과 이동입니다. 기울기는 종목마다, 앞·뒤 기간(SPLIT_DATE 기준)마다 따로 구합니다. 2020~2026처럼 대부분 오른 기간에는
+// '오른다'는 신호가 기울기만으로도 맞기 때문입니다. 한 칸 안에서는 H일씩 겹치지 않게 뽑습니다.
 // 분위·삼분위 경계는 종목 전체 기간으로 정합니다(경계값만 미래를 봄, 방향 판단은 그날까지의 자료).
 export type Cell = { n: number; s: number; ss: number };
 export type Analysis = { cells: Record<string, Cell>; corr: Record<string, number | null> };
@@ -72,12 +74,25 @@ export function analyze(bars: Bar[], maPeriod: number, bases: readonly NitiBasis
   const brQ = [0.2, 0.4, 0.6, 0.8].map((p) => quantile(rows.map((r) => r.br), p));
   const erLo = quantile(er.map((v) => v ?? NaN), 1 / 3), erHi = quantile(er.map((v) => v ?? NaN), 2 / 3);
 
+  // 기울기: 종목·기간(앞/뒤)·H마다 모든 날의 평균 이동(ATR 단위)
+  const drift: Record<string, number> = {};
+  for (const H of [1, 5, 20]) {
+    for (const half of ["a", "b"]) {
+      let s = 0, n = 0;
+      for (let i = 0; i + H < rows.length; i++) {
+        if ((rows[i].t < SPLIT_DATE ? "a" : "b") !== half) continue;
+        s += (rows[i + H].c - rows[i].c) / rows[i].atr; n++;
+      }
+      drift[`${H}${half}`] = n ? s / n : 0;
+    }
+  }
   const cells: Record<string, Cell> = {};
   const last: Record<string, number> = {};
   const add = (key: string, i: number, H: number, d: number) => {
     if (!d || i + H >= rows.length || i - (last[key] ?? -1e9) < H) return;
     last[key] = i;
-    const v = (d * (rows[i + H].c - rows[i].c)) / rows[i].atr;
+    const half = rows[i].t < SPLIT_DATE ? "a" : "b";
+    const v = d * ((rows[i + H].c - rows[i].c) / rows[i].atr - drift[`${H}${half}`]);
     const c = (cells[key] ??= { n: 0, s: 0, ss: 0 });
     c.n++; c.s += v; c.ss += v * v;
   };

@@ -25,7 +25,8 @@ test("forward samples do not overlap within a horizon", () => {
   const r = analyze(bars, 20);
   const m20 = r.cells["mom_all_h20"];
   assert.ok(m20.n > 0 && m20.n <= Math.ceil(400 / 20));
-  assert.ok(m20.s > 0); // up trend continued up
+  // the symbol's own average move (its tilt) is taken out: a steady climb has no excess
+  assert.ok(Math.abs(m20.s / m20.n) < 0.1, String(m20.s / m20.n)); // was about +16 ATR before the tilt is removed
   assert.ok(r.cells["td_yes_h20"].n > 0); // opens at the low, closes at the high
 });
 

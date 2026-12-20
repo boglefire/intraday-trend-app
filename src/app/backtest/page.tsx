@@ -19,21 +19,21 @@ type Result = {
   move5DiffT: number;
   persistence: number;
 };
-// 기본 응답에는 원래·추세일만·갭 포함만 있고, extra=1로 받으면 나머지 4가지도 들어 있습니다.
+// 기본 응답에는 NITI·추세일 NITI·갭 포함 NITI만 있고, extra=1로 받으면 나머지 4가지도 들어 있습니다.
 type Both = Partial<Record<NitiBasis, Result>> & { analysis: Analysis; bases?: NitiBasis[]; source: string; failedYears: number[] };
 type Cell = { status: "wait" | "ok" | "err"; r?: Both; err?: string };
 
 const GROUPS: Group[] = ["국내 선물", "해외 선물", "지수", "코인"];
-// 기본은 '원래'만 보여 줍니다. 장중만·갭 포함은 추가 옵션(같은 요청에서 함께 계산되므로 켜도 다시 받지 않음).
-// 2020-01~2026-12 36종목 결과: 장중만은 원래와 거의 같고, 갭 포함은 추세 지속 신호가 더 약했습니다.
+// 기본은 NITI만 보여 줍니다. 장중 NITI·갭 포함 NITI는 추가 옵션(같은 요청에서 함께 계산되므로 켜도 다시 받지 않음).
+// 2020-01~2026-12 36종목 결과: 장중 NITI는 NITI와 거의 같고, 갭 포함 NITI는 추세 지속 신호가 더 약했습니다.
 const ALL_VARIANTS = [
-  { key: "original", label: "원래" },
-  { key: "trendday", label: "추세일만" },
-  { key: "gap", label: "갭 포함" },
-  { key: "intraday", label: "장중만" },
-  { key: "clean", label: "강도×깔끔함" },
-  { key: "body", label: "몸통 비율" },
-  { key: "wick", label: "꼬리 차감" },
+  { key: "original", label: "NITI" },
+  { key: "trendday", label: "추세일 NITI" },
+  { key: "gap", label: "갭 포함 NITI" },
+  { key: "intraday", label: "장중 NITI" },
+  { key: "clean", label: "깔끔 NITI" },
+  { key: "body", label: "몸통비 NITI" },
+  { key: "wick", label: "꼬리 차감 NITI" },
 ] as const;
 
 const f2 = (v: number) => (Number.isFinite(v) ? v.toFixed(2) : "-");
@@ -132,7 +132,7 @@ export default function BacktestPage() {
             <li><b>따라감</b>: 오늘 방향대로 다음 날도 움직인 크기(ATR 단위, +면 이어짐 · -면 되돌림)와 이어진 날의 비율.</li>
             <li><b>5일 이동</b>: 5거래일 뒤까지 종가가 움직인 거리(ATR 단위).</li>
             <li>t값이 <span className="text-green-700 font-semibold">2 이상</span>이거나 <span className="text-red-600 font-semibold">-2 이하</span>면 우연으로 보기 어려운 차이입니다. 수수료·슬리피지는 넣지 않았고, 매매 권유가 아닙니다.</li>
-            <li>계산 방식: 기본은 <b>원래</b> (종가−시가)÷ATR입니다. 추가 옵션: <b>장중만</b> (종가−시가)÷평균(고가−저가), 갭을 분자·분모 모두에서 뺌 · <b>갭 포함</b> (종가−전날 종가)÷ATR · 꼬리(휩쏘)를 반영하는 대안 <b>몸통 비율</b> (종가−시가)÷(고가−저가) · <b>강도×깔끔함</b> 원래 × 몸통 비율 · <b>꼬리 차감</b> (몸통−윗꼬리−아랫꼬리)÷ATR, 0 아래는 0 · <b>추세일만</b> 시가가 범위 하위 20%·종가가 상위 20%(하락은 반대)인 날만 원래 값, 나머지 0. 다음 날 움직임은 갭 포함만 종가→종가, 나머지는 시가→종가로 잽니다. 단위(ATR)는 몸통 비율·꼬리 반영 대안 모두 원래의 ATR입니다.</li>
+            <li>계산 방식: 기본은 <b>NITI</b> (종가−시가)÷ATR입니다. 추가 옵션: <b>장중 NITI</b> (종가−시가)÷평균(고가−저가), 갭을 분자·분모 모두에서 뺌 · <b>갭 포함 NITI</b> (종가−전날 종가)÷ATR · 꼬리(휩쏘)를 반영하는 대안 <b>몸통 비율</b> (종가−시가)÷(고가−저가) · <b>깔끔 NITI</b> NITI × 몸통 비율 · <b>꼬리 차감 NITI</b> (몸통−윗꼬리−아랫꼬리)÷ATR, 0 아래는 0 · <b>추세일 NITI</b> 시가가 범위 하위 20%·종가가 상위 20%(하락은 반대)인 날만 NITI 값, 나머지 0. 다음 날 움직임은 갭 포함 NITI만 종가→종가, 나머지는 시가→종가로 잽니다. 단위(ATR)는 몸통비 NITI·꼬리 반영 대안 모두 NITI의 ATR입니다.</li>
           </ul>
           <div className="flex items-end gap-3 pt-2">
             <label className="text-xs">
@@ -151,11 +151,12 @@ export default function BacktestPage() {
         <section className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm space-y-1">
           <h2 className="font-semibold">핵심 결론 (2020-01~2026-12, 36종목, MA 20)</h2>
           <ul className="list-disc pl-5 space-y-1">
+            <li><b>아래 추가 분석의 값은 기간 전체의 상승 기울기를 뺀 초과 이동입니다.</b> 2020~2026은 대부분 오른 기간이라, 빼지 않으면 '오른다' 쪽 신호가 좋아 보입니다. 기울기를 빼도 NITI 추세 시기 필터, 효율비, 추세일의 효과는 남았습니다.</li>
             <li><b>다음 날 방향은 어떤 방식도 맞히지 못합니다</b>(같은 방향 48~50%). 그래서 다음 날 지표 표는 맨 아래에 접어 두었습니다.</li>
             <li><b>쓸모 있는 것은 국면 판단입니다</b>: NITI MA가 높은 '추세 시기'에 20일 모멘텀이 더 잘 맞았고(아래 3·5), 두 기간 모두 유지됐습니다.</li>
             <li><b>효율비(20일)</b>가 가장 강한 필터였고, NITI와 거의 독립이라 함께 쓰면 더 나았습니다(아래 3·5 마지막 칸).</li>
             <li><b>추세일</b>(시가·종가가 하루 범위 양 끝)은 그 뒤 5~20일 같은 방향으로 이어지는 경향이 두 기간 모두 있었습니다(아래 2).</li>
-            <li>계산 방식은 원래·추세일만·갭 포함만 앞에 두고, 장중만·강도×깔끔함·몸통 비율·꼬리 차감은 '더 보기'로 옮겼습니다.</li>
+            <li>계산 방식은 NITI·추세일 NITI·갭 포함 NITI만 앞에 두고, 장중 NITI·깔끔 NITI·몸통비 NITI·꼬리 차감 NITI는 '더 보기'로 옮겼습니다.</li>
           </ul>
         </section>
 

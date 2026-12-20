@@ -1,5 +1,5 @@
 // 한 번에 불러오는 차트 묶음(기본 세트). asset은 symbols.ts의 id.
-export type NitiMode = "signed" | "abs"; // 상승·하락 구분 / 원래(크기만)
+export type NitiMode = "signed" | "abs"; // 상승·하락 구분 / 크기만
 export interface PresetChart {
   asset: string;
   maPeriod?: number;
@@ -27,7 +27,7 @@ export const PRESETS: Preset[] = [
   { name: "세계 지수", note: "기초 지수 9개", charts: each(["IDX-KS200", "IDX-KQ150", "IDX-SPX", "IDX-NDX", "IDX-DJI", "IDX-DAX", "IDX-N225", "IDX-HSI", "IDX-VN30"]) },
   { name: "코인 선물", note: "Binance 무기한 선물", charts: each(["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "OPENAIUSDT"]) },
   { name: "업비트 원화", note: "btc·eth·sol", charts: each(["KRW-BTC", "KRW-ETH", "KRW-SOL"]) },
-  { name: "추세 강도만(원래 NITI)", note: "방향 없이 크기만 보는 원래 막대", charts: each(["미니코스피200", "MES", "BTCUSDT"], { nitiMode: "abs" }) },
-  { name: "계산 방식 비교", note: "같은 종목을 원래·장중만·갭 포함으로 나란히", charts: [{ asset: "미니코스피200" }, { asset: "미니코스피200", basis: "intraday" }, { asset: "미니코스피200", basis: "gap" }, { asset: "MES" }, { asset: "MES", basis: "intraday" }, { asset: "MES", basis: "gap" }] },
+  { name: "추세 강도만(크기만 보기)", note: "방향 없이 크기만 보는 막대", charts: each(["미니코스피200", "MES", "BTCUSDT"], { nitiMode: "abs" }) },
+  { name: "계산 방식 비교", note: "같은 종목을 NITI·장중 NITI·갭 포함 NITI로 나란히", charts: [{ asset: "미니코스피200" }, { asset: "미니코스피200", basis: "intraday" }, { asset: "미니코스피200", basis: "gap" }, { asset: "MES" }, { asset: "MES", basis: "intraday" }, { asset: "MES", basis: "gap" }] },
   { name: "긴 이동평균(MA 60)", note: "느린 흐름 비교", charts: each(["미니코스피200", "MES", "MNQ", "BTCUSDT"], { maPeriod: 60 }) },
 ];
