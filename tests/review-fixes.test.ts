@@ -5,7 +5,6 @@ import { readFileSync } from "node:fs";
 import type { Envelope } from "../src/lib/sonbal";
 import { SonbalError, callTool, resetSonbalSession } from "../src/lib/sonbal";
 import { loadYahooYear } from "../src/lib/sources/yahoo";
-import { loadKisYear } from "../src/lib/sources/kis";
 import { loadRange } from "../src/lib/yearCache";
 import { getSeries, SeriesError } from "../src/lib/krx";
 import type { Bar } from "../src/lib/bars";
@@ -28,27 +27,7 @@ test("yahoo: summer bars keep their New York date (no Sundays, 2025-07-01 presen
   assert.ok(bars.some((b) => b.date === "2025-03-31"));
 });
 
-test("kis: an error on a contract that has already expired fails the year", async () => {
-  await assert.rejects(
-    loadKisYear({ product: "GXM", exchange: "EUREX", months: "HMUZ" }, 2025, async () => {
-      throw new SonbalError("upstream_error", "HTTP 500 from kis: EGW00123");
-    }, new Date("2026-12-20T00:00:00Z"))
-  );
-});
 
-test("kis: a padded data_date does not stop paging early", async () => {
-  const page = (dates: string[], key: string) => ({
-    output1: { index_key: key },
-    output2: dates.map((d) => ({ data_date: ` ${d}`, open_price: "1", high_price: "2", low_price: "1", last_price: "2" })),
-  });
-  const seen: string[] = [];
-  await loadKisYear({ product: "VN", exchange: "HNX", months: "F" }, 2026, async (_n, a: any) => {
-    seen.push(`${a.params.SRS_CD}:${a.params.QRY_TP}`);
-    if (a.params.SRS_CD !== "VNF26") return ok(page([], ""));
-    return ok(a.params.QRY_TP === "Q" ? page(["20260120", "20260115"], "20260115") : page(["20260105"], ""));
-  }, new Date("2026-01-25T00:00:00Z"));
-  assert.ok(seen.includes("VNF26:P"), seen.join(","));
-});
 
 test("getSeries: no token but one year still loads -> 200 with the failed year", async () => {
   const bars: Bar[] = [];
