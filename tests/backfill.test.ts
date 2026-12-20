@@ -28,5 +28,17 @@ test("backfill: loadBackfillYear reads the key from BACKFILL_KEY", () => {
 test("backfill: no file yet means no data, not a failure", () => {
   resetBackfill();
   delete process.env.BACKFILL_KEY;
-  assert.deepEqual(loadBackfillYear("코스피200", 2012), []); // data/backfill/krx.enc not in the repo yet
+  assert.deepEqual(loadBackfillYear("IDX-KS200", 2012, undefined, "no/such/kr-index.enc"), []);
+});
+
+test("backfill: a symbol or year the file does not hold gives no data", () => {
+  resetBackfill();
+  const key = randomBytes(32);
+  process.env.BACKFILL_KEY = key.toString("base64");
+  const buf = sealBackfill({ "IDX-KS200": { "1997": [{ date: "1997-01-03", open: 1, high: 2, low: 0.5, close: 1.5 }] } }, key);
+  assert.equal(loadBackfillYear("IDX-KS200", 1997, () => buf).length, 1);
+  assert.deepEqual(loadBackfillYear("IDX-KS200", 1996, () => buf), []);
+  assert.deepEqual(loadBackfillYear("코스피200", 2012, () => buf), []);
+  delete process.env.BACKFILL_KEY;
+  resetBackfill();
 });

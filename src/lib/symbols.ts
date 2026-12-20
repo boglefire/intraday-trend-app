@@ -3,7 +3,7 @@
 export type Group = "국내 선물" | "해외 선물" | "지수" | "코인";
 
 // since: 쓸 수 있는 자료가 시작하는 해. 그 전 해는 받지 않습니다(없으면 2020).
-//   국내 선물·지수 2010~2019는 KRX OPEN API에서 한 번 받아 둔 자료(data/backfill, 암호화)를 씁니다.
+//   국내 선물은 data.go.kr(2020년부터)만 씁니다. 국내 지수의 2020년 전은 한국투자증권에서 한 번 받아 둔 자료(data/backfill, 암호화)입니다.
 //   Yahoo는 해마다 품질을 검사해(고가=저가 8% 미만, 시가=전날 종가 30% 미만, 시가·종가가 고저 범위 밖 2% 미만인 해가 그 뒤로 이어지는 첫해) 정했습니다(2026-12-21).
 type Base = { id: string; label: string; group: Group; since?: number };
 export type SymbolSpec =
@@ -19,12 +19,12 @@ const QUARTERLY = "HMUZ";
 const MONTHLY = "FGHJKMNQUVXZ";
 
 export const SYMBOLS: SymbolSpec[] = [
-  { id: "코스피200", since: 2010, label: "코스피200", group: "국내 선물", source: "datagokr", like: "코스피200 F", prefix: "코스피200 F" },
-  { id: "미니코스피200", since: 2015, label: "미니코스피200", group: "국내 선물", source: "datagokr", like: "미니코스피 F", prefix: "미니코스피 F" },
-  { id: "코스닥150", since: 2015, label: "코스닥150", group: "국내 선물", source: "datagokr", like: "코스닥150 F", prefix: "코스닥150 F" },
-  { id: "미국달러", since: 2010, label: "미국달러", group: "국내 선물", source: "datagokr", like: "미국달러 F", prefix: "미국달러 F" },
+  { id: "코스피200", since: 2020, label: "코스피200", group: "국내 선물", source: "datagokr", like: "코스피200 F", prefix: "코스피200 F" },
+  { id: "미니코스피200", since: 2020, label: "미니코스피200", group: "국내 선물", source: "datagokr", like: "미니코스피 F", prefix: "미니코스피 F" },
+  { id: "코스닥150", since: 2020, label: "코스닥150", group: "국내 선물", source: "datagokr", like: "코스닥150 F", prefix: "코스닥150 F" },
+  { id: "미국달러", since: 2020, label: "미국달러", group: "국내 선물", source: "datagokr", like: "미국달러 F", prefix: "미국달러 F" },
   // 실제 종목명은 "10년국채   F 202703"처럼 공백이 여러 개라 검색어는 이름만 씁니다.
-  { id: "10년국채", since: 2010, label: "10년국채", group: "국내 선물", source: "datagokr", like: "10년국채", prefix: "10년국채 F" },
+  { id: "10년국채", since: 2020, label: "10년국채", group: "국내 선물", source: "datagokr", like: "10년국채", prefix: "10년국채 F" },
 
   // CME 마이크로는 Yahoo에 과거 시세가 없어 같은 가격의 일반 계약 연속물을 씁니다.
   { id: "MES", since: 2005, label: "MES 마이크로 S&P500", group: "해외 선물", source: "yahoo", ticker: "ES=F" },
@@ -45,8 +45,8 @@ export const SYMBOLS: SymbolSpec[] = [
 
   // 선물의 기초 지수. 선물과 따로 고릅니다.
   // Yahoo ^KS200은 일봉 과거 시세가 없어 공공데이터포털 지수시세를 씁니다.
-  { id: "IDX-KS200", since: 2010, label: "코스피200 지수", group: "지수", source: "datagokr_index", index: "코스피 200" },
-  { id: "IDX-KQ150", since: 2015, label: "코스닥150 지수", group: "지수", source: "datagokr_index", index: "코스닥 150" },
+  { id: "IDX-KS200", since: 1997, label: "코스피200 지수", group: "지수", source: "datagokr_index", index: "코스피 200" },
+  { id: "IDX-KQ150", since: 2016, label: "코스닥150 지수", group: "지수", source: "datagokr_index", index: "코스닥 150" },
   { id: "IDX-SPX", since: 2007, label: "S&P500 지수", group: "지수", source: "yahoo", ticker: "^GSPC" },
   { id: "IDX-NDX", since: 2000, label: "나스닥100 지수", group: "지수", source: "yahoo", ticker: "^NDX" },
   { id: "IDX-DJI", since: 2014, label: "다우 지수", group: "지수", source: "yahoo", ticker: "^DJI" },
