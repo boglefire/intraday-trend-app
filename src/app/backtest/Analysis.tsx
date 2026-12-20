@@ -25,33 +25,48 @@ const basisRows = (list: [string, string][]): [string, string[]][] =>
 const f3 = (v: number) => (Number.isFinite(v) ? (v >= 0 ? "+" : "") + v.toFixed(3) : "-");
 function Tv({ t }: { t: number }) {
   if (!Number.isFinite(t)) return <span>-</span>;
-  const cls = t >= 2 ? "text-green-700 font-semibold" : t <= -2 ? "text-red-600 font-semibold" : "";
-  return <span className={cls}>{(t >= 0 ? "+" : "") + t.toFixed(1)}</span>;
+  const cls = t >= 2 ? "bg-emerald-50 text-emerald-700" : t <= -2 ? "bg-rose-50 text-rose-700" : "bg-muted text-muted-foreground";
+  return <span className={`inline-block rounded px-1.5 py-px text-[11px] font-medium tabular-nums ${cls}`}>t {(t >= 0 ? "+" : "") + t.toFixed(1)}</span>;
 }
 function Cellv({ items, k }: { items: Item[]; k: string }) {
   const p = pooled(items, k);
+  const strong = Number.isFinite(p.t) && Math.abs(p.t) >= 2;
   return (
-    <td className="p-1 text-center whitespace-nowrap">
-      {f3(p.mean)} (<Tv t={p.t} />) <span className="text-muted-foreground text-xs">n={p.n} · +{p.pos}/−{p.neg}</span>
+    <td className="px-3 py-2 text-right align-top whitespace-nowrap">
+      <div className="flex items-center justify-end gap-1.5">
+        <span className={`tabular-nums ${strong ? "font-semibold" : "text-muted-foreground"}`}>{f3(p.mean)}</span>
+        <Tv t={p.t} />
+      </div>
+      <div className="text-[11px] text-muted-foreground tabular-nums mt-0.5" title="표본 수 · 종목 하나만 봐도 t≥2 / t≤−2인 종목 수">
+        n {p.n.toLocaleString()} · 종목 +{p.pos}/−{p.neg}
+      </div>
     </td>
   );
 }
 
 function Table({ title, note, cols, rows, items }: { title: string; note?: string; cols: string[]; rows: [string, string[]][]; items: Item[] }) {
   return (
-    <div className="bg-background border rounded-lg p-4 text-sm overflow-x-auto">
+    <div className="bg-background border rounded-xl p-4 text-sm">
       <h3 className="font-semibold">{title}</h3>
-      {note && <p className="text-xs text-muted-foreground mt-1">{note}</p>}
-      <table className="mt-2 text-xs">
-        <thead>
-          <tr className="text-muted-foreground"><th className="p-1 text-left"></th>{cols.map((c) => <th key={c} className="p-1">{c}</th>)}</tr>
-        </thead>
-        <tbody>
-          {rows.map(([label, keys]) => (
-            <tr key={label} className="border-t"><td className="p-1 pr-3 whitespace-nowrap">{label}</td>{keys.map((k) => <Cellv key={k} items={items} k={k} />)}</tr>
-          ))}
-        </tbody>
-      </table>
+      {note && <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{note}</p>}
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead>
+            <tr className="text-muted-foreground border-b">
+              <th className="px-3 py-1.5 text-left font-medium"></th>
+              {cols.map((c) => <th key={c} className="px-3 py-1.5 text-right font-medium whitespace-nowrap">{c}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, keys]) => (
+              <tr key={label} className="border-b last:border-0 hover:bg-muted/40">
+                <td className="px-3 py-2 whitespace-nowrap font-medium align-top">{label}</td>
+                {keys.map((k) => <Cellv key={k} items={items} k={k} />)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -64,18 +79,22 @@ export default function AnalysisSection({ items, maPeriod, extraLoaded, onNeedEx
   };
   return (
     <section className="space-y-4">
-      <div className="bg-background border rounded-lg p-4 text-sm space-y-1">
-        <h2 className="font-semibold text-base">추가 분석 · 종목 {items.length}개 (일부 기간이 빠진 종목 제외)</h2>
-        <p className="text-muted-foreground text-xs">
-          칸의 값은 정한 방향으로 그 기간 뒤까지 종가가 움직인 거리(그날 ATR 단위)에서 <b>그 종목의 평균 이동(기울기)을 뺀 초과 이동</b>의 평균입니다.
-          2020~2026은 대부분 오른 기간이라(아무 날이나 20일 들고 있어도 평균 +0.5 ATR), 기울기를 빼지 않으면 '오른다' 쪽 신호가 실제보다 좋아 보입니다.
-          기울기는 종목마다, 앞·뒤 기간마다 따로 뺐습니다. 괄호는 종목을 합친 t값,
-          n은 표본 수, +/−는 종목 하나만 봐도 t≥2 / t≤−2인 종목 수입니다. 같은 칸 안에서는 기간이 겹치지 않게 뽑았습니다.
-          종목을 합친 t값은 같은 날 종목끼리 함께 움직이는 만큼 크게 나올 수 있고, 여러 가지를 함께 시험했으므로 t 2~3은 우연일 수 있습니다.
-          수수료·슬리피지는 넣지 않았고 매매 권유가 아닙니다.
-        </p>
+      <div className="flex items-end justify-between flex-wrap gap-2">
+        <div>
+          <h2 className="text-lg font-semibold">추가 분석 · 종목 {items.length}개</h2>
+          <p className="text-xs text-muted-foreground">일부 기간이 빠진 종목은 뺐습니다. 값은 정한 방향으로 그 기간 뒤까지 간 거리에서 그 종목의 평균 이동(기울기)을 뺀 초과 이동, ATR 단위입니다.</p>
+        </div>
+        <details className="text-xs max-w-xl">
+          <summary className="cursor-pointer select-none text-primary">숫자 읽는 법</summary>
+          <p className="mt-1 text-muted-foreground leading-relaxed">
+            굵은 숫자가 평균, 옆의 t가 종목을 합친 t값입니다(초록 t≥2, 빨강 t≤−2). n은 표본 수, '종목 +a/−b'는 종목 하나만 봐도
+            t≥2 / t≤−2인 종목 수입니다. 같은 칸 안에서는 기간이 겹치지 않게 뽑았고, 기울기는 종목마다·앞뒤 기간마다 따로 뺐습니다.
+            종목을 합친 t값은 같은 날 종목끼리 함께 움직이는 만큼 크게 나올 수 있고, 여러 가지를 함께 시험했으므로 t 2~3은 우연일 수 있습니다.
+            수수료·슬리피지는 넣지 않았고 매매 권유가 아닙니다.
+          </p>
+        </details>
       </div>
-      <div className="grid xl:grid-cols-2 gap-4">
+      <div className="grid xl:grid-cols-2 gap-4 items-start">
 
         <Table
           title="2. 추세일 뒤에는 그 방향으로 이어지나"
@@ -116,7 +135,7 @@ export default function AnalysisSection({ items, maPeriod, extraLoaded, onNeedEx
         rows={basisRows([["NITI", "original"], ["추세일 NITI", "trendday"], ["갭 포함 NITI", "gap"]])}
         items={items}
       />
-      <details className="bg-background border rounded-lg" onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && onNeedExtra()}>
+      <details className="bg-background border rounded-xl" onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && onNeedExtra()}>
         <summary className="cursor-pointer p-4 text-sm font-semibold">더 보기: 의미가 적은 분석 (계산 방식 4가지, 깔끔한 날 5단계, 그 밖의 변동성 예측)</summary>
         <div className="p-4 pt-0 space-y-4">
           <Table
@@ -141,7 +160,7 @@ export default function AnalysisSection({ items, maPeriod, extraLoaded, onNeedEx
           </ul>
         </div>
       </details>
-      <div className="bg-background border rounded-lg p-4 text-sm">
+      <div className="bg-background border rounded-xl p-4 text-sm">
         <h3 className="font-semibold">6. 변동성 예측: 20일 평균값과 다음 5일 변동폭(고가−저가 ÷ ATR)의 상관</h3>
         <ul className="mt-2 text-xs space-y-1">
           {[["NITI", "vol_niti"], ["(비교) 변동폭÷ATR 20일 평균", "vol_range"]].map(([label, k]) => {
@@ -150,7 +169,7 @@ export default function AnalysisSection({ items, maPeriod, extraLoaded, onNeedEx
           })}
         </ul>
       </div>
-      <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm space-y-1">
+      <div className="bg-amber-50/60 border border-amber-200 rounded-xl p-4 text-sm space-y-1">
         <h3 className="font-semibold">7. 이 페이지 밖에서 한 분석 (2026-12-21, MA 20)</h3>
         <ul className="list-disc pl-5 text-xs space-y-1">
           <li><b>코인 시간봉으로 잰 장중 경로 효율</b>(|종가−시가| ÷ 시간봉 종가 변화 절댓값 합, Binance 현물 BTC·ETH·SOL·BNB 2020~): 몸통 비율과의 상관이 0.91이라 일봉 몸통 비율이 좋은 대용치입니다. 상위 20% 날은 오늘 방향으로 1일 +0.04(t 2.2), 5일 +0.17(t 3.0), 20일 +0.64(t 3.0) ATR로, 몸통 비율 상위 20%(5일 +0.16, 20일 +0.58)보다 조금 강했습니다. 변동성 예측력은 없었습니다(상관 0.00).</li>

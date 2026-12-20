@@ -138,6 +138,43 @@ function loadSaved(): ChartConfig[] | null {
 const QUICK_DATES = ["1M", "6M", "1Y", "2Y", "MAX"] as const;
 
 // ======================== 메인 페이지 컴포넌트 ========================
+// 차트 위 범례 견본
+function Swatch({ kind, color, children }: { kind: "box" | "line" | "dash"; color: string; children: React.ReactNode }) {
+  const mark =
+    kind === "box" ? <span className="inline-block w-3 h-3 rounded-sm" style={{ background: color }} />
+    : <span className="inline-block w-4" style={{ borderTop: `2px ${kind === "dash" ? "dashed" : "solid"} ${color}` }} />;
+  return <span className="inline-flex items-center gap-1.5">{mark}{children}</span>;
+}
+
+// 차트 위 '지금 상태' 줄: 마지막 날 기준 국면, NITI MA, 효율비, 최근 추세일
+function StatusBar({ data }: { data: NitiData[] }) {
+  const last = data[data.length - 1];
+  let streak = 0;
+  for (let i = data.length - 1; i >= 0 && data[i].regime === last.regime && last.regime !== null; i--) streak++;
+  const td = [...data].reverse().find((d) => d.td);
+  const chip = "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5";
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-xs mb-2">
+      <span className="text-muted-foreground">{last.time} 기준</span>
+      {last.regime === null ? (
+        <span className={`${chip} text-muted-foreground`}>국면 판단 전</span>
+      ) : last.regime ? (
+        <span className={`${chip} border-amber-300 bg-amber-50 text-amber-800 font-medium`}>추세 시기 · {streak}일째</span>
+      ) : (
+        <span className={`${chip} bg-muted text-muted-foreground font-medium`}>횡보 시기 · {streak}일째</span>
+      )}
+      {last.ma !== null && <span className={chip}>NITI MA <b className="tabular-nums">{last.ma.toFixed(2)}</b></span>}
+      {last.er !== null && (
+        <span className={chip}>
+          효율비 <b className="tabular-nums">{last.er.toFixed(2)}</b>
+          <span className="inline-block w-10 h-1.5 rounded bg-muted overflow-hidden"><span className="block h-full bg-teal-600" style={{ width: `${Math.round(last.er * 100)}%` }} /></span>
+        </span>
+      )}
+      {td && <span className={chip}>최근 추세일 <b>{td.time.slice(5)}</b> {td.td > 0 ? <span className="text-red-500">▲</span> : <span className="text-blue-500">▼</span>}</span>}
+    </div>
+  );
+}
+
 export default function Home() {
   const [startDate, setStartDate] = useState(
     format(sub(new Date(), { years: 1 }), "yyyy-MM-dd")
@@ -309,7 +346,7 @@ export default function Home() {
             지표 검증 보기 (백테스트·추가 분석) →
           </a>
           <p className="text-muted-foreground mt-2 text-sm">
-            자산별 NITI 지표를 통해 일중 추세의 강도를 분석합니다.
+            국내·해외 선물, 지수, 코인의 추세 국면을 NITI·효율비·추세일로 봅니다.
           </p>
         </div>
 
@@ -395,7 +432,10 @@ export default function Home() {
               <input type="checkbox" checked={showBasis} onChange={(e) => toggleShowBasis(e.target.checked)} />
               추가 옵션: NITI 계산 방식 고르기 (추세일 NITI·갭 포함 NITI, 더 보기)
             </label>
-            <p className="mt-1 text-muted-foreground leading-snug">기본은 NITI입니다. 2020-01~2026-12 36종목 검증에서 NITI가 추세 추종 필터로 가장 잘 갈랐고, 추세일 NITI는 그날 신호로 두 기간 모두 가장 안정적이었으며, 갭 포함 NITI는 효율비와 함께 쓸 때 가장 좋았습니다(다만 뒤 기간에 약해짐). 장중 NITI·깔끔 NITI·몸통비 NITI·꼬리 차감 NITI는 NITI와 같은 정보이거나 의미가 적어 &apos;더 보기&apos;에 두었습니다.</p>
+            <details className="mt-1">
+              <summary className="cursor-pointer select-none text-muted-foreground">왜 이렇게 나눴나요?</summary>
+              <p className="mt-1 text-muted-foreground leading-snug">기본은 NITI입니다. 2020-01~2026-12 36종목 검증에서 NITI가 추세 추종 필터로 가장 잘 갈랐고, 추세일 NITI는 그날 신호로 두 기간 모두 가장 안정적이었으며, 갭 포함 NITI는 효율비와 함께 쓸 때 가장 좋았습니다(다만 뒤 기간에 약해짐). 장중 NITI·깔끔 NITI·몸통비 NITI·꼬리 차감 NITI는 NITI와 같은 정보이거나 의미가 적어 &apos;더 보기&apos;에 두었습니다.</p>
+            </details>
           </div>
           <div className="space-y-4">
             {charts.map((chart) => (
@@ -476,40 +516,27 @@ export default function Home() {
 
       {/* --- 메인 콘텐츠 영역 (차트 표시) --- */}
       <main className="flex-1 p-4 md:p-8 overflow-y-auto">
-        <div className="prose prose-sm max-w-none bg-background border rounded-lg p-4 mb-6">
-          <div className="flex items-start gap-3">
-            <InfoIcon className="mt-1 flex-shrink-0 text-primary" />
-            <div>
-              <h3 className="font-semibold mt-0">지표 설명</h3>
-              <ul className="text-muted-foreground text-xs space-y-1">
-                <li>
-                  <strong>종가 (파란색 선)</strong>: 자산의 가격 추세를
-                  나타냅니다.
-                </li>
-                <li>
-                  <strong>NITI MA (주황색 선)</strong>: 추세 강도의 흐름입니다.
-                  <strong> 옅은 주황 배경</strong>은 '추세 시기'로, 그날 NITI MA가 그 전 250거래일
-                  NITI MA의 중앙값 이상인 구간입니다(지표 검증과 같은 기준, 그날까지의 자료만 씀).
-                  검증 결과 추세 시기에는 20일 모멘텀(20일 종가 변화 방향)이 더 잘 맞았습니다.
-                </li>
-                <li>
-                  <strong>효율비 (청록 점선, 0~1)</strong>: |20일 종가 변화| ÷ 20일 동안의 일간 종가
-                  변화 절댓값 합입니다. 높을수록 여러 날에 걸쳐 매끈하게 한 방향으로 간 것이고,
-                  검증에서 모멘텀을 거르는 가장 강한 필터였습니다(종목마다 상위 1/3 기준).
-                </li>
-                <li>
-                  <strong>추세일 (◆)</strong>: 시가가 하루 범위 하위 20%·종가가 상위 20%(하락은 반대)인
-                  날입니다. 검증에서 그 뒤 5~20일 같은 방향으로 이어지는 경향이 두 기간 모두 있었습니다.
-                </li>
-                <li>
-                  <strong>일일 NITI (막대)</strong>: (종가−시가) ÷ ATR, 하루 동안 한 방향으로 간 정도입니다.
-                  '상승·하락' 보기에서는 빨간 막대(위)가 상승, 파란 막대(아래)가 하락한 날이고,
-                  '크기만' 보기에서는 방향 없이 크기만 회색으로 보여 줍니다. 다음 날 방향은 맞히지
-                  못하므로(검증 48~50%) 국면을 보는 용도로 쓰세요.
-                </li>
-              </ul>
-            </div>
+        <div className="bg-background border rounded-xl px-4 py-3 mb-6 text-xs">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-muted-foreground">
+            <span className="font-semibold text-foreground">읽는 법</span>
+            <Swatch kind="box" color="rgba(245,158,11,0.25)">추세 시기</Swatch>
+            <Swatch kind="line" color="#4f46e5">종가</Swatch>
+            <Swatch kind="line" color="#f97316">NITI MA</Swatch>
+            <Swatch kind="dash" color="#0d9488">효율비(20일)</Swatch>
+            <Swatch kind="box" color="#ef4444">상승일</Swatch>
+            <Swatch kind="box" color="#3b82f6">하락일</Swatch>
+            <span className="inline-flex items-center gap-1"><span className="text-foreground">◆</span>추세일</span>
           </div>
+          <details className="mt-2 group">
+            <summary className="cursor-pointer select-none text-primary">지표 설명과 검증 결과 보기</summary>
+            <ul className="mt-2 space-y-1.5 text-muted-foreground leading-relaxed">
+              <li><strong className="text-foreground">추세 시기(옅은 주황 배경)</strong>: 그날 NITI MA가 그 전 250거래일 NITI MA의 중앙값 이상인 구간입니다(그날까지의 자료만 씀). 검증 결과 추세 시기에 20일 모멘텀(20일 종가 변화 방향)이 더 잘 맞았습니다.</li>
+              <li><strong className="text-foreground">효율비(청록 점선, 0~1)</strong>: |20일 종가 변화| ÷ 20일 동안의 일간 종가 변화 절댓값 합. 높을수록 여러 날에 걸쳐 매끈하게 한 방향으로 간 것이고, 검증에서 모멘텀을 거르는 가장 강한 필터였습니다.</li>
+              <li><strong className="text-foreground">추세일(◆)</strong>: 시가가 하루 범위 하위 20%·종가가 상위 20%(하락은 반대)인 날. 그 뒤 5~20일 같은 방향으로 이어지는 경향이 두 기간 모두 있었습니다.</li>
+              <li><strong className="text-foreground">일일 NITI(막대)</strong>: (종가−시가) ÷ ATR. 빨간 막대가 상승, 파란 막대가 하락한 날이고 '크기만'은 방향 없이 회색입니다. 다음 날 방향은 맞히지 못하므로(48~50%) 국면을 보는 용도입니다.</li>
+              <li>값은 모두 과거 자료로 계산한 통계이며 매매 권유가 아닙니다. 자세한 검증은 <a href="/backtest" className="text-primary underline underline-offset-2">지표 검증</a>에 있습니다.</li>
+            </ul>
+          </details>
         </div>
         {/* ★★★ 차트 간 세로 간격을 줄임 (gap-8 -> gap-6) ★★★ */}
         <div className="grid gap-6">
@@ -560,6 +587,7 @@ export default function Home() {
                     </span>
                   )}
                 </p>
+                {!chart.loading && !chart.error && chart.data.length > 0 && <StatusBar data={chart.data} />}
                 <div className="h-[400px] w-full -ml-4">
                   {chart.loading && (
                     <div className="flex items-center justify-center h-full text-muted-foreground">

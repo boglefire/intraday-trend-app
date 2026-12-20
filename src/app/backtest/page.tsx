@@ -52,6 +52,18 @@ async function pool<T>(items: T[], size: number, fn: (x: T) => Promise<void>) {
   }));
 }
 
+function Finding({ tone, title, value, sub, children }: { tone: "good" | "bad" | "warn"; title: string; value: string; sub: string; children: React.ReactNode }) {
+  const color = tone === "good" ? "border-l-emerald-500" : tone === "bad" ? "border-l-rose-400" : "border-l-amber-400";
+  return (
+    <div className={`bg-background border border-l-4 ${color} rounded-lg p-4`}>
+      <div className="text-xs text-muted-foreground">{title}</div>
+      <div className="text-2xl font-bold tabular-nums mt-0.5">{value}</div>
+      <div className="text-xs text-muted-foreground">{sub}</div>
+      <p className="text-xs mt-2 leading-relaxed">{children}</p>
+    </div>
+  );
+}
+
 export default function BacktestPage() {
   const [maPeriod, setMaPeriod] = useState(20);
   const [run, setRun] = useState(0);
@@ -115,49 +127,65 @@ export default function BacktestPage() {
   return (
     <div className="min-h-screen bg-secondary p-4 md:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
-        <div className="flex items-baseline justify-between gap-4 flex-wrap">
-          <h1 className="text-2xl font-bold tracking-tighter text-primary">지표 검증 <span className="text-base font-normal text-muted-foreground">· 백테스트와 추가 분석</span></h1>
-          <a href="/" className="text-sm text-primary underline underline-offset-2">← 차트로</a>
-        </div>
-
-        <section className="bg-background border rounded-lg p-4 text-sm space-y-2">
-          <p>
-            2020-01-02(자료가 있는 가장 이른 날)부터 오늘까지, 종목마다 날짜별로 <b>추세 시기</b>와 <b>횡보 시기</b>를 나누고
-            그 뒤에 무슨 일이 있었는지 비교합니다. 추세 시기는 그날 NITI MA가 <b>그 전 250거래일</b> NITI MA의 중앙값 이상인
-            날입니다. 그날까지의 자료만 쓰므로 미래를 미리 보지 않습니다.
-          </p>
-          <ul className="list-disc pl-5 text-muted-foreground space-y-1">
-            <li><b>지속성</b>: 오늘 NITI와 내일 NITI의 상관. 클수록 강한 날 다음에 강한 날이 옵니다.</li>
-            <li><b>다음 날 NITI</b>: 추세 시기와 횡보 시기 각각의 다음 날 평균 NITI, 차이의 t값.</li>
-            <li><b>따라감</b>: 오늘 방향대로 다음 날도 움직인 크기(ATR 단위, +면 이어짐 · -면 되돌림)와 이어진 날의 비율.</li>
-            <li><b>5일 이동</b>: 5거래일 뒤까지 종가가 움직인 거리(ATR 단위).</li>
-            <li>t값이 <span className="text-green-700 font-semibold">2 이상</span>이거나 <span className="text-red-600 font-semibold">-2 이하</span>면 우연으로 보기 어려운 차이입니다. 수수료·슬리피지는 넣지 않았고, 매매 권유가 아닙니다.</li>
-            <li>계산 방식: 기본은 <b>NITI</b> (종가−시가)÷ATR입니다. 추가 옵션: <b>장중 NITI</b> (종가−시가)÷평균(고가−저가), 갭을 분자·분모 모두에서 뺌 · <b>갭 포함 NITI</b> (종가−전날 종가)÷ATR · 꼬리(휩쏘)를 반영하는 대안 <b>몸통 비율</b> (종가−시가)÷(고가−저가) · <b>깔끔 NITI</b> NITI × 몸통 비율 · <b>꼬리 차감 NITI</b> (몸통−윗꼬리−아랫꼬리)÷ATR, 0 아래는 0 · <b>추세일 NITI</b> 시가가 범위 하위 20%·종가가 상위 20%(하락은 반대)인 날만 NITI 값, 나머지 0. 다음 날 움직임은 갭 포함 NITI만 종가→종가, 나머지는 시가→종가로 잽니다. 단위(ATR)는 몸통비 NITI·꼬리 반영 대안 모두 NITI의 ATR입니다.</li>
-          </ul>
-          <div className="flex items-end gap-3 pt-2">
-            <label className="text-xs">
-              MA 주기
-              <input type="number" min={1} max={250} value={maPeriod} onChange={(e) => setMaPeriod(Math.min(250, Math.max(1, parseInt(e.target.value, 10) || 1)))} className="h-8 w-20 ml-2 text-center" />
+        <header className="bg-background border rounded-xl p-4 md:p-5 space-y-3">
+          <div className="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">지표 검증</h1>
+              <p className="text-sm text-muted-foreground">NITI·효율비·추세일이 실제로 쓸모 있었는지, 2020-01부터 오늘까지 37종목으로 확인합니다.</p>
+            </div>
+            <a href="/" className="text-sm text-primary hover:underline underline-offset-2">← 차트로</a>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <label className="inline-flex items-center gap-2">
+              <span className="text-muted-foreground">MA 주기</span>
+              <input type="number" min={1} max={250} value={maPeriod} onChange={(e) => setMaPeriod(Math.min(250, Math.max(1, parseInt(e.target.value, 10) || 1)))} className="h-8 w-20 text-center" />
             </label>
-            <button onClick={() => setRun((r) => r + 1)} className="bg-primary text-primary-foreground px-3 h-8 rounded-md text-sm">다시 계산</button>
-            <span className="text-xs text-muted-foreground">{done}/{total} 완료</span>
-            <label className="text-xs flex items-center gap-1 cursor-pointer select-none ml-auto">
+            <button onClick={() => setRun((r) => r + 1)} className="bg-primary text-primary-foreground px-3 h-8 rounded-md">다시 계산</button>
+            <div className="flex items-center gap-2 min-w-[180px]">
+              <div className="h-1.5 w-28 rounded bg-muted overflow-hidden"><div className="h-full bg-primary transition-all" style={{ width: `${total ? (100 * done) / total : 0}%` }} /></div>
+              <span className="text-xs text-muted-foreground tabular-nums">{done}/{total} 종목</span>
+            </div>
+            <label className="text-xs flex items-center gap-1.5 cursor-pointer select-none ml-auto">
               <input type="checkbox" checked={showAll} onChange={(e) => { setShowAll(e.target.checked); if (e.target.checked) setExtra(true); }} />
-              추가 옵션: 다른 계산 방식도 보기
+              다른 계산 방식도 보기
             </label>
           </div>
-        </section>
+          <details className="text-sm">
+            <summary className="cursor-pointer select-none text-primary">검증 방법과 읽는 법</summary>
+            <div className="mt-2 space-y-2">
+          <p>
+                2020-01-02(자료가 있는 가장 이른 날)부터 오늘까지, 종목마다 날짜별로 <b>추세 시기</b>와 <b>횡보 시기</b>를 나누고
+                그 뒤에 무슨 일이 있었는지 비교합니다. 추세 시기는 그날 NITI MA가 <b>그 전 250거래일</b> NITI MA의 중앙값 이상인
+                날입니다. 그날까지의 자료만 쓰므로 미래를 미리 보지 않습니다.
+              </p>
+              <ul className="list-disc pl-5 text-muted-foreground space-y-1">
+                <li><b>지속성</b>: 오늘 NITI와 내일 NITI의 상관. 클수록 강한 날 다음에 강한 날이 옵니다.</li>
+                <li><b>다음 날 NITI</b>: 추세 시기와 횡보 시기 각각의 다음 날 평균 NITI, 차이의 t값.</li>
+                <li><b>따라감</b>: 오늘 방향대로 다음 날도 움직인 크기(ATR 단위, +면 이어짐 · -면 되돌림)와 이어진 날의 비율.</li>
+                <li><b>5일 이동</b>: 5거래일 뒤까지 종가가 움직인 거리(ATR 단위).</li>
+                <li>t값이 <span className="text-green-700 font-semibold">2 이상</span>이거나 <span className="text-red-600 font-semibold">-2 이하</span>면 우연으로 보기 어려운 차이입니다. 수수료·슬리피지는 넣지 않았고, 매매 권유가 아닙니다.</li>
+                <li>계산 방식: 기본은 <b>NITI</b> (종가−시가)÷ATR입니다. 추가 옵션: <b>장중 NITI</b> (종가−시가)÷평균(고가−저가), 갭을 분자·분모 모두에서 뺌 · <b>갭 포함 NITI</b> (종가−전날 종가)÷ATR · 꼬리(휩쏘)를 반영하는 대안 <b>몸통 비율</b> (종가−시가)÷(고가−저가) · <b>깔끔 NITI</b> NITI × 몸통 비율 · <b>꼬리 차감 NITI</b> (몸통−윗꼬리−아랫꼬리)÷ATR, 0 아래는 0 · <b>추세일 NITI</b> 시가가 범위 하위 20%·종가가 상위 20%(하락은 반대)인 날만 NITI 값, 나머지 0. 다음 날 움직임은 갭 포함 NITI만 종가→종가, 나머지는 시가→종가로 잽니다. 단위(ATR)는 몸통비 NITI·꼬리 반영 대안 모두 NITI의 ATR입니다.</li>
+              </ul>
+            </div>
+          </details>
+        </header>
 
-        <section className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm space-y-1">
-          <h2 className="font-semibold">핵심 결론 (2020-01~2026-12, 36종목, MA 20)</h2>
-          <ul className="list-disc pl-5 space-y-1">
-            <li><b>아래 추가 분석의 값은 기간 전체의 상승 기울기를 뺀 초과 이동입니다.</b> 2020~2026은 대부분 오른 기간이라, 빼지 않으면 '오른다' 쪽 신호가 좋아 보입니다. 기울기를 빼도 NITI 추세 시기 필터, 효율비, 추세일의 효과는 남았습니다.</li>
-            <li><b>다음 날 방향은 어떤 방식도 맞히지 못합니다</b>(같은 방향 48~50%). 그래서 다음 날 지표 표는 맨 아래에 접어 두었습니다.</li>
-            <li><b>쓸모 있는 것은 국면 판단입니다</b>: NITI MA가 높은 '추세 시기'에 20일 모멘텀이 더 잘 맞았고(아래 3·5), 두 기간 모두 유지됐습니다.</li>
-            <li><b>효율비(20일)</b>가 가장 강한 필터였고, NITI와 거의 독립이라 함께 쓰면 더 나았습니다(아래 3·5 마지막 칸).</li>
-            <li><b>추세일</b>(시가·종가가 하루 범위 양 끝)은 그 뒤 5~20일 같은 방향으로 이어지는 경향이 두 기간 모두 있었습니다(아래 2).</li>
-            <li>계산 방식은 NITI·추세일 NITI·갭 포함 NITI만 앞에 두고, 장중 NITI·깔끔 NITI·몸통비 NITI·꼬리 차감 NITI는 '더 보기'로 옮겼습니다.</li>
-          </ul>
+        <section>
+          <h2 className="text-sm font-semibold text-muted-foreground mb-2">핵심 결론 · 2020-01~2026-12, 36종목, MA 20, 기간 전체 기울기를 뺀 초과 이동(ATR 단위)</h2>
+          <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            <Finding tone="good" title="추세 시기 + 효율비 상위" value="+0.37 ATR" sub="20일 모멘텀 · 두 기간 모두 유지(+0.48 / +0.28)">
+              NITI MA가 높은 '추세 시기'에 효율비까지 높으면 20일 모멘텀이 가장 잘 맞았습니다(아래 3·5).
+            </Finding>
+            <Finding tone="good" title="추세일 뒤 20일" value="+0.22 ATR" sub="시가·종가가 하루 범위 양 끝인 날">
+              추세일 방향으로 5~20일 이어지는 경향이 두 기간 모두 있었습니다(아래 2).
+            </Finding>
+            <Finding tone="bad" title="다음 날 방향" value="48~50%" sub="어떤 계산 방식이든 동전 던지기 수준">
+              그래서 다음 날 지표는 맨 아래에 접어 두었습니다.
+            </Finding>
+            <Finding tone="warn" title="기간 전체의 상승 기울기" value="+0.52 ATR" sub="아무 날이나 20일 들고 있었을 때">
+              2020~2026은 대부분 올라 '오른다' 쪽 신호가 좋아 보이므로, 아래 값은 이 기울기를 뺐습니다.
+            </Finding>
+          </div>
         </section>
 
         <AnalysisSection
@@ -167,7 +195,7 @@ export default function BacktestPage() {
           onNeedExtra={() => setExtra(true)}
         />
 
-        <details className="bg-background border rounded-lg">
+        <details className="bg-background border rounded-xl">
           <summary className="cursor-pointer p-4 text-sm font-semibold">다음 날 지표 (종목별 표·요약) — 방향 예측력이 없어 접어 둠</summary>
           <div className="p-4 pt-0 space-y-4">
         <section className={`grid gap-4 ${showAll ? "md:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-1 max-w-xl"}`}>
