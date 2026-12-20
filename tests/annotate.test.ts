@@ -41,3 +41,18 @@ test("annotate: ER level against the past 250 days and 20-day direction", () => 
   const d = annotate(computeNiti(down, 20, 20), down);
   assert.equal(d[350].mom, -1);
 });
+
+test("annotate: reference lines are the thresholds the checks use", () => {
+  const bars: Bar[] = Array.from({ length: 400 }, (_, i) =>
+    i < 300
+      ? { date: day(i), open: 100, high: 100.5 + (i % 2) * 0.5, low: 99.5, close: 100 + (i % 2 ? 0.2 : -0.2) }
+      : { date: day(i), open: 100 + (i - 300) * 2, high: 102.1 + (i - 300) * 2, low: 99.9 + (i - 300) * 2, close: 102 + (i - 300) * 2 }
+  );
+  const pts = annotate(computeNiti(bars, 20, 20), bars);
+  assert.equal(pts[100].maRef, null);
+  assert.equal(pts[100].erRef, null);
+  for (const p of pts) {
+    if (p.maRef !== null && p.ma !== null) assert.equal(p.regime, p.ma >= p.maRef);
+    if (p.erRef !== null && p.er !== null && p.erLevel !== null) assert.equal(p.erLevel === "high", p.er >= p.erRef);
+  }
+});

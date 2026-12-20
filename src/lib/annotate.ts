@@ -11,7 +11,8 @@ import { efficiencyRatio } from "./analysis";
 //            검증은 종목 전체 기간의 3등분을 썼고, 차트는 미래를 보지 않도록 그날까지의 250거래일로 나눕니다.
 //   mom:    20일 방향 — 종가가 20거래일 전보다 높으면 1, 낮으면 -1, 같거나 자료가 모자라면 0
 export type ErLevel = "high" | "mid" | "low";
-export type Annotated = NitiPoint & { regime: boolean | null; er: number | null; td: number; erLevel: ErLevel | null; mom: number };
+export type Annotated = NitiPoint & { regime: boolean | null; er: number | null; td: number; erLevel: ErLevel | null; mom: number; maRef: number | null; erRef: number | null };
+//   maRef: 추세 시기 기준선(그 전 250거래일 NITI MA의 중앙값), erRef: 효율비 '높음' 기준선(그 전 250거래일 효율비의 상위 1/3 경계)
 
 export const REGIME_LOOKBACK = 250;
 const MIN_HISTORY = 120;
@@ -26,7 +27,8 @@ export function annotate(points: NitiPoint[], bars: Bar[]): Annotated[] {
       const m = points[j].ma;
       if (m !== null) hist.push(m);
     }
-    const regime = p.ma === null || hist.length < MIN_HISTORY ? null : p.ma >= median(hist);
+    const maRef = hist.length < MIN_HISTORY ? null : median(hist);
+    const regime = p.ma === null || maRef === null ? null : p.ma >= maRef;
     const b = byDate.get(p.time);
     let td = 0;
     if (b && b.high > b.low) {
@@ -41,13 +43,14 @@ export function annotate(points: NitiPoint[], bars: Bar[]): Annotated[] {
       if (e !== null) past.push(e);
     }
     let erLevel: ErLevel | null = null;
-    if (er !== null && past.length >= MIN_HISTORY) {
+    let erRef: number | null = null;
+    if (past.length >= MIN_HISTORY) {
       past.sort((a, b) => a - b);
       const lo = past[Math.floor(past.length / 3)];
-      const hi = past[Math.floor((2 * past.length) / 3)];
-      erLevel = er >= hi ? "high" : er < lo ? "low" : "mid";
+      erRef = past[Math.floor((2 * past.length) / 3)];
+      if (er !== null) erLevel = er >= erRef ? "high" : er < lo ? "low" : "mid";
     }
     const mom = i >= 20 ? Math.sign(p.close - points[i - 20].close) : 0;
-    return { ...p, regime, er, td, erLevel, mom };
+    return { ...p, regime, er, td, erLevel, mom, maRef, erRef };
   });
 }

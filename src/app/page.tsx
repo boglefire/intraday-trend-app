@@ -21,6 +21,7 @@ const BASIS_LABEL: Record<NitiBasis, string> = {
 // 장중 NITI·갭 포함 NITI는 추가 옵션입니다. 2020-01~2026-12 36종목 백테스트(/backtest)에서 장중 NITI는 NITI와 거의 같고
 // 갭 포함 NITI는 추세 지속 신호가 더 약해, 기본 화면은 NITI만 보여 줍니다. 켜 두면 차트마다 계산 방식을 고를 수 있습니다.
 const SHOW_BASIS_KEY = "intraday.showBasis.v1";
+const SHOW_BARS_KEY = "intraday.showBars.v1";
 // 검증(2026-12-21, 36종목)에서 의미가 있던 방식: NITI(추세 추종 필터로 가장 잘 가름), 추세일 NITI(그날 신호로 가장 안정),
 // 갭 포함 NITI(효율비와 겹칠 때 가장 좋음, 다만 뒤 기간에 약해짐). 나머지는 '더 보기'로 둡니다:
 // 장중 NITI(NITI와 거의 같음), 깔끔 NITI(NITI와 시기 판단 91% 같음), 몸통비 NITI(지속성·예측력 없음), 꼬리 차감 NITI(필터 차이 작음).
@@ -86,8 +87,8 @@ const InfoIcon = ({ className }: { className?: string }) => (
 const NitiChart = dynamic(() => import("@/app/components/NitiChart"), {
   ssr: false,
   loading: () => (
-    <div className="flex items-center justify-center h-[400px] text-muted-foreground">
-      Loading Chart...
+    <div className="flex items-center justify-center h-[460px] text-muted-foreground">
+      차트 불러오는 중…
     </div>
   ),
 });
@@ -138,7 +139,37 @@ function loadSaved(): ChartConfig[] | null {
 const QUICK_DATES = ["1M", "6M", "1Y", "2Y", "MAX"] as const;
 
 // ======================== 메인 페이지 컴포넌트 ========================
-const SERIES_VERSION = "3";
+// 차트 아래 한 줄: 보이는 기간에서 '따라가기 좋았던 조합'(초록) 날과 나머지 날 각각,
+// 그날 20일 방향대로 따라갔을 때 20일 뒤 결과(그 기간 평균 이동을 뺀 값, ATR 단위)의 평균.
+// 날짜가 겹치게 세므로 t값은 내지 않고 날 수만 보여 줍니다.
+function EdgeLine({ data }: { data: NitiData[] }) {
+  const H = 20;
+  const moves: number[] = [];
+  for (let i = 0; i + H < data.length; i++) if (data[i].atr) moves.push((data[i + H].close - data[i].close) / data[i].atr!);
+  if (moves.length < 10) return null;
+  const drift = moves.reduce((a, b) => a + b, 0) / moves.length;
+  const g: Record<"hi" | "rest", number[]> = { hi: [], rest: [] };
+  let greenDays = 0;
+  for (let i = 0; i < data.length; i++) {
+    const d = data[i];
+    const lvl = d.regime === null || d.erLevel == null ? null : d.regime && d.erLevel === "high" ? 2 : 1;
+    if (lvl === 2) greenDays++;
+    if (i + H >= data.length || !d.atr || (d.mom !== 1 && d.mom !== -1) || lvl === null) continue;
+    g[lvl === 2 ? "hi" : "rest"].push(d.mom * ((data[i + H].close - d.close) / d.atr - drift));
+  }
+  const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+  const f = (v: number | null) => (v === null ? "–" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}`);
+  const hi = avg(g.hi), rest = avg(g.rest);
+  return (
+    <p className="text-[11px] text-muted-foreground px-2 mt-2">
+      이 기간 이 종목: 초록 {greenDays}일 · 20일 방향대로 따라갔을 때 20일 뒤 평균(기울기 {f(drift)} ATR 뺀 값){" "}
+      초록 <b className={hi !== null && hi > 0 ? "text-emerald-700" : ""}>{f(hi)}</b> ({g.hi.length}일) vs 나머지 <b>{f(rest)}</b> ({g.rest.length}일) ATR
+      {g.hi.length < 40 && <span> · 표본이 적어 우연일 수 있음</span>}
+    </p>
+  );
+}
+
+const SERIES_VERSION = "4";
 
 // 차트 위 범례 견본
 function Swatch({ kind, color, children }: { kind: "box" | "line" | "dash"; color: string; children: React.ReactNode }) {
@@ -226,6 +257,15 @@ export default function Home() {
   const toggleShowBasis = (on: boolean) => {
     setShowBasis(on);
     try { localStorage.setItem(SHOW_BASIS_KEY, on ? "1" : "0"); } catch {}
+  };
+  // 일일 NITI 막대: 다음 날 방향을 맞히지 못해(검증 48~50%) 기본으로 숨깁니다. 켜면 차트 아래 패널에 그립니다.
+  const [showBars, setShowBars] = useState(false);
+  useEffect(() => {
+    try { setShowBars(localStorage.getItem(SHOW_BARS_KEY) === "1"); } catch {}
+  }, []);
+  const toggleShowBars = (on: boolean) => {
+    setShowBars(on);
+    try { localStorage.setItem(SHOW_BARS_KEY, on ? "1" : "0"); } catch {}
   };
   const initialLoadDone = useRef(false);
   // 차트마다 진행 중인 요청: 새 요청이 오면 이전 것을 취소해 늦게 온 옛 결과가 덮어쓰지 않게 합니다.
@@ -558,21 +598,21 @@ export default function Home() {
         <div className="bg-background border rounded-xl px-4 py-3 mb-6 text-xs">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-muted-foreground">
             <span className="font-semibold text-foreground">읽는 법</span>
-            <Swatch kind="box" color="rgba(245,158,11,0.25)">추세 시기</Swatch>
+            <Swatch kind="box" color="rgba(16,185,129,0.35)">따라가기 좋았던 조합(추세 시기 + 효율비 높음)</Swatch>
+            <Swatch kind="box" color="rgba(245,158,11,0.3)">둘 중 하나만</Swatch>
             <Swatch kind="line" color="#4f46e5">종가</Swatch>
-            <Swatch kind="line" color="#f97316">NITI MA</Swatch>
-            <Swatch kind="dash" color="#0d9488">효율비(20일)</Swatch>
-            <Swatch kind="box" color="#ef4444">상승일</Swatch>
-            <Swatch kind="box" color="#3b82f6">하락일</Swatch>
-            <span className="inline-flex items-center gap-1"><span className="text-foreground">◆</span>추세일</span>
+            <span className="inline-flex items-center gap-1"><span className="text-red-500">▲</span>상승 추세일 <span className="text-blue-500">▼</span>하락 추세일</span>
+            <span>아래 패널: 선이 점선(기준) 위면 ✓</span>
           </div>
           <details className="mt-2 group">
             <summary className="cursor-pointer select-none text-primary">지표 설명과 검증 결과 보기</summary>
             <ul className="mt-2 space-y-1.5 text-muted-foreground leading-relaxed">
-              <li><strong className="text-foreground">추세 시기(옅은 주황 배경)</strong>: 그날 NITI MA가 그 전 250거래일 NITI MA의 중앙값 이상인 구간입니다(그날까지의 자료만 씀). 검증 결과 추세 시기에 20일 모멘텀(20일 종가 변화 방향)이 더 잘 맞았습니다.</li>
-              <li><strong className="text-foreground">효율비(청록 점선, 0~1)</strong>: |20일 종가 변화| ÷ 20일 동안의 일간 종가 변화 절댓값 합. 높을수록 여러 날에 걸쳐 매끈하게 한 방향으로 간 것이고, 검증에서 모멘텀을 거르는 가장 강한 필터였습니다.</li>
-              <li><strong className="text-foreground">추세일(◆)</strong>: 시가가 하루 범위 하위 20%·종가가 상위 20%(하락은 반대)인 날. 그 뒤 5~20일 같은 방향으로 이어지는 경향이 두 기간 모두 있었습니다.</li>
-              <li><strong className="text-foreground">일일 NITI(막대)</strong>: (종가−시가) ÷ ATR. 빨간 막대가 상승, 파란 막대가 하락한 날이고 '크기만'은 방향 없이 회색입니다. 다음 날 방향은 맞히지 못하므로(48~50%) 국면을 보는 용도입니다.</li>
+              <li><strong className="text-foreground">배경색</strong>: 초록은 추세 시기이면서 효율비도 높은 날, 옅은 주황은 둘 중 하나만 맞는 날입니다. 검증(37종목, 2020~2026, 기울기 뺀 값)에서 초록일 때 20일 흐름을 따라가는 쪽이 가장 잘 맞았습니다(+0.37 ATR).</li>
+              <li><strong className="text-foreground">추세일(빨간 ▲ / 파란 ▼)</strong>: 상승 추세일은 시가가 그날 범위 아래 20%, 종가가 위 20%인 날이고 하락은 반대입니다. 그 뒤 5~20일 같은 방향으로 이어지는 경향이 있었습니다(20일 +0.22 ATR). 다음 날 신호는 아닙니다.</li>
+              <li><strong className="text-foreground">NITI MA와 기준선(아래 패널, 주황)</strong>: NITI MA는 최근 20일 동안 하루하루 한 방향으로 간 힘((종가−시가)÷ATR의 크기)의 평균입니다. 실선이 점선(그 전 250거래일 NITI MA의 중앙값) 위에 있으면 '추세 시기'입니다. 그날까지의 자료만 씁니다.</li>
+              <li><strong className="text-foreground">효율비와 기준선(아래 패널, 청록, 0~1)</strong>: |20일 종가 변화| ÷ 20일 동안의 일간 종가 변화 절댓값 합. 높을수록 여러 날에 걸쳐 매끈하게 한 방향으로 간 것입니다. 실선이 점선(그 전 250거래일 효율비의 상위 1/3 경계) 위면 '효율비 높음'입니다. 검증에서 모멘텀을 거르는 가장 강한 필터였습니다.</li>
+              <li><strong className="text-foreground">일일 NITI(막대, 기본 숨김)</strong>: (종가−시가) ÷ ATR. 다음 날 방향을 맞히지 못했고(48~50%) 상승·하락으로 나눠도 새 정보가 없어 기본으로 숨깁니다. 차트 위 '일일 NITI 막대' 버튼으로 켜면 아래 패널에 빨강(상승)·파랑(하락)으로 그립니다.</li>
+              <li><strong className="text-foreground">차트 아래 한 줄</strong>: 보이는 기간에서 초록 구간과 나머지 구간 각각, 그날 20일 방향대로 따라갔을 때 20일 뒤 결과의 평균입니다(그 기간 평균 이동을 뺀 값). 이 종목에서도 검증 결과가 맞았는지 보는 용도이며, 날짜가 겹치게 세므로 표본이 적으면 우연일 수 있습니다.</li>
               <li><strong className="text-foreground">맨 위 판단 줄</strong>: ✓ 추세 시기, ✓ 효율비 높음(그 전 250거래일 중 상위 1/3), ✓ 20일 방향, ✓ 최근 20일 안 추세일이 같은 방향 — 네 가지 중 몇 개가 맞는지입니다. 추세 시기와 효율비 높음이 함께일 때 검증에서 20일 흐름을 따라가는 쪽이 가장 잘 맞았습니다(기울기 뺀 +0.37 ATR). 횡보 시기에 효율비도 낮으면 방향 판단을 쉬는 구간으로 봅니다.</li>
               <li>값은 모두 과거 자료로 계산한 통계이며 매매 권유가 아닙니다. 자세한 검증은 <a href="/backtest" className="text-primary underline underline-offset-2">지표 검증</a>에 있습니다.</li>
             </ul>
@@ -604,7 +644,16 @@ export default function Home() {
                       ))}
                     </optgroup>
                   </select>}
-                  <div className="flex shrink-0 rounded-md border text-xs overflow-hidden" role="group" aria-label="NITI 막대 보기">
+                  <button
+                    type="button"
+                    aria-pressed={showBars}
+                    onClick={() => toggleShowBars(!showBars)}
+                    className={`h-7 px-2.5 rounded-md border text-xs ${showBars ? "bg-primary text-primary-foreground" : "bg-background hover:bg-muted text-muted-foreground"}`}
+                    title="일일 NITI 막대는 다음 날 방향을 맞히지 못해 기본으로 숨깁니다"
+                  >
+                    일일 NITI 막대
+                  </button>
+                  {showBars && <div className="flex shrink-0 rounded-md border text-xs overflow-hidden" role="group" aria-label="NITI 막대 보기">
                     {([["signed", "상승·하락"], ["abs", "크기만"]] as const).map(([m, label]) => (
                       <button
                         key={m}
@@ -616,7 +665,7 @@ export default function Home() {
                         {label}
                       </button>
                     ))}
-                  </div>
+                  </div>}
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground mb-3">
@@ -628,7 +677,7 @@ export default function Home() {
                   )}
                 </p>
                 {!chart.loading && !chart.error && chart.data.length > 0 && <StatusBar data={chart.data} />}
-                <div className="h-[400px] w-full -ml-4">
+                <div className="min-h-[460px] w-full">
                   {chart.loading && (
                     <div className="flex items-center justify-center h-full text-muted-foreground">
                       데이터 로딩 중...
@@ -640,7 +689,10 @@ export default function Home() {
                     </div>
                   )}
                   {!chart.loading && !chart.error && chart.data.length > 0 && (
-                    <NitiChart data={chart.data} mode={chart.nitiMode} />
+                    <>
+                      <NitiChart data={chart.data} mode={chart.nitiMode} showBars={showBars} syncId={`c${chart.id}`} />
+                      <EdgeLine data={chart.data} />
+                    </>
                   )}
                   {!chart.loading &&
                     !chart.error &&
