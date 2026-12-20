@@ -1,7 +1,7 @@
 // 파일: src/lib/krx.ts — 종목 하나의 NITI 시계열을 만듭니다 (이름은 예전 API 경로 /api/krx 때문에 그대로).
 import { add, parse } from "date-fns";
 import type { Bar } from "./bars";
-import { computeNiti, windowFrom, type NitiBasis, type NitiPoint } from "./niti";
+import { computeNiti, windowFrom, NITI_BASES, type NitiBasis, type NitiPoint } from "./niti";
 import { runBacktest, type BacktestResult } from "./backtest";
 import { loadRange } from "./yearCache";
 import { hasSonbal } from "./sonbal";
@@ -74,7 +74,8 @@ export async function getBacktest(
     const { days: _days, ...r } = runBacktest(computeNiti(bars, ATR_PERIOD, maPeriod, { basis }), bars, { gap: basis === "gap" });
     return r;
   };
-  return { original: one("original"), intraday: one("intraday"), gap: one("gap"), source: sourceLabel(spec), failedYears, maPeriod };
+  const all = Object.fromEntries(NITI_BASES.map((b) => [b, one(b)])) as Record<NitiBasis, Summary>;
+  return { ...all, source: sourceLabel(spec), failedYears, maPeriod };
 }
 
 async function getBars(

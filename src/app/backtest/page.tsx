@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { NitiBasis } from "@/lib/niti";
 import { SYMBOLS, type Group } from "@/lib/symbols";
 
 type Stats = { n: number; nextNiti: number; follow: number; followT: number; followHit: number; move5: number };
@@ -16,7 +17,7 @@ type Result = {
   move5DiffT: number;
   persistence: number;
 };
-type Both = { original: Result; intraday: Result; gap: Result; source: string; failedYears: number[] };
+type Both = Record<NitiBasis, Result> & { source: string; failedYears: number[] };
 type Cell = { status: "wait" | "ok" | "err"; r?: Both; err?: string };
 
 const GROUPS: Group[] = ["국내 선물", "해외 선물", "지수", "코인"];
@@ -26,6 +27,10 @@ const ALL_VARIANTS = [
   { key: "original", label: "원래" },
   { key: "intraday", label: "장중만" },
   { key: "gap", label: "갭 포함" },
+  { key: "body", label: "몸통 비율" },
+  { key: "clean", label: "강도×깔끔함" },
+  { key: "wick", label: "꼬리 차감" },
+  { key: "trendday", label: "추세일만" },
 ] as const;
 
 const f2 = (v: number) => (Number.isFinite(v) ? v.toFixed(2) : "-");
@@ -119,7 +124,7 @@ export default function BacktestPage() {
             <li><b>따라감</b>: 오늘 방향대로 다음 날도 움직인 크기(ATR 단위, +면 이어짐 · -면 되돌림)와 이어진 날의 비율.</li>
             <li><b>5일 이동</b>: 5거래일 뒤까지 종가가 움직인 거리(ATR 단위).</li>
             <li>t값이 <span className="text-green-700 font-semibold">2 이상</span>이거나 <span className="text-red-600 font-semibold">-2 이하</span>면 우연으로 보기 어려운 차이입니다. 수수료·슬리피지는 넣지 않았고, 매매 권유가 아닙니다.</li>
-            <li>계산 방식: 기본은 <b>원래</b> (종가−시가)÷ATR입니다. 추가 옵션으로 <b>장중만</b> (종가−시가)÷평균(고가−저가), 갭을 분자·분모 모두에서 뺌 · <b>갭 포함</b> (종가−전날 종가)÷ATR, 갭을 분자·분모 모두에 넣음도 볼 수 있습니다. 다음 날 움직임도 같은 방식으로 잽니다(갭 포함만 종가→종가). 단위(ATR)는 각 방식의 분모입니다.</li>
+            <li>계산 방식: 기본은 <b>원래</b> (종가−시가)÷ATR입니다. 추가 옵션: <b>장중만</b> (종가−시가)÷평균(고가−저가), 갭을 분자·분모 모두에서 뺌 · <b>갭 포함</b> (종가−전날 종가)÷ATR · 꼬리(휩쏘)를 반영하는 대안 <b>몸통 비율</b> (종가−시가)÷(고가−저가) · <b>강도×깔끔함</b> 원래 × 몸통 비율 · <b>꼬리 차감</b> (몸통−윗꼬리−아랫꼬리)÷ATR, 0 아래는 0 · <b>추세일만</b> 시가가 범위 하위 20%·종가가 상위 20%(하락은 반대)인 날만 원래 값, 나머지 0. 다음 날 움직임은 갭 포함만 종가→종가, 나머지는 시가→종가로 잽니다. 단위(ATR)는 몸통 비율·꼬리 반영 대안 모두 원래의 ATR입니다.</li>
           </ul>
           <div className="flex items-end gap-3 pt-2">
             <label className="text-xs">
@@ -130,7 +135,7 @@ export default function BacktestPage() {
             <span className="text-xs text-muted-foreground">{done}/{total} 완료</span>
             <label className="text-xs flex items-center gap-1 cursor-pointer select-none ml-auto">
               <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
-              추가 옵션: 장중만·갭 포함도 보기
+              추가 옵션: 다른 계산 방식도 보기
             </label>
           </div>
         </section>
@@ -144,7 +149,7 @@ export default function BacktestPage() {
           </ul>
         </section>
 
-        <section className={`grid gap-4 ${showAll ? "md:grid-cols-3" : "md:grid-cols-1 max-w-xl"}`}>
+        <section className={`grid gap-4 ${showAll ? "md:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-1 max-w-xl"}`}>
           {summary.map((s) => (
             <div key={s.label} className="bg-background border rounded-lg p-4 text-sm">
               <h2 className="font-semibold mb-2">

@@ -6,7 +6,41 @@ import type { Bar } from "./bars";
 //   intraday: (종가-시가) ÷ 평균(고가-저가)  분자·분모 모두 갭 빠짐 — 장중만
 //   gap:      (종가-전날 종가) ÷ ATR        분자·분모 모두 갭 포함
 // 분모는 모두 같은 Wilder 평활(20일)입니다.
-export type NitiBasis = "original" | "intraday" | "gap";
+// 꼬리(휩쏘)를 반영하는 대안 — 모두 일봉만으로, ATR은 original과 같은 것:
+//   body:     (종가-시가) ÷ (고가-저가)              몸통 비율, 하루 변동폭 중 한 방향으로 간 몫(0~1)
+//   clean:    (종가-시가) ÷ ATR × |종가-시가| ÷ (고가-저가)   강도 × 깔끔함
+//   wick:     부호 × max(0, 몸통 - 윗꼬리 - 아랫꼬리) ÷ ATR  꼬리가 몸통보다 길면 0
+//   trendday: 시가가 범위 하위 20%·종가가 상위 20%(하락은 반대)인 추세일만 (종가-시가) ÷ ATR, 나머지 0
+export const NITI_BASES = ["original", "intraday", "gap", "body", "clean", "wick", "trendday"] as const;
+export type NitiBasis = (typeof NITI_BASES)[number];
+export const isNitiBasis = (v: unknown): v is NitiBasis => NITI_BASES.includes(v as NitiBasis);
+
+function signedFor(basis: NitiBasis, cur: Bar, prevClose: number | null, atr: number): number {
+  const range = cur.high - cur.low;
+  const body = cur.close - cur.open;
+  switch (basis) {
+    case "gap":
+      return (cur.close - (prevClose ?? cur.open)) / atr;
+    case "body":
+      return range > 0 ? body / range : 0;
+    case "clean":
+      return range > 0 ? (body / atr) * (Math.abs(body) / range) : 0;
+    case "wick": {
+      const upper = cur.high - Math.max(cur.open, cur.close);
+      const lower = Math.min(cur.open, cur.close) - cur.low;
+      return (Math.sign(body) * Math.max(0, Math.abs(body) - upper - lower)) / atr;
+    }
+    case "trendday": {
+      if (range <= 0) return 0;
+      const o = (cur.open - cur.low) / range;
+      const c = (cur.close - cur.low) / range;
+      const trend = (o <= 0.2 && c >= 0.8) || (o >= 0.8 && c <= 0.2);
+      return trend ? body / atr : 0;
+    }
+    default: // original, intraday (intraday differs in the ATR)
+      return body / atr;
+  }
+}
 export interface NitiPoint {
   time: string;
   close: number;
@@ -48,14 +82,13 @@ export function computeNiti(
       }
     }
     prevAtr = atr;
-    const from = basis === "gap" && i > 0 ? sorted[i - 1].close : cur.open;
-    const body = cur.close - from;
+    const signed = atr ? signedFor(basis, cur, i > 0 ? sorted[i - 1].close : null, atr) : null;
     return {
       time: cur.date,
       close: cur.close,
       atr,
-      value: atr ? Math.abs(body) / atr : null,
-      signed: atr ? body / atr : null,
+      value: signed === null ? null : Math.abs(signed),
+      signed,
       ma: null,
     };
   });

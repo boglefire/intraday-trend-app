@@ -9,7 +9,15 @@ import { SYMBOLS, findSymbol, type Group } from "@/lib/symbols";
 import { PRESETS, DEFAULT_PRESET, type NitiMode, type Preset } from "@/lib/presets";
 import type { NitiBasis } from "@/lib/niti";
 
-const BASIS_LABEL: Record<NitiBasis, string> = { original: "원래", intraday: "장중만", gap: "갭 포함" };
+const BASIS_LABEL: Record<NitiBasis, string> = {
+  original: "원래",
+  intraday: "장중만",
+  gap: "갭 포함",
+  body: "몸통 비율",
+  clean: "강도×깔끔함",
+  wick: "꼬리 차감",
+  trendday: "추세일만",
+};
 // 장중만·갭 포함은 추가 옵션입니다. 2020-01~2026-12 36종목 백테스트(/backtest)에서 장중만은 원래와 거의 같고
 // 갭 포함은 추세 지속 신호가 더 약해, 기본 화면은 '원래'만 보여 줍니다. 켜 두면 차트마다 계산 방식을 고를 수 있습니다.
 const SHOW_BASIS_KEY = "intraday.showBasis.v1";
@@ -380,7 +388,7 @@ export default function Home() {
           <div className="text-xs">
             <label className="flex items-center gap-2 cursor-pointer select-none font-medium">
               <input type="checkbox" checked={showBasis} onChange={(e) => toggleShowBasis(e.target.checked)} />
-              추가 옵션: NITI 계산 방식 고르기 (장중만·갭 포함)
+              추가 옵션: NITI 계산 방식 고르기 (장중만·갭 포함·꼬리 반영 대안)
             </label>
             <p className="mt-1 text-muted-foreground leading-snug">2020-01부터 2026-12까지 36종목 백테스트에서 장중만은 원래와 결과가 거의 같고(추세 지속이 뚜렷한 종목 19개 대 20개), 갭 포함은 더 약했습니다(14개). 그래서 기본은 원래입니다.</p>
           </div>

@@ -1,6 +1,7 @@
 // 파일: src/app/api/krx/route.ts
 
 import { NextResponse } from "next/server";
+import { isNitiBasis } from "@/lib/niti";
 import { getSeries, SeriesError } from "@/lib/krx";
 
 // 캐시가 빈 상태에서 여러 해를 처음 받을 때를 위한 여유. 못 받은 해는 45초에 끊어 안내합니다.
@@ -27,7 +28,7 @@ export async function GET(request: Request) {
 
   try {
     const b = searchParams.get("basis");
-    const basis = b === "intraday" || b === "gap" ? b : searchParams.get("gap") === "1" ? "gap" : "original";
+    const basis = isNitiBasis(b) ? b : searchParams.get("gap") === "1" ? "gap" : "original";
     const series = await getSeries(asset, startDate, endDate, maPeriod, { basis });
     // 받지 못한 해가 있으면 짧게만 담아 둡니다(곧 다시 시도).
     const maxAge = series.failedYears.length ? 60 : 3600;
