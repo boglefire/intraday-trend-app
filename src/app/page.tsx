@@ -4,7 +4,8 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { format, sub, startOfDay } from "date-fns";
-import { NitiData } from "@/lib/krx";
+import type { NitiData, Series } from "@/lib/krx";
+import { SYMBOLS, findSymbol, type Group } from "@/lib/symbols";
 import dynamic from "next/dynamic";
 
 // --- 아이콘 컴포넌트 ---
@@ -79,14 +80,10 @@ type ChartConfig = {
   data: NitiData[];
   loading: boolean;
   error: string | null;
+  source?: string;
+  failedYears?: number[];
 };
-const ASSETS = [
-  "코스피200",
-  "미니코스피200",
-  "코스닥150",
-  "미국달러",
-  "10년국채",
-];
+const GROUPS: Group[] = ["국내 선물", "해외 선물", "코인"];
 const QUICK_DATES = ["1M", "6M", "1Y", "2Y", "MAX"] as const;
 
 // ======================== 메인 페이지 컴포넌트 ========================
@@ -125,10 +122,13 @@ export default function Home() {
           const err = await response.json();
           throw new Error(err.details || "Failed to fetch data");
         }
-        const result: NitiData[] = await response.json();
+        const result: Series = await response.json();
+        const data: NitiData[] = result.points.map((p) => ({ ...p, nitiMean: result.nitiMean }));
         setCharts((prev) =>
           prev.map((c) =>
-            c.id === chartConfig.id ? { ...c, data: result, loading: false } : c
+            c.id === chartConfig.id
+              ? { ...c, data, loading: false, source: result.source, failedYears: result.failedYears }
+              : c
           )
         );
       } catch (err: any) {
@@ -326,10 +326,14 @@ export default function Home() {
                       }
                       className="h-9 w-full mt-1 text-sm"
                     >
-                      {ASSETS.map((a) => (
-                        <option key={a} value={a}>
-                          {a}
-                        </option>
+                      {GROUPS.map((g) => (
+                        <optgroup key={g} label={g}>
+                          {SYMBOLS.filter((s) => s.group === g).map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.label}
+                            </option>
+                          ))}
+                        </optgroup>
                       ))}
                     </select>
                   </div>
@@ -396,8 +400,9 @@ export default function Home() {
                   있다면, 변동성이 크고 추세가 강한 시기임을 의미합니다.
                 </li>
                 <li>
-                  <strong>일일 NITI (회색 막대)</strong>: 하루 동안의 추세
-                  강도를 나타냅니다. 막대가 높을수록 뚜렷한 방향성을 가진
+                  <strong>일일 NITI (막대)</strong>: 하루 동안의 추세 강도를
+                  나타냅니다. 빨간 막대(위)는 상승한 날, 파란 막대(아래)는
+                  하락한 날이고, 길수록 한 방향으로 뚜렷하게 움직인
                   날입니다.
                 </li>
               </ul>
@@ -409,7 +414,17 @@ export default function Home() {
           {charts.length > 0 ? (
             charts.map((chart) => (
               <section key={chart.id} className="card p-4 sm:p-6">
-                <h3 className="text-xl font-semibold mb-4">{chart.asset}</h3>
+                <h3 className="text-xl font-semibold mb-1">
+                  {findSymbol(chart.asset)?.label ?? chart.asset}
+                </h3>
+                <p className="text-xs text-muted-foreground mb-3">
+                  {chart.source ?? "\u00a0"}
+                  {chart.failedYears && chart.failedYears.length > 0 && (
+                    <span className="ml-2 text-destructive">
+                      일부 기간({chart.failedYears.join(", ")}년)을 받지 못했습니다.
+                    </span>
+                  )}
+                </p>
                 <div className="h-[400px] w-full -ml-4">
                   {chart.loading && (
                     <div className="flex items-center justify-center h-full text-muted-foreground">

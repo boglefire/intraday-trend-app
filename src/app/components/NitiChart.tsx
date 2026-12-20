@@ -14,8 +14,15 @@ import {
   Tooltip,
   Legend,
   ReferenceLine,
+  Cell,
 } from "recharts";
 import type { NitiData } from "@/lib/krx";
+
+// 상승일 빨강, 하락일 파랑(국내 시세 색 관례), 종가=시가면 회색
+const UP = "#ef4444";
+const DOWN = "#3b82f6";
+const FLAT = "#9ca3af";
+const barColor = (v: number | null) => (v === null || v === 0 ? FLAT : v > 0 ? UP : DOWN);
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
@@ -44,7 +51,7 @@ const NitiChart: React.FC<{ data: NitiData[] }> = ({ data }) => {
   const [hidden, setHidden] = useState({
     close: false,
     ma: false,
-    value: false,
+    signed: false,
   });
 
   const handleLegendClick = (o: any) => {
@@ -67,6 +74,8 @@ const NitiChart: React.FC<{ data: NitiData[] }> = ({ data }) => {
 
   // 데이터에서 평균값 가져오기
   const nitiMean = data?.[0]?.nitiMean;
+  // 막대 축은 0을 가운데 두고 위아래 같은 폭으로
+  const barMax = Math.max(0.01, ...data.map((d) => Math.abs(d.signed ?? 0)));
 
   return (
     <ResponsiveContainer width="100%" height={400}>
@@ -108,8 +117,9 @@ const NitiChart: React.FC<{ data: NitiData[] }> = ({ data }) => {
           yAxisId="value"
           orientation="right"
           hide={true}
-          domain={["auto", "auto"]}
+          domain={[-barMax, barMax]}
         />
+        <ReferenceLine y={0} yAxisId="value" stroke="#d1d5db" />
 
         {/* 평균값 기준선 (NITI MA 축 기준) */}
         {typeof nitiMean === "number" && !isNaN(nitiMean) && (
@@ -129,13 +139,17 @@ const NitiChart: React.FC<{ data: NitiData[] }> = ({ data }) => {
 
         {/* 막대를 먼저 그려 선 뒤에 놓습니다 */}
         <Bar
-          hide={hidden.value}
+          hide={hidden.signed}
           yAxisId="value"
-          dataKey="value"
-          name="일일 NITI"
-          fill="#9ca3af"
+          dataKey="signed"
+          name="일일 NITI (▲상승 ▼하락)"
+          fill={FLAT}
           barSize={20}
-        />
+        >
+          {data.map((d) => (
+            <Cell key={d.time} fill={barColor(d.signed)} />
+          ))}
+        </Bar>
         {/* --- 각 데이터를 해당 Y축에 할당, connectNulls로 초기 빈 값 처리 --- */}
         <Line
           hide={hidden.close}
