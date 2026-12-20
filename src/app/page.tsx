@@ -390,7 +390,7 @@ export default function Home() {
               <input type="checkbox" checked={showBasis} onChange={(e) => toggleShowBasis(e.target.checked)} />
               추가 옵션: NITI 계산 방식 고르기 (장중만·갭 포함·꼬리 반영 대안)
             </label>
-            <p className="mt-1 text-muted-foreground leading-snug">2020-01부터 2026-12까지 36종목 백테스트에서 장중만은 원래와 결과가 거의 같고(추세 지속이 뚜렷한 종목 19개 대 20개), 갭 포함은 더 약했습니다(14개). 그래서 기본은 원래입니다.</p>
+            <p className="mt-1 text-muted-foreground leading-snug">2020-01부터 2026-12까지 36종목 백테스트에서 장중만은 원래와 결과가 거의 같고(추세 지속이 뚜렷한 종목 19개 대 20개), 갭 포함은 더 약했습니다(14개). 꼬리(휩쏘)를 반영한 대안(몸통 비율·강도×깔끔함·꼬리 차감·추세일만)은 1~6개로 더 약했습니다. 그래서 기본은 원래입니다.</p>
           </div>
           <div className="space-y-4">
             {charts.map((chart) => (
