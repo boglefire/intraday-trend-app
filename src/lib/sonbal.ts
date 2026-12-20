@@ -1,0 +1,104 @@
+// Sonbal 허브의 /mcp를 서버에서 부르는 작은 클라이언트.
+// 설정: SONBAL_URL(허브 /mcp 주소), SONBAL_TOKEN(읽기 전용 고정 토큰). 토큰은 오류 메시지에 넣지 않습니다.
+
+export class SonbalError extends Error {
+  readonly cause: string;
+  constructor(cause: string, message: string) {
+    super(message);
+    this.name = "SonbalError";
+    this.cause = cause;
+  }
+}
+
+export function hasSonbal(): boolean {
+  return Boolean(process.env.SONBAL_URL?.trim() && process.env.SONBAL_TOKEN?.trim());
+}
+
+let sessionId: string | undefined; // 같은 함수 인스턴스가 살아 있는 동안 다시 씁니다
+let nextId = 1;
+
+export function resetSonbalSession(): void {
+  sessionId = undefined;
+}
+
+function settings(): { url: string; token: string } {
+  const url = process.env.SONBAL_URL?.trim();
+  const token = process.env.SONBAL_TOKEN?.trim();
+  if (!url || !token) throw new SonbalError("not_configured", "SONBAL_URL or SONBAL_TOKEN is not set");
+  return { url, token };
+}
+
+const hide = (text: string, token: string) => text.split(token).join("***").slice(0, 300);
+
+async function post(
+  body: unknown,
+  withSession: boolean
+): Promise<{ status: number; session: string | null; message: any }> {
+  const { url, token } = settings();
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Accept: "application/json, text/event-stream",
+    Authorization: `Bearer ${token}`,
+  };
+  if (withSession && sessionId) headers["Mcp-Session-Id"] = sessionId;
+  const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), cache: "no-store" });
+  const text = await res.text();
+  if (res.status === 401 || res.status === 403) {
+    throw new SonbalError("unauthorized", `Sonbal refused the token (HTTP ${res.status}): ${hide(text, token)}`);
+  }
+  if (res.status === 404 && withSession) return { status: 404, session: null, message: undefined };
+  if (!res.ok && res.status !== 202) {
+    throw new SonbalError("hub_error", `Sonbal HTTP ${res.status}: ${hide(text, token)}`);
+  }
+  let message: any;
+  if (text.trim()) {
+    if ((res.headers.get("content-type") ?? "").includes("text/event-stream")) {
+      const lines = text.split(/\r?\n/).filter((l) => l.startsWith("data:"));
+      const last = lines.at(-1);
+      message = last ? JSON.parse(last.slice(5).trim()) : undefined;
+    } else {
+      message = JSON.parse(text);
+    }
+  }
+  return { status: res.status, session: res.headers.get("mcp-session-id"), message };
+}
+
+async function open(): Promise<void> {
+  const r = await post(
+    {
+      jsonrpc: "2.0",
+      id: nextId++,
+      method: "initialize",
+      params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "intraday-trend-app", version: "1" } },
+    },
+    false
+  );
+  if (!r.session) throw new SonbalError("hub_error", "Sonbal did not open a session");
+  sessionId = r.session;
+  await post({ jsonrpc: "2.0", method: "notifications/initialized" }, true);
+}
+
+// 도구 하나를 불러 봉투의 data를 돌려줍니다. 봉투가 ok:false면 SonbalError.
+export async function callTool(name: string, args: Record<string, unknown>): Promise<unknown> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (!sessionId) await open();
+    const r = await post(
+      { jsonrpc: "2.0", id: nextId++, method: "tools/call", params: { name, arguments: args } },
+      true
+    );
+    if (r.status === 404) {
+      sessionId = undefined; // 허브가 세션을 잊음: 한 번만 다시 엽니다
+      continue;
+    }
+    const m = r.message;
+    if (m?.error) throw new SonbalError("rpc_error", `Sonbal ${name}: ${m.error.message ?? "error"}`);
+    const result = m?.result;
+    const env =
+      result?.structuredContent ??
+      (typeof result?.content?.[0]?.text === "string" ? JSON.parse(result.content[0].text) : undefined);
+    if (!env) throw new SonbalError("bad_answer", `Sonbal ${name}: empty answer`);
+    if (env.ok === false) throw new SonbalError(env.cause ?? "tool_error", `Sonbal ${name}: ${env.error ?? "failed"}`);
+    return env.data;
+  }
+  throw new SonbalError("hub_error", "Sonbal session could not be reopened");
+}
