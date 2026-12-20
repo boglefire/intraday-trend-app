@@ -1,0 +1,203 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { SYMBOLS, type Group } from "@/lib/symbols";
+
+type Stats = { n: number; nextNiti: number; follow: number; followT: number; followHit: number; move5: number };
+type Result = {
+  from: string | null;
+  to: string | null;
+  n: number;
+  all: Stats;
+  high: Stats;
+  low: Stats;
+  nextNitiDiffT: number;
+  followDiffT: number;
+  move5DiffT: number;
+  persistence: number;
+  source: string;
+  failedYears: number[];
+};
+type Cell = { status: "wait" | "ok" | "err"; r?: Result; err?: string };
+
+const GROUPS: Group[] = ["국내 선물", "해외 선물", "지수", "코인"];
+const VARIANTS = [
+  { gap: false, label: "갭 없음" },
+  { gap: true, label: "갭 포함" },
+] as const;
+
+const f2 = (v: number) => (Number.isFinite(v) ? v.toFixed(2) : "-");
+const pct = (v: number) => (Number.isFinite(v) ? `${(v * 100).toFixed(0)}%` : "-");
+// |t| ≥ 2: 우연으로 보기 어려운 차이(대략 95% 수준)
+function T({ t }: { t: number }) {
+  if (!Number.isFinite(t)) return <span className="text-muted-foreground">-</span>;
+  const cls = t >= 2 ? "text-green-700 font-semibold" : t <= -2 ? "text-red-600 font-semibold" : "text-muted-foreground";
+  return <span className={cls}>{t.toFixed(1)}</span>;
+}
+
+async function pool<T>(items: T[], size: number, fn: (x: T) => Promise<void>) {
+  const queue = [...items];
+  await Promise.all(Array.from({ length: size }, async () => {
+    while (queue.length) await fn(queue.shift()!);
+  }));
+}
+
+export default function BacktestPage() {
+  const [maPeriod, setMaPeriod] = useState(20);
+  const [run, setRun] = useState(0);
+  const [cells, setCells] = useState<Record<string, Cell>>({});
+
+  useEffect(() => {
+    const jobs = SYMBOLS.flatMap((s) => VARIANTS.map((v) => ({ id: s.id, gap: v.gap })));
+    setCells(Object.fromEntries(jobs.map((j) => [`${j.id}|${j.gap}`, { status: "wait" as const }])));
+    let alive = true;
+    pool(jobs, 6, async ({ id, gap }) => {
+      const key = `${id}|${gap}`;
+      try {
+        const q = new URLSearchParams({ asset: id, maPeriod: String(maPeriod), gap: gap ? "1" : "0" });
+        const res = await fetch(`/api/backtest?${q}`);
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.details || body.error || `HTTP ${res.status}`);
+        if (alive) setCells((c) => ({ ...c, [key]: { status: "ok", r: body } }));
+      } catch (e) {
+        if (alive) setCells((c) => ({ ...c, [key]: { status: "err", err: e instanceof Error ? e.message : String(e) } }));
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const done = Object.values(cells).filter((c) => c.status !== "wait").length;
+  const total = Object.keys(cells).length;
+
+  const summary = useMemo(
+    () =>
+      VARIANTS.map((v) => {
+        const rs = SYMBOLS.map((s) => cells[`${s.id}|${v.gap}`]?.r).filter((r): r is Result => !!r && r.n > 0);
+        const count = (f: (r: Result) => boolean) => rs.filter(f).length;
+        return {
+          ...v,
+          n: rs.length,
+          persistence: rs.length ? rs.reduce((s, r) => s + r.persistence, 0) / rs.length : NaN,
+          nextNiti: count((r) => r.nextNitiDiffT >= 2),
+          move5: count((r) => r.move5DiffT >= 2),
+          followHigh: count((r) => r.high.followT >= 2),
+          revertLow: count((r) => r.low.followT <= -2),
+          followAll: count((r) => r.all.followT >= 2),
+          revertAll: count((r) => r.all.followT <= -2),
+        };
+      }),
+    [cells]
+  );
+
+  return (
+    <div className="min-h-screen bg-secondary p-4 md:p-8">
+      <div className="max-w-7xl mx-auto space-y-6">
+        <div className="flex items-baseline justify-between gap-4 flex-wrap">
+          <h1 className="text-2xl font-bold tracking-tighter text-primary">NITI 백테스트</h1>
+          <a href="/" className="text-sm text-primary underline underline-offset-2">← 차트로</a>
+        </div>
+
+        <section className="bg-background border rounded-lg p-4 text-sm space-y-2">
+          <p>
+            2020-01-02(자료가 있는 가장 이른 날)부터 오늘까지, 종목마다 날짜별로 <b>추세 시기</b>와 <b>횡보 시기</b>를 나누고
+            그 뒤에 무슨 일이 있었는지 비교합니다. 추세 시기는 그날 NITI MA가 <b>그 전 250거래일</b> NITI MA의 중앙값 이상인
+            날입니다. 그날까지의 자료만 쓰므로 미래를 미리 보지 않습니다.
+          </p>
+          <ul className="list-disc pl-5 text-muted-foreground space-y-1">
+            <li><b>지속성</b>: 오늘 NITI와 내일 NITI의 상관. 클수록 강한 날 다음에 강한 날이 옵니다.</li>
+            <li><b>다음 날 NITI</b>: 추세 시기와 횡보 시기 각각의 다음 날 평균 NITI, 차이의 t값.</li>
+            <li><b>따라감</b>: 오늘 방향대로 다음 날도 움직인 크기(ATR 단위, +면 이어짐 · -면 되돌림)와 이어진 날의 비율.</li>
+            <li><b>5일 이동</b>: 5거래일 뒤까지 종가가 움직인 거리(ATR 단위).</li>
+            <li>t값이 <span className="text-green-700 font-semibold">2 이상</span>이거나 <span className="text-red-600 font-semibold">-2 이하</span>면 우연으로 보기 어려운 차이입니다. 수수료·슬리피지는 넣지 않았고, 매매 권유가 아닙니다.</li>
+            <li><b>갭 포함</b>은 하루의 움직임을 시가 대신 전날 종가부터 잽니다(밤사이 뛴 폭 포함). 다음 날 움직임도 같은 방식으로 잽니다.</li>
+          </ul>
+          <div className="flex items-end gap-3 pt-2">
+            <label className="text-xs">
+              MA 주기
+              <input type="number" min={1} max={250} value={maPeriod} onChange={(e) => setMaPeriod(Math.min(250, Math.max(1, parseInt(e.target.value, 10) || 1)))} className="h-8 w-20 ml-2 text-center" />
+            </label>
+            <button onClick={() => setRun((r) => r + 1)} className="bg-primary text-primary-foreground px-3 h-8 rounded-md text-sm">다시 계산</button>
+            <span className="text-xs text-muted-foreground">{done}/{total} 완료</span>
+          </div>
+        </section>
+
+        <section className="grid md:grid-cols-2 gap-4">
+          {summary.map((s) => (
+            <div key={s.label} className="bg-background border rounded-lg p-4 text-sm">
+              <h2 className="font-semibold mb-2">{s.label} · 종목 {s.n}개 요약</h2>
+              <ul className="space-y-1">
+                <li>평균 지속성(오늘·내일 NITI 상관): <b>{f2(s.persistence)}</b></li>
+                <li>추세 시기 다음 날 NITI가 더 큼(t≥2): <b>{s.nextNiti}</b>개</li>
+                <li>추세 시기 5일 이동이 더 큼(t≥2): <b>{s.move5}</b>개</li>
+                <li>추세 시기에 다음 날도 같은 방향(t≥2): <b>{s.followHigh}</b>개</li>
+                <li>횡보 시기에 다음 날 되돌림(t≤-2): <b>{s.revertLow}</b>개</li>
+                <li>전체 기간 다음 날 이어짐 / 되돌림(|t|≥2): <b>{s.followAll}</b> / <b>{s.revertAll}</b>개</li>
+              </ul>
+            </div>
+          ))}
+        </section>
+
+        <section className="bg-background border rounded-lg overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead className="bg-muted/60 text-muted-foreground">
+              <tr>
+                <th className="text-left p-2" rowSpan={2}>종목</th>
+                <th className="text-left p-2" rowSpan={2}>보기</th>
+                <th className="p-2" rowSpan={2}>기간 / 일수</th>
+                <th className="p-2" rowSpan={2}>지속성</th>
+                <th className="p-2 border-l" colSpan={3}>다음 날 NITI</th>
+                <th className="p-2 border-l" colSpan={3}>따라감 (ATR, 이어진 비율, t)</th>
+                <th className="p-2 border-l" colSpan={3}>5일 이동 (ATR)</th>
+              </tr>
+              <tr>
+                <th className="p-1 border-l">추세</th><th className="p-1">횡보</th><th className="p-1">t</th>
+                <th className="p-1 border-l">추세</th><th className="p-1">횡보</th><th className="p-1">t</th>
+                <th className="p-1 border-l">추세</th><th className="p-1">횡보</th><th className="p-1">t</th>
+              </tr>
+            </thead>
+            {GROUPS.map((g) => (
+              <tbody key={g}>
+                <tr><td colSpan={13} className="bg-muted/30 p-2 font-semibold">{g}</td></tr>
+                {SYMBOLS.filter((s) => s.group === g).flatMap((s) =>
+                  VARIANTS.map((v, k) => {
+                    const c = cells[`${s.id}|${v.gap}`];
+                    const r = c?.r;
+                    return (
+                      <tr key={`${s.id}${v.gap}`} className={k === 1 ? "border-b" : ""}>
+                        {k === 0 && <td className="p-2 align-top" rowSpan={2}>{s.label}</td>}
+                        <td className="p-1 text-muted-foreground">{v.label}</td>
+                        {!c || c.status === "wait" ? (
+                          <td colSpan={11} className="p-1 text-muted-foreground">계산 중…</td>
+                        ) : c.status === "err" ? (
+                          <td colSpan={11} className="p-1 text-red-600">{c.err}</td>
+                        ) : r && r.n > 0 ? (
+                          <>
+                            <td className="p-1 text-center whitespace-nowrap">{r.from?.slice(0, 7)}~ / {r.n}</td>
+                            <td className="p-1 text-center">{f2(r.persistence)}</td>
+                            <td className="p-1 text-center border-l">{f2(r.high.nextNiti)}</td>
+                            <td className="p-1 text-center">{f2(r.low.nextNiti)}</td>
+                            <td className="p-1 text-center"><T t={r.nextNitiDiffT} /></td>
+                            <td className="p-1 text-center border-l whitespace-nowrap">{f2(r.high.follow)} · {pct(r.high.followHit)} · <T t={r.high.followT} /></td>
+                            <td className="p-1 text-center whitespace-nowrap">{f2(r.low.follow)} · {pct(r.low.followHit)} · <T t={r.low.followT} /></td>
+                            <td className="p-1 text-center"><T t={r.followDiffT} /></td>
+                            <td className="p-1 text-center border-l">{f2(r.high.move5)}</td>
+                            <td className="p-1 text-center">{f2(r.low.move5)}</td>
+                            <td className="p-1 text-center"><T t={r.move5DiffT} /></td>
+                          </>
+                        ) : (
+                          <td colSpan={11} className="p-1 text-muted-foreground">자료가 짧아 계산할 날이 없습니다.</td>
+                        )}
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            ))}
+          </table>
+        </section>
+      </div>
+    </div>
+  );
+}

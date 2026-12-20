@@ -79,6 +79,7 @@ type ChartConfig = {
   asset: string;
   maPeriod: number;
   nitiMode: NitiMode;
+  gap: boolean;
   data: NitiData[];
   loading: boolean;
   error: string | null;
@@ -88,10 +89,10 @@ type ChartConfig = {
 const GROUPS: Group[] = ["국내 선물", "해외 선물", "지수", "코인"];
 // 고른 차트 목록을 이 브라우저에 기억해 다음에 열 때 그대로 보여 줍니다.
 const SAVED_KEY = "intraday.charts.v1";
-type SavedChart = { asset: string; maPeriod: number; nitiMode: NitiMode };
+type SavedChart = { asset: string; maPeriod: number; nitiMode: NitiMode; gap?: boolean };
 
 let nextChartId = 1;
-function toCharts(list: { asset: string; maPeriod?: number; nitiMode?: NitiMode }[]): ChartConfig[] {
+function toCharts(list: { asset: string; maPeriod?: number; nitiMode?: NitiMode; gap?: boolean }[]): ChartConfig[] {
   return list
     .filter((c) => findSymbol(c.asset))
     .map((c) => ({
@@ -99,6 +100,7 @@ function toCharts(list: { asset: string; maPeriod?: number; nitiMode?: NitiMode 
       asset: c.asset,
       maPeriod: c.maPeriod ?? 20,
       nitiMode: c.nitiMode ?? "signed",
+      gap: c.gap ?? false,
       data: [],
       loading: true,
       error: null,
@@ -145,6 +147,7 @@ export default function Home() {
           endDate: end,
           maPeriod: String(chartConfig.maPeriod),
         });
+        if (chartConfig.gap) query.set("gap", "1");
         const response = await fetch(`/api/krx?${query}`, {
           signal: controller.signal,
         });
@@ -214,6 +217,11 @@ export default function Home() {
     setCharts(next);
     next.forEach((c) => fetchChartData(c, startDate, endDate));
   };
+  const toggleGap = (chart: ChartConfig) => {
+    const updated = { ...chart, gap: !chart.gap };
+    setCharts((prev) => prev.map((c) => (c.id === chart.id ? updated : c)));
+    fetchChartData(updated, startDate, endDate);
+  };
   const setNitiMode = (id: number, nitiMode: NitiMode) =>
     setCharts((prev) => prev.map((c) => (c.id === id ? { ...c, nitiMode } : c)));
   const removeChart = (id: number) => {
@@ -252,7 +260,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!initialLoadDone.current) return;
-    const saved: SavedChart[] = charts.map(({ asset, maPeriod, nitiMode }) => ({ asset, maPeriod, nitiMode }));
+    const saved: SavedChart[] = charts.map(({ asset, maPeriod, nitiMode, gap }) => ({ asset, maPeriod, nitiMode, gap }));
     try {
       localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
     } catch {
@@ -270,6 +278,9 @@ export default function Home() {
           <h1 className="text-2xl font-bold tracking-tighter text-primary">
             Intraday 추세 분석
           </h1>
+          <a href="/backtest" className="text-xs text-primary underline underline-offset-2">
+            NITI 백테스트 결과 보기 →
+          </a>
           <p className="text-muted-foreground mt-2 text-sm">
             자산별 NITI 지표를 통해 일중 추세의 강도를 분석합니다.
           </p>
@@ -451,7 +462,8 @@ export default function Home() {
                   나타냅니다. '상승·하락' 보기에서는 빨간 막대(위)가 상승한
                   날, 파란 막대(아래)가 하락한 날이고, '원래' 보기에서는
                   방향 없이 크기만 회색으로 보여 줍니다. 길수록 한 방향으로
-                  뚜렷하게 움직인 날입니다.
+                  뚜렷하게 움직인 날입니다. '갭 포함'을 켜면 시가 대신 전날
+                  종가부터의 움직임(밤사이 뛴 폭 포함)으로 계산합니다.
                 </li>
               </ul>
             </div>
@@ -465,7 +477,13 @@ export default function Home() {
                 <div className="flex items-start justify-between gap-3 mb-1">
                   <h3 className="text-xl font-semibold">
                     {findSymbol(chart.asset)?.label ?? chart.asset}
+                    {chart.gap && <span className="ml-2 text-sm font-normal text-muted-foreground">갭 포함</span>}
                   </h3>
+                  <div className="flex shrink-0 gap-2">
+                  <label className="flex items-center gap-1 text-xs cursor-pointer select-none">
+                    <input type="checkbox" checked={chart.gap} onChange={() => toggleGap(chart)} />
+                    갭 포함
+                  </label>
                   <div className="flex shrink-0 rounded-md border text-xs overflow-hidden" role="group" aria-label="NITI 막대 보기">
                     {([["signed", "상승·하락"], ["abs", "원래"]] as const).map(([m, label]) => (
                       <button
@@ -478,6 +496,7 @@ export default function Home() {
                         {label}
                       </button>
                     ))}
+                  </div>
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground mb-3">

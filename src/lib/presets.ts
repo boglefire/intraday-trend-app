@@ -4,6 +4,7 @@ export interface PresetChart {
   asset: string;
   maPeriod?: number;
   nitiMode?: NitiMode;
+  gap?: boolean; // 갭 포함: 전날 종가부터의 움직임으로 계산
 }
 export interface Preset {
   name: string;
@@ -27,5 +28,6 @@ export const PRESETS: Preset[] = [
   { name: "코인 선물", note: "Binance 무기한 선물", charts: each(["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "OPENAIUSDT"]) },
   { name: "업비트 원화", note: "btc·eth·sol", charts: each(["KRW-BTC", "KRW-ETH", "KRW-SOL"]) },
   { name: "추세 강도만(원래 NITI)", note: "방향 없이 크기만 보는 원래 막대", charts: each(["미니코스피200", "MES", "BTCUSDT"], { nitiMode: "abs" }) },
+  { name: "갭 포함 비교", note: "같은 종목을 갭 없음·포함으로 나란히", charts: [{ asset: "미니코스피200" }, { asset: "미니코스피200", gap: true }, { asset: "MES" }, { asset: "MES", gap: true }] },
   { name: "긴 이동평균(MA 60)", note: "느린 흐름 비교", charts: each(["미니코스피200", "MES", "MNQ", "BTCUSDT"], { maPeriod: 60 }) },
 ];

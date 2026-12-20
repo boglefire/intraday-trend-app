@@ -2,6 +2,7 @@
 import { add, parse } from "date-fns";
 import type { Bar } from "./bars";
 import { computeNiti, windowFrom, type NitiPoint } from "./niti";
+import { runBacktest, type BacktestResult } from "./backtest";
 import { loadRange } from "./yearCache";
 import { hasSonbal } from "./sonbal";
 import { findSymbol, sourceLabel, type SymbolSpec } from "./symbols";
@@ -54,8 +55,32 @@ export async function getSeries(
   startDateStr: string,
   endDateStr: string,
   maPeriod: number,
-  opts: { cache?: (fn: () => Promise<Bar[]>) => () => Promise<Bar[]>; loadYear?: (s: SymbolSpec, y: number) => Promise<Bar[]> } = {}
+  opts: { cache?: (fn: () => Promise<Bar[]>) => () => Promise<Bar[]>; loadYear?: (s: SymbolSpec, y: number) => Promise<Bar[]>; gap?: boolean } = {}
 ): Promise<Series> {
+  const { spec, bars, failedYears } = await getBars(id, startDateStr, endDateStr, maPeriod, opts);
+  const { points, nitiMean } = windowFrom(computeNiti(bars, ATR_PERIOD, maPeriod, { gap: opts.gap }), startDateStr);
+  return { points, nitiMean, failedYears, source: sourceLabel(spec) };
+}
+
+// 백테스트: 2020-01-02(가장 이른 자료)부터 오늘까지 한 종목의 결과. 날짜 목록은 빼고 돌려줍니다.
+export async function getBacktest(
+  id: string,
+  maPeriod: number,
+  gap: boolean,
+  today: string
+): Promise<Omit<BacktestResult, "days"> & { source: string; failedYears: number[]; gap: boolean; maPeriod: number }> {
+  const { spec, bars, failedYears } = await getBars(id, "2020-01-02", today, maPeriod, {});
+  const { days: _days, ...r } = runBacktest(computeNiti(bars, ATR_PERIOD, maPeriod, { gap }), bars, { gap });
+  return { ...r, source: sourceLabel(spec), failedYears, gap, maPeriod };
+}
+
+async function getBars(
+  id: string,
+  startDateStr: string,
+  endDateStr: string,
+  maPeriod: number,
+  opts: { cache?: (fn: () => Promise<Bar[]>) => () => Promise<Bar[]>; loadYear?: (s: SymbolSpec, y: number) => Promise<Bar[]> }
+): Promise<{ spec: SymbolSpec; bars: Bar[]; failedYears: number[] }> {
   const spec = findSymbol(id);
   if (!spec) throw new SeriesError(400, `모르는 종목입니다: ${id}`);
   // 토큰이 없어도 저장된 해는 보여 줍니다. 모든 해를 못 받았을 때만 오류입니다.
@@ -78,8 +103,7 @@ export async function getSeries(
     }
     throw new SeriesError(502, `시세를 받지 못했습니다 (${sourceLabel(spec)}).`);
   }
-  const { points, nitiMean } = windowFrom(computeNiti(bars, ATR_PERIOD, maPeriod), startDateStr);
-  return { points, nitiMean, failedYears, source: sourceLabel(spec) };
+  return { spec, bars, failedYears };
 }
 
 // 화면이 쓰는 한 점: 시계열 점에 평균선 값을 붙인 것.

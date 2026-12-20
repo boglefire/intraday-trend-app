@@ -1,9 +1,11 @@
 import type { Bar } from "./bars";
 
 // value: |종가-시가| ÷ ATR (방향 없는 강도), signed: (종가-시가) ÷ ATR (상승 +, 하락 -)
+// 갭 포함(gap)이면 시가 대신 전날 종가를 씁니다: 밤사이 뛴 폭까지 그날의 움직임으로 봅니다.
 export interface NitiPoint {
   time: string;
   close: number;
+  atr?: number | null;
   value: number | null;
   signed: number | null;
   ma: number | null;
@@ -12,7 +14,8 @@ export interface NitiPoint {
 export function computeNiti(
   bars: Bar[],
   atrPeriod: number,
-  maPeriod: number
+  maPeriod: number,
+  opts: { gap?: boolean } = {}
 ): NitiPoint[] {
   const byDate = new Map<string, Bar>();
   for (const b of bars) byDate.set(b.date, b);
@@ -40,10 +43,12 @@ export function computeNiti(
       }
     }
     prevAtr = atr;
-    const body = cur.close - cur.open;
+    const from = opts.gap && i > 0 ? sorted[i - 1].close : cur.open;
+    const body = cur.close - from;
     return {
       time: cur.date,
       close: cur.close,
+      atr,
       value: atr ? Math.abs(body) / atr : null,
       signed: atr ? body / atr : null,
       ma: null,
