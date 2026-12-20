@@ -137,7 +137,7 @@ function loadSaved(): ChartConfig[] | null {
     return null;
   }
 }
-const QUICK_DATES = ["1M", "6M", "1Y", "2Y", "MAX"] as const;
+const QUICK_DATES = ["3M", "6M", "1Y", "2Y", "5Y", "MAX"] as const;
 
 // ======================== 메인 페이지 컴포넌트 ========================
 // 차트 아래 한 줄: 보이는 기간에서 '따라가기 좋았던 조합'(초록) 날과 나머지 날 각각,
@@ -375,13 +375,21 @@ export default function Home() {
   };
 
   // --- 기간 간편 선택 ---
+  const quickStart = (period: (typeof QUICK_DATES)[number]) => {
+    const end = startOfDay(new Date());
+    const start =
+      period === "3M" ? sub(end, { months: 3 }) : period === "6M" ? sub(end, { months: 6 }) : period === "1Y" ? sub(end, { years: 1 })
+      : period === "2Y" ? sub(end, { years: 2 }) : period === "5Y" ? sub(end, { years: 5 }) : new Date("2020-01-02");
+    return format(start, "yyyy-MM-dd");
+  };
   const handleQuickDateSelect = (period: (typeof QUICK_DATES)[number]) => {
     const end = startOfDay(new Date());
     let start;
-    if (period === "1M") start = sub(end, { months: 1 });
+    if (period === "3M") start = sub(end, { months: 3 });
     else if (period === "6M") start = sub(end, { months: 6 });
     else if (period === "1Y") start = sub(end, { years: 1 });
     else if (period === "2Y") start = sub(end, { years: 2 });
+    else if (period === "5Y") start = sub(end, { years: 5 });
     else start = new Date("2020-01-02"); // data.go.kr 자료 시작일
     setStartDate(format(start, "yyyy-MM-dd"));
     setEndDate(format(end, "yyyy-MM-dd"));
@@ -478,11 +486,7 @@ export default function Home() {
                   key={p}
                   onClick={() => handleQuickDateSelect(p)}
                   className="flex-1 px-2 py-1 text-sm rounded-sm bg-background data-[active=true]:bg-primary data-[active=true]:text-primary-foreground hover:bg-muted"
-                  data-active={
-                    p === "1Y" &&
-                    format(sub(new Date(), { years: 1 }), "yyyy-MM-dd") ===
-                      startDate
-                  }
+                  data-active={quickStart(p) === startDate && endDate === format(new Date(), "yyyy-MM-dd")}
                 >
                   {p === "MAX" ? "전체" : p}
                 </button>
