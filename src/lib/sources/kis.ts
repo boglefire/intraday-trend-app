@@ -29,14 +29,15 @@ function mustExist(code: string, now: Date): boolean {
 async function contractBars(code: string, exchange: string, year: number, call: CallTool, now: Date): Promise<Bar[]> {
   const bars: Bar[] = [];
   let indexKey = "";
-  for (let page = 0; page < 10; page++) {
+  // 한 번에 40일까지만 옵니다(120을 청하면 그 120일 중 가장 오래된 40일만 줌). 최근부터 거슬러 받습니다.
+  for (let page = 0; page < 20; page++) {
     let env;
     try {
       env = await call("get", {
         connector: "kis",
         path: "/uapi/overseas-futureoption/v1/quotations/daily-ccnl",
         headers: page === 0 ? { tr_id: "HHDFC55020100" } : { tr_id: "HHDFC55020100", tr_cont: "N" },
-        params: { SRS_CD: code, EXCH_CD: exchange, START_DATE_TIME: "", CLOSE_DATE_TIME: "", QRY_TP: page === 0 ? "Q" : "P", QRY_CNT: "120", QRY_GAP: "", INDEX_KEY: indexKey },
+        params: { SRS_CD: code, EXCH_CD: exchange, START_DATE_TIME: "", CLOSE_DATE_TIME: "", QRY_TP: page === 0 ? "Q" : "P", QRY_CNT: "40", QRY_GAP: "", INDEX_KEY: indexKey },
         ...VIEW,
       });
     } catch (e) {

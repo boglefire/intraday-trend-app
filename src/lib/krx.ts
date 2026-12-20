@@ -9,6 +9,7 @@ import { loadDatagokrYear } from "./sources/datagokr";
 import { loadYahooYear } from "./sources/yahoo";
 import { loadKisYear } from "./sources/kis";
 import { loadVndirectYear } from "./sources/vndirect";
+import { loadDatagokrIndexYear } from "./sources/datagokrIndex";
 import { loadBinanceYear } from "./sources/binance";
 import { loadUpbitYear } from "./sources/upbit";
 
@@ -28,12 +29,21 @@ export interface Series {
 
 const ATR_PERIOD = 20;
 
+// 저장된 해를 고르는 열쇠. 출처 정의나 받는 방식을 바꾸면 LOADER_VERSION을 올려 옛 저장분을 쓰지 않게 합니다.
+// v2: KIS를 40일씩 받도록 고침(v1은 최근 자료가 빠진 해가 저장됨).
+const LOADER_VERSION = "v2";
+export function cacheKey(s: SymbolSpec): string {
+  const { id, label: _label, group: _group, ...source } = s;
+  return `${id}|${LOADER_VERSION}|${JSON.stringify(source)}`;
+}
+
 function loadYearFor(s: SymbolSpec, year: number): Promise<Bar[]> {
   switch (s.source) {
     case "datagokr": return loadDatagokrYear(s, year);
     case "yahoo": return loadYahooYear(s, year);
     case "kis": return loadKisYear(s, year);
     case "vndirect": return loadVndirectYear(s, year);
+    case "datagokr_index": return loadDatagokrIndexYear(s, year);
     case "binance": return loadBinanceYear(s, year);
     case "upbit": return loadUpbitYear(s, year);
   }
@@ -50,7 +60,8 @@ export async function getSeries(
   if (!spec) throw new SeriesError(400, `모르는 종목입니다: ${id}`);
   // 토큰이 없어도 저장된 해는 보여 줍니다. 모든 해를 못 받았을 때만 오류입니다.
   const direct =
-    spec.source === "vndirect" || (spec.source === "datagokr" && Boolean(process.env.DATA_GO_KR_SERVICE_KEY?.trim()));
+    spec.source === "vndirect" ||
+    ((spec.source === "datagokr" || spec.source === "datagokr_index") && Boolean(process.env.DATA_GO_KR_SERVICE_KEY?.trim()));
 
   const start = parse(startDateStr, "yyyy-MM-dd", new Date());
   const end = parse(endDateStr, "yyyy-MM-dd", new Date());
@@ -59,7 +70,7 @@ export async function getSeries(
   const fetchStart = add(start, { days: -warmupDays });
 
   const load = opts.loadYear ?? loadYearFor;
-  const { bars, failedYears } = await loadRange(spec.id, fetchStart, end, (y) => load(spec, y), { cache: opts.cache });
+  const { bars, failedYears } = await loadRange(cacheKey(spec), fetchStart, end, (y) => load(spec, y), { cache: opts.cache });
   const yearsAsked = end.getFullYear() - fetchStart.getFullYear() + 1;
   if (failedYears.length === yearsAsked) {
     if (!direct && !hasSonbal()) {

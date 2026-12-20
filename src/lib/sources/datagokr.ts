@@ -104,7 +104,7 @@ export function frontMonth(rows: FuturesRow[], prefix: string): Bar[] {
 }
 
 
-function directKey(): string | undefined {
+export function directKey(): string | undefined {
   // Decoding 키를 받지만, Encoding 키(%2B 등)를 넣어도 풀어서 씁니다.
   const raw = process.env.DATA_GO_KR_SERVICE_KEY?.trim();
   if (!raw) return undefined;

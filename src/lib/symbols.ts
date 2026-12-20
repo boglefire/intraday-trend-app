@@ -8,6 +8,7 @@ export type SymbolSpec =
   | (Base & { source: "yahoo"; ticker: string })
   | (Base & { source: "kis"; product: string; exchange: string; months: string })
   | (Base & { source: "vndirect"; code: string })
+  | (Base & { source: "datagokr_index"; index: string })
   | (Base & { source: "binance"; pair: string })
   | (Base & { source: "upbit"; market: string });
 
@@ -40,7 +41,9 @@ export const SYMBOLS: SymbolSpec[] = [
   { id: "VN", label: "VN VN30 (HNX)", group: "해외 선물", source: "kis", product: "VN", exchange: "HNX", months: MONTHLY },
 
   // 선물의 기초 지수. 선물과 따로 고릅니다.
-  { id: "IDX-KS200", label: "코스피200 지수", group: "지수", source: "yahoo", ticker: "^KS200" },
+  // Yahoo ^KS200은 일봉 과거 시세가 없어 공공데이터포털 지수시세를 씁니다.
+  { id: "IDX-KS200", label: "코스피200 지수", group: "지수", source: "datagokr_index", index: "코스피 200" },
+  { id: "IDX-KQ150", label: "코스닥150 지수", group: "지수", source: "datagokr_index", index: "코스닥 150" },
   { id: "IDX-SPX", label: "S&P500 지수", group: "지수", source: "yahoo", ticker: "^GSPC" },
   { id: "IDX-NDX", label: "나스닥100 지수", group: "지수", source: "yahoo", ticker: "^NDX" },
   { id: "IDX-DJI", label: "다우 지수", group: "지수", source: "yahoo", ticker: "^DJI" },
@@ -67,6 +70,7 @@ export function sourceLabel(s: SymbolSpec): string {
     case "yahoo": return `Yahoo Finance ${s.ticker} ${s.ticker.startsWith("^") ? "지수" : "연속물"} (비공식)`;
     case "kis": return `한국투자증권 해외선물 ${s.exchange} (근월물)`;
     case "vndirect": return `VNDirect ${s.code} 지수 일봉`;
+    case "datagokr_index": return "data.go.kr 금융위원회 지수시세정보";
     case "binance": return "Binance 무기한 선물 일봉 (UTC)";
     case "upbit": return "업비트 원화 마켓 일봉 (KST 9시)";
   }

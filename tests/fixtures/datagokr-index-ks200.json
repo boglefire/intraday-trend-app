@@ -1,0 +1,1 @@
+{"response":{"header":{"resultCode":"00","resultMsg":"NORMAL SERVICE."},"body":{"numOfRows":400,"pageNo":1,"totalCount":2,"items":{"item":[{"basDt":"20261217","idxNm":"코스피 200","mkp":"798.01","hipr":"798.57","lopr":"782.3","clpr":"790.84"},{"basDt":"20261216","idxNm":"코스피 200","mkp":"744.82","hipr":"778.68","lopr":"741.7","clpr":"771.85"}]}}}}
