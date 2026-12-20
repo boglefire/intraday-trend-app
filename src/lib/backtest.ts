@@ -42,12 +42,12 @@ function welch(a: number[], b: number[]): number {
   const se = Math.sqrt(sd(a) ** 2 / a.length + sd(b) ** 2 / b.length);
   return (mean(a) - mean(b)) / se;
 }
-function median(a: number[]): number {
+export function median(a: number[]): number {
   const s = [...a].sort((x, y) => x - y);
   const m = Math.floor(s.length / 2);
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
-function corr(x: number[], y: number[]): number {
+export function corr(x: number[], y: number[]): number {
   const mx = mean(x), my = mean(y);
   let sxy = 0, sxx = 0, syy = 0;
   for (let i = 0; i < x.length; i++) {

@@ -1,0 +1,133 @@
+"use client";
+
+import { cellT, combine, type Analysis, type Cell } from "@/lib/analysis";
+
+// 백테스트 페이지의 '추가 분석' 칸. 종목마다 받은 칸(cell)을 합쳐 평균·t값과, 종목별로 뚜렷한(|t|≥2) 개수를 보여 줍니다.
+type Item = { analysis: Analysis };
+
+function pooled(items: Item[], key: string) {
+  const cells = items.map((x) => x.analysis.cells[key]).filter((c): c is Cell => !!c && c.n > 0);
+  const all = combine(cells);
+  const ts = cells.map(cellT);
+  return {
+    n: all.n,
+    mean: all.n ? all.s / all.n : NaN,
+    t: cellT(all),
+    pos: ts.filter((t) => t >= 2).length,
+    neg: ts.filter((t) => t <= -2).length,
+  };
+}
+
+const f3 = (v: number) => (Number.isFinite(v) ? (v >= 0 ? "+" : "") + v.toFixed(3) : "-");
+function Tv({ t }: { t: number }) {
+  if (!Number.isFinite(t)) return <span>-</span>;
+  const cls = t >= 2 ? "text-green-700 font-semibold" : t <= -2 ? "text-red-600 font-semibold" : "";
+  return <span className={cls}>{(t >= 0 ? "+" : "") + t.toFixed(1)}</span>;
+}
+function Cellv({ items, k }: { items: Item[]; k: string }) {
+  const p = pooled(items, k);
+  return (
+    <td className="p-1 text-center whitespace-nowrap">
+      {f3(p.mean)} (<Tv t={p.t} />) <span className="text-muted-foreground text-xs">n={p.n} · +{p.pos}/−{p.neg}</span>
+    </td>
+  );
+}
+
+function Table({ title, note, cols, rows, items }: { title: string; note?: string; cols: string[]; rows: [string, string[]][]; items: Item[] }) {
+  return (
+    <div className="bg-background border rounded-lg p-4 text-sm overflow-x-auto">
+      <h3 className="font-semibold">{title}</h3>
+      {note && <p className="text-xs text-muted-foreground mt-1">{note}</p>}
+      <table className="mt-2 text-xs">
+        <thead>
+          <tr className="text-muted-foreground"><th className="p-1 text-left"></th>{cols.map((c) => <th key={c} className="p-1">{c}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, keys]) => (
+            <tr key={label} className="border-t"><td className="p-1 pr-3 whitespace-nowrap">{label}</td>{keys.map((k) => <Cellv key={k} items={items} k={k} />)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default function AnalysisSection({ items, maPeriod }: { items: Item[]; maPeriod: number }) {
+  if (!items.length) return null;
+  const vol = (k: string) => {
+    const cs = items.map((x) => x.analysis.corr[k]).filter((v): v is number => v !== null && v !== undefined);
+    return cs.length ? { mean: cs.reduce((a, b) => a + b, 0) / cs.length, pos: cs.filter((c) => c > 0).length, n: cs.length } : null;
+  };
+  return (
+    <section className="space-y-4">
+      <div className="bg-background border rounded-lg p-4 text-sm space-y-1">
+        <h2 className="font-semibold text-base">추가 분석 · 종목 {items.length}개 (일부 기간이 빠진 종목 제외)</h2>
+        <p className="text-muted-foreground text-xs">
+          칸의 값은 정한 방향으로 그 기간 뒤까지 종가가 움직인 거리(그날 ATR 단위)의 평균입니다. 괄호는 종목을 합친 t값,
+          n은 표본 수, +/−는 종목 하나만 봐도 t≥2 / t≤−2인 종목 수입니다. 같은 칸 안에서는 기간이 겹치지 않게 뽑았습니다.
+          종목을 합친 t값은 같은 날 종목끼리 함께 움직이는 만큼 크게 나올 수 있고, 여러 가지를 함께 시험했으므로 t 2~3은 우연일 수 있습니다.
+          수수료·슬리피지는 넣지 않았고 매매 권유가 아닙니다.
+        </p>
+      </div>
+      <div className="grid xl:grid-cols-2 gap-4">
+        <Table
+          title="1. 깔끔한 날(몸통 비율)은 며칠 뒤 방향과 관련이 있나"
+          note="오늘 몸통 비율((종가−시가)÷(고가−저가))을 종목 안에서 5단계로 나누고, 오늘 방향으로 5일 뒤 결과."
+          cols={["5일 뒤"]}
+          rows={[["1단계 (휩쏘)", ["clean_q1_h5"]], ["2단계", ["clean_q2_h5"]], ["3단계", ["clean_q3_h5"]], ["4단계", ["clean_q4_h5"]], ["5단계 (깔끔)", ["clean_q5_h5"]]]}
+          items={items}
+        />
+        <Table
+          title="2. 추세일 뒤에는 그 방향으로 이어지나"
+          note="추세일: 시가가 하루 범위 하위 20%·종가가 상위 20%(하락은 반대)."
+          cols={["1일 뒤", "5일 뒤", "20일 뒤"]}
+          rows={[["추세일", ["td_yes_h1", "td_yes_h5", "td_yes_h20"]]]}
+          items={items}
+        />
+        <Table
+          title="3. 추세 추종(20일 모멘텀)이 언제 더 잘 맞나"
+          note={`20일 종가 변화의 방향으로 앞으로 5·20일. NITI 시기는 NITI MA(${maPeriod}일)가 그 전 250일 중앙값 이상이면 추세 시기. 효율비 = |20일 종가 변화| ÷ 20일 일간 변화 절댓값 합(높을수록 매끈한 추세, 종목 안에서 삼분위).`}
+          cols={["5일 뒤", "20일 뒤"]}
+          rows={[
+            ["모든 날", ["mom_all_h5", "mom_all_h20"]],
+            ["NITI 추세 시기", ["mom_reg_h5", "mom_reg_h20"]],
+            ["NITI 횡보 시기", ["mom_flat_h5", "mom_flat_h20"]],
+            ["효율비 상위 1/3", ["mom_erhi_h5", "mom_erhi_h20"]],
+            ["효율비 하위 1/3", ["mom_erlo_h5", "mom_erlo_h20"]],
+          ]}
+          items={items}
+        />
+        <Table
+          title="4. 기간을 나눠도 같은가 (2020-01~2023-06 / 2023-07~)"
+          cols={["앞 기간", "뒤 기간"]}
+          rows={[
+            ["추세일 20일", ["td_yes_h20_a", "td_yes_h20_b"]],
+            ["깔끔(4·5단계) 5일", ["clean_top_h5_a", "clean_top_h5_b"]],
+            ["모멘텀 20일", ["mom_all_h20_a", "mom_all_h20_b"]],
+            ["모멘텀 × NITI 추세 시기 20일", ["mom_reg_h20_a", "mom_reg_h20_b"]],
+          ]}
+          items={items}
+        />
+      </div>
+      <div className="bg-background border rounded-lg p-4 text-sm">
+        <h3 className="font-semibold">5. 변동성 예측: 20일 평균값과 다음 5일 변동폭(고가−저가 ÷ ATR)의 상관</h3>
+        <ul className="mt-2 text-xs space-y-1">
+          {[["원래 NITI", "vol_niti"], ["강도×깔끔함", "vol_clean"], ["몸통 비율", "vol_body"], ["(비교) 변동폭÷ATR 20일 평균", "vol_range"]].map(([label, k]) => {
+            const v = vol(k);
+            return <li key={k}>{label}: {v ? <>평균 상관 <b>{f3(v.mean)}</b> · 양수 {v.pos}/{v.n}종목</> : "-"}</li>;
+          })}
+        </ul>
+      </div>
+      <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm space-y-1">
+        <h3 className="font-semibold">6. 이 페이지 밖에서 한 분석 (2026-12-21, MA 20)</h3>
+        <ul className="list-disc pl-5 text-xs space-y-1">
+          <li><b>코인 시간봉으로 잰 장중 경로 효율</b>(|종가−시가| ÷ 시간봉 종가 변화 절댓값 합, Binance 현물 BTC·ETH·SOL·BNB 2020~): 몸통 비율과의 상관이 0.91이라 일봉 몸통 비율이 좋은 대용치입니다. 상위 20% 날은 오늘 방향으로 1일 +0.04(t 2.2), 5일 +0.17(t 3.0), 20일 +0.64(t 3.0) ATR로, 몸통 비율 상위 20%(5일 +0.16, 20일 +0.58)보다 조금 강했습니다. 변동성 예측력은 없었습니다(상관 0.00).</li>
+          <li><b>일간 수익률 자기상관</b>: 추세 시기 −0.01, 횡보 시기 +0.02로 거의 0입니다. NITI 시기가 '내일도 같은 방향'을 뜻하지는 않습니다.</li>
+          <li><b>갭</b>(코인 제외, 갭 0.3 ATR 이상): 장중에 갭 방향으로 더 간 날 50.7%, 그날 갭을 다 메운 날 16.6%, 다음 날 갭 방향 +0.02 ATR(t 2.6).</li>
+          <li><b>종목 고르기</b>: 매월 NITI MA 상위 1/3 종목의 모멘텀 20일 성과(+0.23, t 2.1)가 하위 1/3(+0.49, t 3.8)보다 낮았습니다. 같은 종목 안에서는 추세 시기에 모멘텀이 잘 맞았지만, 종목끼리 고를 때는 반대로 나와 결론을 내리기 어렵습니다.</li>
+          <li>자세한 수치와 재현 방법: 저장소 <code>docs/analysis/2026-12-21-niti-alternatives.md</code></li>
+        </ul>
+      </div>
+    </section>
+  );
+}

@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { NitiBasis } from "@/lib/niti";
+import type { Analysis } from "@/lib/analysis";
+import AnalysisSection from "./Analysis";
 import { SYMBOLS, type Group } from "@/lib/symbols";
 
 type Stats = { n: number; nextNiti: number; follow: number; followT: number; followHit: number; move5: number };
@@ -17,7 +19,7 @@ type Result = {
   move5DiffT: number;
   persistence: number;
 };
-type Both = Record<NitiBasis, Result> & { source: string; failedYears: number[] };
+type Both = Record<NitiBasis, Result> & { analysis: Analysis; source: string; failedYears: number[] };
 type Cell = { status: "wait" | "ok" | "err"; r?: Both; err?: string };
 
 const GROUPS: Group[] = ["국내 선물", "해외 선물", "지수", "코인"];
@@ -169,6 +171,11 @@ export default function BacktestPage() {
             </div>
           ))}
         </section>
+
+        <AnalysisSection
+          items={SYMBOLS.map((s) => cells[s.id]?.r).filter((r): r is Both => !!r && r.failedYears.length === 0 && !!r.analysis)}
+          maPeriod={maPeriod}
+        />
 
         <section className="bg-background border rounded-lg overflow-x-auto">
           <table className="w-full text-xs">

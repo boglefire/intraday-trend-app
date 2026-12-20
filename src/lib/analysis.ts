@@ -1,0 +1,117 @@
+import type { Bar } from "./bars";
+import { computeNiti } from "./niti";
+import { corr, median } from "./backtest";
+
+// 백테스트 페이지의 '추가 분석'. 종목 하나의 일봉으로 칸(cell)마다 합계를 내고, 페이지가 종목들을 합칩니다.
+// 값은 모두 "정한 방향으로 H거래일 뒤까지 종가가 움직인 거리 ÷ 그날 ATR"이고, 한 칸 안에서는 H일씩 겹치지 않게 뽑습니다.
+// 분위·삼분위 경계는 종목 전체 기간으로 정합니다(경계값만 미래를 봄, 방향 판단은 그날까지의 자료).
+export type Cell = { n: number; s: number; ss: number };
+export type Analysis = { cells: Record<string, Cell>; corr: Record<string, number | null> };
+
+export const SPLIT_DATE = "2023-07-01";
+const LOOKBACK = 250;
+const MIN_HISTORY = 120;
+
+export function efficiencyRatio(closes: number[], i: number, len: number): number | null {
+  if (i < len) return null;
+  let path = 0;
+  for (let j = i - len + 1; j <= i; j++) path += Math.abs(closes[j] - closes[j - 1]);
+  return path > 0 ? Math.abs(closes[i] - closes[i - len]) / path : null;
+}
+
+export const combine = (cells: Cell[]): Cell =>
+  cells.reduce((a, c) => ({ n: a.n + c.n, s: a.s + c.s, ss: a.ss + c.ss }), { n: 0, s: 0, ss: 0 });
+
+export function cellT(c: Cell): number {
+  if (c.n < 3) return NaN;
+  const mean = c.s / c.n;
+  const v = (c.ss - c.n * mean * mean) / (c.n - 1);
+  return v > 1e-18 ? mean / Math.sqrt(v / c.n) : NaN;
+}
+
+const quantile = (vals: number[], p: number) => {
+  const s = vals.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+  return s.length ? s[Math.floor(p * (s.length - 1))] : NaN;
+};
+
+export function analyze(bars: Bar[], maPeriod: number): Analysis {
+  const pts = computeNiti(bars, 20, maPeriod, { basis: "original" });
+  const byDate = new Map(bars.map((b) => [b.date, b]));
+  const rows = pts
+    .map((p) => ({ p, b: byDate.get(p.time)! }))
+    .filter((r) => r.b && r.p.atr && r.p.signed !== null)
+    .map(({ p, b }) => {
+      const range = b.high - b.low;
+      const body = b.close - b.open;
+      const o = range > 0 ? (b.open - b.low) / range : NaN;
+      const c = range > 0 ? (b.close - b.low) / range : NaN;
+      return {
+        t: p.time, c: b.close, atr: p.atr as number, orig: p.signed as number, ma: p.ma,
+        dir: Math.sign(body), br: range > 0 ? Math.abs(body) / range : NaN, range,
+        td: o <= 0.2 && c >= 0.8 ? 1 : o >= 0.8 && c <= 0.2 ? -1 : 0,
+      };
+    });
+  const closes = rows.map((r) => r.c);
+  const reg: (boolean | null)[] = rows.map((r, i) => {
+    if (r.ma === null) return null;
+    const hist = rows.slice(Math.max(0, i - LOOKBACK), i).map((q) => q.ma).filter((v): v is number => v !== null);
+    return hist.length < MIN_HISTORY ? null : r.ma >= median(hist);
+  });
+  const er = rows.map((_, i) => efficiencyRatio(closes, i, 20));
+  const brQ = [0.2, 0.4, 0.6, 0.8].map((p) => quantile(rows.map((r) => r.br), p));
+  const erLo = quantile(er.map((v) => v ?? NaN), 1 / 3), erHi = quantile(er.map((v) => v ?? NaN), 2 / 3);
+
+  const cells: Record<string, Cell> = {};
+  const last: Record<string, number> = {};
+  const add = (key: string, i: number, H: number, d: number) => {
+    if (!d || i + H >= rows.length || i - (last[key] ?? -1e9) < H) return;
+    last[key] = i;
+    const v = (d * (rows[i + H].c - rows[i].c)) / rows[i].atr;
+    const c = (cells[key] ??= { n: 0, s: 0, ss: 0 });
+    c.n++; c.s += v; c.ss += v * v;
+  };
+  for (let i = 20; i < rows.length; i++) {
+    const r = rows[i];
+    const half = r.t < SPLIT_DATE ? "a" : "b";
+    const mom = Math.sign(r.c - rows[i - 20].c);
+    if (Number.isFinite(r.br)) {
+      const q = brQ.filter((x) => r.br > x).length + 1; // 1..5
+      add(`clean_q${q}_h5`, i, 5, r.dir);
+      if (q >= 4) add(`clean_top_h5_${half}`, i, 5, r.dir);
+    }
+    for (const H of [1, 5, 20]) add(`td_yes_h${H}`, i, H, r.td);
+    add("td_no_h20", i, 20, r.td ? 0 : r.dir);
+    add(`td_yes_h20_${half}`, i, 20, r.td);
+    for (const H of [5, 20]) {
+      add(`mom_all_h${H}`, i, H, mom);
+      if (reg[i] === true) add(`mom_reg_h${H}`, i, H, mom);
+      if (reg[i] === false) add(`mom_flat_h${H}`, i, H, mom);
+      const e = er[i];
+      if (e !== null && e >= erHi) add(`mom_erhi_h${H}`, i, H, mom);
+      if (e !== null && e < erLo) add(`mom_erlo_h${H}`, i, H, mom);
+    }
+    add(`mom_all_h20_${half}`, i, 20, mom);
+    if (reg[i] === true) add(`mom_reg_h20_${half}`, i, 20, mom);
+  }
+
+  // 변동성 예측: 20일 평균값과 다음 5일 평균 (고가-저가)÷오늘 ATR의 상관
+  const series: Record<string, (r: (typeof rows)[number]) => number> = {
+    vol_niti: (r) => Math.abs(r.orig),
+    vol_clean: (r) => (Number.isFinite(r.br) ? Math.abs(r.orig) * r.br : NaN),
+    vol_body: (r) => r.br,
+    vol_range: (r) => r.range / r.atr,
+  };
+  const corrOut: Record<string, number | null> = {};
+  for (const [k, f] of Object.entries(series)) {
+    const xs: number[] = [], ys: number[] = [];
+    for (let i = 19; i + 5 < rows.length; i += 5) {
+      const w = rows.slice(i - 19, i + 1).map(f).filter(Number.isFinite);
+      if (w.length < 15) continue;
+      xs.push(w.reduce((a, b) => a + b, 0) / w.length);
+      ys.push(rows.slice(i + 1, i + 6).reduce((a, q) => a + q.range, 0) / 5 / rows[i].atr);
+    }
+    const c = xs.length > 30 ? corr(xs, ys) : NaN;
+    corrOut[k] = Number.isFinite(c) ? c : null;
+  }
+  return { cells, corr: corrOut };
+}
