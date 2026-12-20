@@ -2,8 +2,10 @@ import type { Bar } from "../bars";
 import { callToolRaw, type CallTool } from "../sonbal";
 import { num, pacer, validBar, VIEW } from "./common";
 
-// 업비트는 초당 요청이 몰리면 429로 막고, Sonbal은 그 뒤 한동안 이 네트워크에서 부르지 않습니다. 0.15초 간격으로 보냅니다.
-const paced = pacer(150);
+// 업비트 공식 한도: 캔들 조회는 IP당 초당 10회(docs.upbit.com/kr/reference/rate-limits, 2026-12-21 확인).
+// 넘기면 429로 막고, Sonbal은 그 뒤 한동안 이 네트워크에서 부르지 않습니다.
+// 간격은 함수 인스턴스마다 따로 세므로(여러 개가 동시에 뜰 수 있음) 넉넉히 0.35초(초당 약 3회)로 둡니다.
+const paced = pacer(350);
 
 // 업비트 원화 마켓 일봉. 하루는 한국 시간 9시부터. 한 번에 200개, 최신부터라 'to'로 거슬러 받습니다.
 export async function loadUpbitYear(
