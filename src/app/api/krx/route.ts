@@ -19,8 +19,12 @@ export async function GET(request: Request) {
     }
 
     const maPeriod = parseInt(maPeriodStr, 10);
-    if (isNaN(maPeriod)) {
-      return NextResponse.json({ error: "Invalid maPeriod" }, { status: 400 });
+    // 너무 큰 값은 시작일 앞에서 받을 자료만 늘립니다.
+    if (isNaN(maPeriod) || maPeriod < 1 || maPeriod > 250) {
+      return NextResponse.json(
+        { error: "Invalid maPeriod", details: "MA 주기는 1~250 사이여야 합니다." },
+        { status: 400 }
+      );
     }
 
     const data = await getMarketDataAndNiti(

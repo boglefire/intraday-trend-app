@@ -97,19 +97,30 @@ export default function Home() {
   const [endDate, setEndDate] = useState(format(new Date(), "yyyy-MM-dd"));
   const [charts, setCharts] = useState<ChartConfig[]>([]);
   const initialLoadDone = useRef(false);
+  // 차트마다 진행 중인 요청: 새 요청이 오면 이전 것을 취소해 늦게 온 옛 결과가 덮어쓰지 않게 합니다.
+  const inFlight = useRef(new Map<number, AbortController>());
 
   // --- 데이터 요청 함수 ---
   const fetchChartData = useCallback(
     async (chartConfig: ChartConfig, start: string, end: string) => {
+      inFlight.current.get(chartConfig.id)?.abort();
+      const controller = new AbortController();
+      inFlight.current.set(chartConfig.id, controller);
       setCharts((prev) =>
         prev.map((c) =>
           c.id === chartConfig.id ? { ...c, loading: true, error: null } : c
         )
       );
       try {
-        const response = await fetch(
-          `/api/krx?asset=${chartConfig.asset}&startDate=${start}&endDate=${end}&maPeriod=${chartConfig.maPeriod}`
-        );
+        const query = new URLSearchParams({
+          asset: chartConfig.asset,
+          startDate: start,
+          endDate: end,
+          maPeriod: String(chartConfig.maPeriod),
+        });
+        const response = await fetch(`/api/krx?${query}`, {
+          signal: controller.signal,
+        });
         if (!response.ok) {
           const err = await response.json();
           throw new Error(err.details || "Failed to fetch data");
@@ -121,6 +132,7 @@ export default function Home() {
           )
         );
       } catch (err: any) {
+        if (controller.signal.aborted) return; // 더 새 요청이 대신합니다
         setCharts((prev) =>
           prev.map((c) =>
             c.id === chartConfig.id
@@ -134,9 +146,14 @@ export default function Home() {
   );
 
   // --- 기간 변경 시 모든 차트 데이터 다시 가져오기 ---
+  // 날짜를 고치는 동안 매번 요청하지 않도록 잠깐(0.4초) 멈춘 뒤 요청합니다.
   useEffect(() => {
     if (!initialLoadDone.current) return;
-    charts.forEach((chart) => fetchChartData(chart, startDate, endDate));
+    const timer = setTimeout(
+      () => charts.forEach((chart) => fetchChartData(chart, startDate, endDate)),
+      400
+    );
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startDate, endDate]);
 
@@ -167,8 +184,11 @@ export default function Home() {
     setCharts((prev) => [...prev, newChart]);
     fetchChartData(newChart, startDate, endDate);
   };
-  const removeChart = (id: number) =>
+  const removeChart = (id: number) => {
+    inFlight.current.get(id)?.abort();
+    inFlight.current.delete(id);
     setCharts((prev) => prev.filter((c) => c.id !== id));
+  };
 
   // --- 기간 간편 선택 ---
   const handleQuickDateSelect = (period: (typeof QUICK_DATES)[number]) => {

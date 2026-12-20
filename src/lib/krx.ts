@@ -90,7 +90,7 @@ async function fetchPage(
   return { total: Number(body?.totalCount) || 0, rows };
 }
 
-async function fetchFuturesRows(
+async function fetchRange(
   like: string,
   begin: string,
   end: string,
@@ -104,6 +104,27 @@ async function fetchFuturesRows(
     )
   );
   return first.rows.concat(...rest.map((p) => p.rows));
+}
+
+// 기간을 1년씩 나눠 동시에 받습니다. 한 해는 대개 한 쪽(1만 줄)에 들어가서,
+// 긴 기간도 한 해를 받는 시간 정도면 끝납니다.
+async function fetchFuturesRows(
+  like: string,
+  start: Date,
+  endExclusive: Date,
+  key: string
+): Promise<FuturesRow[]> {
+  const ranges: [string, string][] = [];
+  for (let from = start; from < endExclusive; ) {
+    const next = add(from, { years: 1 });
+    const to = next < endExclusive ? next : endExclusive;
+    ranges.push([format(from, "yyyyMMdd"), format(to, "yyyyMMdd")]);
+    from = to;
+  }
+  const chunks = await Promise.all(
+    ranges.map(([b, e]) => fetchRange(like, b, e, key))
+  );
+  return chunks.flat();
 }
 
 // 날마다 만기가 가장 가까운(거래가 있었던) 주간 일반 선물 = 근월물을 고릅니다.
@@ -190,9 +211,10 @@ function calculateNITI(
 
   return calculated.map((current, i, all) => {
     let ma: number | null = null;
-    const nitiSlice = all.slice(0, i + 1).map((d) => d.niti);
-    const validNitiInWindow = nitiSlice
-      .slice(-maPeriod)
+    // 최근 maPeriod일만 봅니다 (전체를 매번 자르지 않음).
+    const validNitiInWindow = all
+      .slice(Math.max(0, i - maPeriod + 1), i + 1)
+      .map((d) => d.niti)
       .filter((n) => n !== null);
 
     if (validNitiInWindow.length === maPeriod) {
@@ -235,8 +257,8 @@ export async function getMarketDataAndNiti(
   // endBasDt는 그날을 빼고 셉니다: 끝 날짜를 넣으려고 하루 더합니다.
   const rows = await fetchFuturesRows(
     product.like,
-    format(fetchStart, "yyyyMMdd"),
-    format(add(endDate, { days: 1 }), "yyyyMMdd"),
+    fetchStart,
+    add(endDate, { days: 1 }),
     key
   );
   const all = calculateNITI(frontMonth(rows, product.prefix), atrPeriod, maPeriod);
