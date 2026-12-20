@@ -52,3 +52,14 @@ test("only the asked bases get filter cells (the rest are computed on demand)", 
   assert.equal(r.cells["mom_body_hi_h20"], undefined);
   assert.equal(r.cells["mom_body_lo_h20"], undefined);
 });
+
+test("thresholds use only the past 250 days", async () => {
+  const { pastQuantile } = await import("../src/lib/analysis");
+  const vals = Array.from({ length: 600 }, (_, i) => i % 7);
+  const q = pastQuantile(vals, 400, 2 / 3);
+  const changed = vals.map((v, i) => (i >= 400 ? 1000 : v)); // today and the future
+  assert.equal(pastQuantile(changed, 400, 2 / 3), q);
+  assert.ok(Number.isNaN(pastQuantile(vals, 100, 2 / 3))); // fewer than 120 past values
+  const older = vals.map((v, i) => (i < 150 ? 1000 : v)); // beyond the 250-day window
+  assert.equal(pastQuantile(older, 400, 2 / 3), q);
+});

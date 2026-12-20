@@ -31,10 +31,11 @@ export function cellT(c: Cell): number {
   return v > 1e-18 ? mean / Math.sqrt(v / c.n) : NaN;
 }
 
-const quantile = (vals: number[], p: number) => {
-  const s = vals.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
-  return s.length ? s[Math.floor(p * (s.length - 1))] : NaN;
-};
+// 그날의 기준값: 그 전 250거래일 값만으로 구한 분위수(미래를 보지 않음). 120개 미만이면 NaN.
+export function pastQuantile(vals: (number | null)[], i: number, p: number): number {
+  const s = vals.slice(Math.max(0, i - 250), i).filter((v): v is number => v !== null && Number.isFinite(v)).sort((a, b) => a - b);
+  return s.length < 120 ? NaN : s[Math.floor(p * (s.length - 1))];
+}
 
 export function analyze(bars: Bar[], maPeriod: number, bases: readonly NitiBasis[] = NITI_BASES): Analysis {
   const pts = computeNiti(bars, 20, maPeriod, { basis: "original" });
@@ -71,8 +72,8 @@ export function analyze(bars: Bar[], maPeriod: number, bases: readonly NitiBasis
     });
   };
   const regimes = Object.fromEntries(bases.map((b) => [b, b === "original" ? reg : regimeOf(b)])) as Partial<Record<NitiBasis, (boolean | null)[]>>;
-  const brQ = [0.2, 0.4, 0.6, 0.8].map((p) => quantile(rows.map((r) => r.br), p));
-  const erLo = quantile(er.map((v) => v ?? NaN), 1 / 3), erHi = quantile(er.map((v) => v ?? NaN), 2 / 3);
+  // 효율비 상·하위 1/3과 몸통 비율 5단계 경계는 그날까지의 250거래일로 정합니다(2026-12-21 전에는 종목 전체 기간으로 정해 미래가 섞였음).
+  const brs = rows.map((r) => r.br);
 
   // 기울기: 종목·기간(앞/뒤)·H마다 모든 날의 평균 이동(ATR 단위)
   const drift: Record<string, number> = {};
@@ -101,7 +102,9 @@ export function analyze(bars: Bar[], maPeriod: number, bases: readonly NitiBasis
     const half = r.t < SPLIT_DATE ? "a" : "b";
     const mom = Math.sign(r.c - rows[i - 20].c);
     const e = er[i];
-    if (Number.isFinite(r.br)) {
+    const erHi = pastQuantile(er, i, 2 / 3), erLo = pastQuantile(er, i, 1 / 3);
+    const brQ = [0.2, 0.4, 0.6, 0.8].map((p) => pastQuantile(brs, i, p));
+    if (Number.isFinite(r.br) && brQ.every(Number.isFinite)) {
       const q = brQ.filter((x) => r.br > x).length + 1; // 1..5
       add(`clean_q${q}_h5`, i, 5, r.dir);
       if (q >= 4) add(`clean_top_h5_${half}`, i, 5, r.dir);

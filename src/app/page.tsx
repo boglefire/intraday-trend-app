@@ -181,7 +181,7 @@ function Swatch({ kind, color, children }: { kind: "box" | "line" | "dash"; colo
 }
 
 // 차트 위 '지금 상태' 줄: 마지막 날 기준 국면, 효율비 수준, 20일 방향, 최근 추세일, 그리고 검증 결과에 따른 한 줄 판단.
-// 판단 기준(지표 검증, 기울기 뺀 값): 추세 시기 + 효율비 상위 1/3일 때 20일 모멘텀이 가장 잘 맞았고(+0.37 ATR),
+// 판단 기준(지표 검증, 기울기 뺀 값): 추세 시기 + 효율비 상위 1/3일 때 20일 모멘텀이 가장 잘 맞았고(+0.44 ATR),
 // 횡보 시기에는 모멘텀 효과가 거의 없었습니다. 추세일은 그 뒤 5~20일 같은 방향으로 이어지는 경향이 있었습니다.
 function StatusBar({ data }: { data: NitiData[] }) {
   const last = data[data.length - 1];
@@ -615,13 +615,13 @@ export default function Home() {
           <details className="mt-2 group">
             <summary className="cursor-pointer select-none text-primary">지표 설명과 검증 결과 보기</summary>
             <ul className="mt-2 space-y-1.5 text-muted-foreground leading-relaxed">
-              <li><strong className="text-foreground">배경색</strong>: 초록은 추세 시기이면서 효율비도 높은 날, 옅은 주황은 둘 중 하나만 맞는 날입니다. 검증(37종목, 2020~2026, 기울기 뺀 값)에서 초록일 때 20일 흐름을 따라가는 쪽이 가장 잘 맞았습니다(+0.37 ATR).</li>
+              <li><strong className="text-foreground">배경색</strong>: 초록은 추세 시기이면서 효율비도 높은 날, 옅은 주황은 둘 중 하나만 맞는 날입니다. 검증(37종목, 2020~2026, 기울기 뺀 값)에서 초록일 때 20일 흐름을 따라가는 쪽이 가장 잘 맞았습니다(+0.44 ATR).</li>
               <li><strong className="text-foreground">추세일(빨간 ▲ / 파란 ▼)</strong>: 상승 추세일은 시가가 그날 범위 아래 20%, 종가가 위 20%인 날이고 하락은 반대입니다. 그 뒤 5~20일 같은 방향으로 이어지는 경향이 있었습니다(20일 +0.22 ATR). 다음 날 신호는 아닙니다.</li>
               <li><strong className="text-foreground">NITI MA와 기준선(아래 패널, 주황)</strong>: NITI MA는 최근 20일 동안 하루하루 한 방향으로 간 힘((종가−시가)÷ATR의 크기)의 평균입니다. 실선이 점선(그 전 250거래일 NITI MA의 중앙값) 위에 있으면 '추세 시기'입니다. 그날까지의 자료만 씁니다.</li>
               <li><strong className="text-foreground">효율비와 기준선(아래 패널, 청록, 0~1)</strong>: |20일 종가 변화| ÷ 20일 동안의 일간 종가 변화 절댓값 합. 높을수록 여러 날에 걸쳐 매끈하게 한 방향으로 간 것입니다. 실선이 점선(그 전 250거래일 효율비의 상위 1/3 경계) 위면 '효율비 높음'입니다. 검증에서 모멘텀을 거르는 가장 강한 필터였습니다.</li>
               <li><strong className="text-foreground">일일 NITI(막대, 기본 숨김)</strong>: (종가−시가) ÷ ATR. 다음 날 방향을 맞히지 못했고(48~50%) 상승·하락으로 나눠도 새 정보가 없어 기본으로 숨깁니다. 차트 위 '일일 NITI 막대' 버튼으로 켜면 아래 패널에 빨강(상승)·파랑(하락)으로 그립니다.</li>
               <li><strong className="text-foreground">차트 아래 한 줄</strong>: 보이는 기간에서 초록 구간과 나머지 구간 각각, 그날 20일 방향대로 따라갔을 때 20일 뒤 결과의 평균입니다(그 기간 평균 이동을 뺀 값). 이 종목에서도 검증 결과가 맞았는지 보는 용도이며, 날짜가 겹치게 세므로 표본이 적으면 우연일 수 있습니다.</li>
-              <li><strong className="text-foreground">맨 위 판단 줄</strong>: ✓ 추세 시기, ✓ 효율비 높음(그 전 250거래일 중 상위 1/3), ✓ 20일 방향, ✓ 최근 20일 안 추세일이 같은 방향 — 네 가지 중 몇 개가 맞는지입니다. 추세 시기와 효율비 높음이 함께일 때 검증에서 20일 흐름을 따라가는 쪽이 가장 잘 맞았습니다(기울기 뺀 +0.37 ATR). 횡보 시기에 효율비도 낮으면 방향 판단을 쉬는 구간으로 봅니다.</li>
+              <li><strong className="text-foreground">맨 위 판단 줄</strong>: ✓ 추세 시기, ✓ 효율비 높음(그 전 250거래일 중 상위 1/3), ✓ 20일 방향, ✓ 최근 20일 안 추세일이 같은 방향 — 네 가지 중 몇 개가 맞는지입니다. 추세 시기와 효율비 높음이 함께일 때 검증에서 20일 흐름을 따라가는 쪽이 가장 잘 맞았습니다(기울기 뺀 +0.44 ATR). 횡보 시기에 효율비도 낮으면 방향 판단을 쉬는 구간으로 봅니다.</li>
               <li>값은 모두 과거 자료로 계산한 통계이며 매매 권유가 아닙니다. 자세한 검증은 <a href="/backtest" className="text-primary underline underline-offset-2">지표 검증</a>에 있습니다.</li>
             </ul>
           </details>

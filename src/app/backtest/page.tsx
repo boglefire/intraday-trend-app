@@ -173,7 +173,7 @@ export default function BacktestPage() {
         <section>
           <h2 className="text-sm font-semibold text-muted-foreground mb-2">핵심 결론 · 2020-01~2026-12, 36종목, MA 20, 기간 전체 기울기를 뺀 초과 이동(ATR 단위)</h2>
           <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
-            <Finding tone="good" title="추세 시기 + 효율비 상위" value="+0.37 ATR" sub="20일 모멘텀 · 두 기간 모두 유지(+0.48 / +0.28)">
+            <Finding tone="good" title="추세 시기 + 효율비 상위" value="+0.44 ATR" sub="20일 모멘텀 · 두 기간 모두 유지(+0.53 / +0.36)">
               NITI MA가 높은 '추세 시기'에 효율비까지 높으면 20일 모멘텀이 가장 잘 맞았습니다(아래 3·5).
             </Finding>
             <Finding tone="good" title="추세일 뒤 20일" value="+0.22 ATR" sub="시가·종가가 하루 범위 양 끝인 날">
@@ -186,6 +186,11 @@ export default function BacktestPage() {
               2020~2026은 대부분 올라 '오른다' 쪽 신호가 좋아 보이므로, 아래 값은 이 기울기를 뺐습니다.
             </Finding>
           </div>
+          <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
+            <b className="text-foreground">미래 자료 점검(2026-12-21)</b>: 추세 시기·효율비 높음·몸통 비율 단계의 기준값은 모두 그날까지의 250거래일로만 정합니다(그 전에는 효율비·몸통 비율 기준을 종목 전체 기간으로 정해 미래가 섞였고, 고친 뒤 조합 값은 +0.37에서 +0.44로 오히려 조금 올랐습니다).
+            신호 다음 날 종가에 들어가도 결과가 비슷했고(조합 +0.45), 추세일만 +0.25에서 +0.18로 줄었습니다. 빼는 '기울기'는 평가 기준이라 그 기간 전체 평균을 씁니다(빼지 않으면 조합 +0.56).
+            남은 한계: 종목 목록을 지금 정했고(살아남은 종목 위주), 계산 방식과 필터를 이 자료를 보며 골랐으므로 완전한 표본 밖 검증은 아닙니다.
+          </p>
         </section>
 
         <AnalysisSection
