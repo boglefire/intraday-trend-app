@@ -1,6 +1,6 @@
 // 파일: src/lib/krx.ts (최종 수정본)
 
-import { format, add, differenceInYears, parse } from "date-fns";
+import { format, add, parse } from "date-fns";
 
 export interface MarketData {
   TRD_DD: string;
@@ -18,39 +18,115 @@ export interface NitiData {
   nitiMean: number | null; // NITI 평균값
 }
 
-const PRODUCT_IDS: { [key: string]: string } = {
-  코스피200: "KR___FUK2I",
-  미니코스피200: "KR___FUMKI",
-  코스닥150: "KR___FUKQI",
-  미국달러: "KR___FUUSD",
-  "10년국채": "KR___FUBMA",
+// 시세 출처: 공공데이터포털 금융위원회_파생상품시세정보 (data.go.kr).
+// KRX 정보데이터시스템(data.krx.co.kr)이 자동 요청을 403으로 막아 바꿨습니다.
+// 자료는 2020-01-02부터 있고, 영업일 다음 날 오후에 올라옵니다.
+// Vercel 환경 변수 DATA_GO_KR_SERVICE_KEY 에 일반 인증키(Decoding)를 넣어야 합니다.
+const DERIVATIVE_API =
+  "https://apis.data.go.kr/1160100/GetDerivativeProductInfoService_V2/getStockFuturesPriceInfo_V2";
+const PAGE_SIZE = 10000;
+
+// like: API 검색어, prefix: 근월물을 고를 일반 선물 종목명 앞부분(스프레드 제외)
+const PRODUCTS: { [key: string]: { like: string; prefix: string } } = {
+  코스피200: { like: "코스피200 F", prefix: "코스피200 F" },
+  미니코스피200: { like: "미니코스피 F", prefix: "미니코스피 F" },
+  코스닥150: { like: "코스닥150 F", prefix: "코스닥150 F" },
+  미국달러: { like: "미국달러 F", prefix: "미국달러 F" },
+  // 실제 종목명은 "10년국채   F 202703"처럼 공백이 여러 개라 검색어는 이름만 씁니다.
+  "10년국채": { like: "10년국채", prefix: "10년국채 F" },
 };
 
-async function fetchKrxData(
-  prodId: string,
-  startDate: string,
-  endDate: string
-): Promise<MarketData[]> {
-  const url = "http://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd";
-  const payload = new URLSearchParams({
-    bld: "dbms/MDC/STAT/standard/MDCSTAT12701",
-    locale: "ko_KR",
-    prodId,
-    strtDd: startDate,
-    endDd: endDate,
-    share: "1",
-    money: "3",
+interface FuturesRow {
+  basDt: string;
+  prdCtg: string;
+  itmsNm: string;
+  clpr: string;
+  mkp: string;
+  hipr: string;
+  lopr: string;
+}
+
+async function fetchPage(
+  like: string,
+  begin: string,
+  end: string,
+  pageNo: number,
+  key: string
+): Promise<{ total: number; rows: FuturesRow[] }> {
+  const params = new URLSearchParams({
+    serviceKey: key,
+    resultType: "json",
+    likeItmsNm: like,
+    beginBasDt: begin,
+    endBasDt: end,
+    numOfRows: String(PAGE_SIZE),
+    pageNo: String(pageNo),
   });
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-    },
-    body: payload.toString(),
+  const response = await fetch(`${DERIVATIVE_API}?${params}`, {
+    cache: "no-store",
   });
-  if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-  const data = await response.json();
-  return data.output || [];
+  const text = await response.text();
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    // 키 오류 등은 JSON이 아닌 XML로 옵니다.
+    throw new Error(`data.go.kr error: ${text.slice(0, 200)}`);
+  }
+  const header = data?.response?.header;
+  if (header?.resultCode !== "00") {
+    throw new Error(
+      `data.go.kr error ${header?.resultCode}: ${header?.resultMsg}`
+    );
+  }
+  const body = data.response.body;
+  const item = body?.items?.item;
+  const rows: FuturesRow[] = Array.isArray(item) ? item : item ? [item] : [];
+  return { total: Number(body?.totalCount) || 0, rows };
+}
+
+async function fetchFuturesRows(
+  like: string,
+  begin: string,
+  end: string,
+  key: string
+): Promise<FuturesRow[]> {
+  const first = await fetchPage(like, begin, end, 1, key);
+  const pages = Math.ceil(first.total / PAGE_SIZE);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, pages - 1) }, (_, i) =>
+      fetchPage(like, begin, end, i + 2, key)
+    )
+  );
+  return first.rows.concat(...rest.map((p) => p.rows));
+}
+
+// 날마다 만기가 가장 가까운(거래가 있었던) 주간 일반 선물 = 근월물을 고릅니다.
+function frontMonth(rows: FuturesRow[], prefix: string): MarketData[] {
+  const best = new Map<string, { expiry: string; row: FuturesRow }>();
+  for (const row of rows) {
+    if (row.prdCtg.includes("야간")) continue;
+    const name = row.itmsNm.replace(/\s+/g, " ").trim();
+    if (!name.startsWith(prefix + " ")) continue;
+    const expiry = name.slice(prefix.length + 1);
+    if (!/^\d{6}$/.test(expiry)) continue;
+    const prices = [row.clpr, row.mkp, row.hipr, row.lopr];
+    if (!prices.every((v) => parseFloat(v) > 0)) continue;
+    const current = best.get(row.basDt);
+    if (!current || expiry < current.expiry) {
+      best.set(row.basDt, { expiry, row });
+    }
+  }
+  return Array.from(best.values(), ({ row }) => ({
+    TRD_DD: `${row.basDt.slice(0, 4)}/${row.basDt.slice(4, 6)}/${row.basDt.slice(6, 8)}`,
+    TDD_CLSPRC: row.clpr,
+    TDD_OPNPRC: row.mkp,
+    TDD_HGPRC: row.hipr,
+    TDD_LWPRC: row.lopr,
+  }));
 }
 
 function calculateNITI(
@@ -139,32 +215,19 @@ export async function getMarketDataAndNiti(
   endDateStr: string,
   maPeriod: number
 ): Promise<NitiData[]> {
-  const prodId = PRODUCT_IDS[asset];
-  if (!prodId) throw new Error("Invalid asset");
+  const product = PRODUCTS[asset];
+  if (!product) throw new Error("Invalid asset");
+  const key = process.env.DATA_GO_KR_SERVICE_KEY;
+  if (!key) throw new Error("DATA_GO_KR_SERVICE_KEY is not set");
   const startDate = parse(startDateStr, "yyyy-MM-dd", new Date());
   const endDate = parse(endDateStr, "yyyy-MM-dd", new Date());
 
-  if (differenceInYears(endDate, startDate) > 2) {
-    let allData: MarketData[] = [];
-    let currentStart = startDate;
-    while (currentStart < endDate) {
-      let currentEnd = add(currentStart, { years: 2, days: -1 });
-      if (currentEnd > endDate) currentEnd = endDate;
-      const data = await fetchKrxData(
-        prodId,
-        format(currentStart, "yyyyMMdd"),
-        format(currentEnd, "yyyyMMdd")
-      );
-      allData = allData.concat(data);
-      currentStart = add(currentEnd, { days: 1 });
-    }
-    return calculateNITI(allData, 20, maPeriod);
-  } else {
-    const data = await fetchKrxData(
-      prodId,
-      format(startDate, "yyyyMMdd"),
-      format(endDate, "yyyyMMdd")
-    );
-    return calculateNITI(data, 20, maPeriod);
-  }
+  // endBasDt는 그날을 빼고 셉니다: 끝 날짜를 넣으려고 하루 더합니다.
+  const rows = await fetchFuturesRows(
+    product.like,
+    format(startDate, "yyyyMMdd"),
+    format(add(endDate, { days: 1 }), "yyyyMMdd"),
+    key
+  );
+  return calculateNITI(frontMonth(rows, product.prefix), 20, maPeriod);
 }

@@ -34,3 +34,11 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## 시세 데이터
+
+선물 일별 시세는 공공데이터포털의 금융위원회_파생상품시세정보(data.go.kr)에서 받습니다.
+날마다 만기가 가장 가까운 주간 일반 선물(근월물)을 골라 씁니다. 자료는 2020-01-02부터 있습니다.
+
+실행하려면 환경 변수 `DATA_GO_KR_SERVICE_KEY`에 data.go.kr 일반 인증키(Decoding)를 넣으세요.
+그 키에 "금융위원회_파생상품시세정보" 활용 신청이 승인되어 있어야 합니다.

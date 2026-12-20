@@ -29,7 +29,12 @@ export async function GET(request: Request) {
       endDate,
       maPeriod
     );
-    return NextResponse.json(data);
+    // 하루 한 번 바뀌는 자료라 Vercel CDN에 1시간 담아 둡니다.
+    return NextResponse.json(data, {
+      headers: {
+        "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+      },
+    });
   } catch (error) {
     console.error("[API Error]", error);
     const message =

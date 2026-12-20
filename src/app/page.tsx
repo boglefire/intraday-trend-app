@@ -178,7 +178,7 @@ export default function Home() {
     else if (period === "6M") start = sub(end, { months: 6 });
     else if (period === "1Y") start = sub(end, { years: 1 });
     else if (period === "2Y") start = sub(end, { years: 2 });
-    else start = new Date("2016-01-01");
+    else start = new Date("2020-01-02"); // data.go.kr 자료 시작일
     setStartDate(format(start, "yyyy-MM-dd"));
     setEndDate(format(end, "yyyy-MM-dd"));
   };
