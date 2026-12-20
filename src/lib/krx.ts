@@ -42,8 +42,8 @@ export function cacheKey(s: SymbolSpec): string {
 }
 
 function loadYearFor(s: SymbolSpec, year: number): Promise<Bar[]> {
-  // 국내 지수의 2020년 전은 받아 둔 자료(data.go.kr는 2020년부터만 있음).
-  if (s.source === "datagokr_index" && year <= BACKFILL_LAST_YEAR) {
+  // 국내 선물·지수의 2020년 전은 받아 둔 자료(data.go.kr는 2020년부터만 있음).
+  if ((s.source === "datagokr" || s.source === "datagokr_index") && year <= BACKFILL_LAST_YEAR) {
     return Promise.resolve(loadBackfillYear(s.id, year));
   }
   switch (s.source) {
