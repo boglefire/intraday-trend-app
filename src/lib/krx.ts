@@ -46,10 +46,8 @@ export async function getSeries(
 ): Promise<Series> {
   const spec = findSymbol(id);
   if (!spec) throw new SeriesError(400, `모르는 종목입니다: ${id}`);
+  // 토큰이 없어도 저장된 해는 보여 줍니다. 모든 해를 못 받았을 때만 오류입니다.
   const direct = spec.source === "datagokr" && Boolean(process.env.DATA_GO_KR_SERVICE_KEY?.trim());
-  if (!direct && !hasSonbal()) {
-    throw new SeriesError(503, "SONBAL_TOKEN(또는 SONBAL_URL)이 없어 이 종목의 시세를 받을 수 없습니다.");
-  }
 
   const start = parse(startDateStr, "yyyy-MM-dd", new Date());
   const end = parse(endDateStr, "yyyy-MM-dd", new Date());
@@ -61,6 +59,9 @@ export async function getSeries(
   const { bars, failedYears } = await loadRange(spec.id, fetchStart, end, (y) => load(spec, y), { cache: opts.cache });
   const yearsAsked = end.getFullYear() - fetchStart.getFullYear() + 1;
   if (failedYears.length === yearsAsked) {
+    if (!direct && !hasSonbal()) {
+      throw new SeriesError(503, "SONBAL_TOKEN(또는 SONBAL_URL)이 없어 이 종목의 시세를 받을 수 없습니다.");
+    }
     throw new SeriesError(502, `시세를 받지 못했습니다 (${sourceLabel(spec)}).`);
   }
   const { points, nitiMean } = windowFrom(computeNiti(bars, ATR_PERIOD, maPeriod), startDateStr);

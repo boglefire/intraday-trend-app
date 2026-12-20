@@ -58,7 +58,7 @@ test("kis: trims padded prices, picks the nearest contract each day, follows ind
     if (code === "GXMH26") return ok(a.params.QRY_TP === "Q" ? h : { output1: { index_key: "" }, output2: [] });
     if (code === "GXMM26") return ok(m);
     throw new SonbalError("upstream_error", "HTTP 500 from kis: 종목 없음");
-  });
+  }, new Date("2026-03-25T00:00:00Z")); // U26 이후는 아직 상장 전
   const byDate = Object.fromEntries(bars.map((b) => [b.date, b]));
   assert.equal(byDate["2026-03-16"].close, 23617); // H26 is nearer
   assert.equal(byDate["2026-03-23"].close, 105); // after H26 expiry, M26

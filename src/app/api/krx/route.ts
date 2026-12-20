@@ -3,6 +3,9 @@
 import { NextResponse } from "next/server";
 import { getSeries, SeriesError } from "@/lib/krx";
 
+// 캐시가 빈 상태에서 여러 해를 처음 받을 때를 위한 여유. 못 받은 해는 45초에 끊어 안내합니다.
+export const maxDuration = 60;
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const asset = searchParams.get("asset");

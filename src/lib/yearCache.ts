@@ -22,8 +22,14 @@ export async function loadRange(
   start: Date,
   end: Date,
   loadYear: (year: number) => Promise<Bar[]>,
-  opts: { now?: Date; cache?: (fn: Loader) => Loader } = {}
+  opts: { now?: Date; cache?: (fn: Loader) => Loader; deadlineMs?: number } = {}
 ): Promise<{ bars: Bar[]; failedYears: number[] }> {
+  // 함수 실행 시간(60초) 안에 답하도록, 이 시간까지 못 받은 해는 기다리지 않고 '못 받은 해'로 돌립니다.
+  const deadlineMs = opts.deadlineMs ?? 45_000;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`not loaded within ${deadlineMs} ms`)), deadlineMs);
+  });
   const now = opts.now ?? new Date();
   const years: number[] = [];
   for (let y = start.getFullYear(); y <= end.getFullYear(); y++) years.push(y);
@@ -34,9 +40,10 @@ export async function loadRange(
       const run = opts.cache
         ? opts.cache(loader)
         : await nextCache(loader, ["bars", key, String(y)], revalidateFor(y, now));
-      return run();
+      return Promise.race([run(), deadline]);
     })
   );
+  clearTimeout(timer);
 
   const from = format(start, "yyyy-MM-dd");
   const to = format(end, "yyyy-MM-dd");

@@ -15,11 +15,15 @@ export function hasSonbal(): boolean {
 }
 
 let sessionId: string | undefined; // 같은 함수 인스턴스가 살아 있는 동안 다시 씁니다
+let opening: Promise<void> | undefined; // 동시에 들어온 호출이 세션 하나를 함께 기다립니다
 let nextId = 1;
 
 export function resetSonbalSession(): void {
   sessionId = undefined;
+  opening = undefined;
 }
+
+const timeoutMs = () => Number(process.env.SONBAL_TIMEOUT_MS) || 20_000;
 
 function settings(): { url: string; token: string } {
   const url = process.env.SONBAL_URL?.trim();
@@ -41,8 +45,16 @@ async function post(
     Authorization: `Bearer ${token}`,
   };
   if (withSession && sessionId) headers["Mcp-Session-Id"] = sessionId;
-  const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), cache: "no-store" });
-  const text = await res.text();
+  let res: Response;
+  let text: string;
+  try {
+    res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), cache: "no-store", signal: AbortSignal.timeout(timeoutMs()) });
+    text = await res.text();
+  } catch (e) {
+    const name = (e as { name?: string })?.name;
+    if (name === "TimeoutError" || name === "AbortError") throw new SonbalError("timeout", `Sonbal did not answer within ${timeoutMs()} ms`);
+    throw new SonbalError("hub_error", `Sonbal unreachable: ${hide(String(e), token)}`);
+  }
   if (res.status === 401 || res.status === 403) {
     throw new SonbalError("unauthorized", `Sonbal refused the token (HTTP ${res.status}): ${hide(text, token)}`);
   }
@@ -63,7 +75,14 @@ async function post(
   return { status: res.status, session: res.headers.get("mcp-session-id"), message };
 }
 
-async function open(): Promise<void> {
+function open(): Promise<void> {
+  opening ??= openSession().finally(() => {
+    opening = undefined;
+  });
+  return opening;
+}
+
+async function openSession(): Promise<void> {
   const r = await post(
     {
       jsonrpc: "2.0",
@@ -101,6 +120,7 @@ export const callToolRaw: CallTool = async (name, args) => {
     );
     if (r.status === 404) {
       sessionId = undefined; // 허브가 세션을 잊음: 한 번만 다시 엽니다
+      opening = undefined;
       continue;
     }
     const m = r.message;

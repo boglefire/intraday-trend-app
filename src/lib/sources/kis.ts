@@ -19,7 +19,14 @@ const expiryKey = (code: string) => {
 };
 
 // 한 월물의 일봉을 최근부터 거슬러 받습니다(QRY_TP P, 앞 답의 index_key). 그 해 1월 1일 앞이면 멈춥니다.
-async function contractBars(code: string, exchange: string, year: number, call: CallTool): Promise<Bar[]> {
+// 만기월이 지났거나 다음 달까지인 월물은 상장돼 있었어야 합니다. 이런 월물의 오류는 "자료 없음"이 아니라 실패입니다.
+function mustExist(code: string, now: Date): boolean {
+  const y = 2000 + Number(code.slice(-2));
+  const m = MONTH_LETTERS.indexOf(code.at(-3)!);
+  return y * 12 + m <= now.getUTCFullYear() * 12 + now.getUTCMonth() + 1;
+}
+
+async function contractBars(code: string, exchange: string, year: number, call: CallTool, now: Date): Promise<Bar[]> {
   const bars: Bar[] = [];
   let indexKey = "";
   for (let page = 0; page < 10; page++) {
@@ -34,7 +41,7 @@ async function contractBars(code: string, exchange: string, year: number, call: 
       });
     } catch (e) {
       // KIS가 그 월물을 모름(아직 상장 전 등) = 자료 없음. 허브·토큰 문제는 그대로 올립니다.
-      if (e instanceof SonbalError && e.cause === "upstream_error" && page === 0) return [];
+      if (e instanceof SonbalError && e.cause === "upstream_error" && page === 0 && !mustExist(code, now)) return [];
       throw e;
     }
     const d = env.data as any;
@@ -45,7 +52,7 @@ async function contractBars(code: string, exchange: string, year: number, call: 
       if (ds.length === 8 && validBar(b)) bars.push(b);
     }
     indexKey = String(d?.output1?.index_key ?? "").trim();
-    const oldest = rows.map((r) => String(r.data_date)).sort()[0];
+    const oldest = rows.map((r) => String(r.data_date ?? "").trim()).sort()[0];
     if (!rows.length || !indexKey || !oldest || oldest < `${year}0101`) break;
   }
   return bars;
@@ -55,10 +62,11 @@ async function contractBars(code: string, exchange: string, year: number, call: 
 export async function loadKisYear(
   spec: { product: string; exchange: string; months: string },
   year: number,
-  call: CallTool = callToolRaw
+  call: CallTool = callToolRaw,
+  now: Date = new Date()
 ): Promise<Bar[]> {
   const codes = contractsFor(spec.product, spec.months, year);
-  const all = await Promise.all(codes.map((c) => contractBars(c, spec.exchange, year, call)));
+  const all = await Promise.all(codes.map((c) => contractBars(c, spec.exchange, year, call, now)));
   const best = new Map<string, { key: number; bar: Bar }>();
   all.forEach((bars, i) => {
     const key = expiryKey(codes[i]);
