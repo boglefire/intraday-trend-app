@@ -3,6 +3,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import RangeBar from "@/app/components/RangeBar";
 import { format, sub, startOfDay } from "date-fns";
 import type { NitiData, Series } from "@/lib/krx";
 import { SYMBOLS, findSymbol, type Group } from "@/lib/symbols";
@@ -432,6 +433,13 @@ export default function Home() {
         <div className="border-t border-border pt-6">
           <h2 className="text-lg font-semibold mb-4">기간 설정</h2>
           <div className="space-y-4">
+            <RangeBar
+              min="2020-01-02"
+              max={format(new Date(), "yyyy-MM-dd")}
+              start={startDate}
+              end={endDate}
+              onCommit={(s, e) => { setStartDate(s); setEndDate(e); }}
+            />
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label
