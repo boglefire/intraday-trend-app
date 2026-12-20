@@ -8,6 +8,7 @@ import { findSymbol, sourceLabel, type SymbolSpec } from "./symbols";
 import { loadDatagokrYear } from "./sources/datagokr";
 import { loadYahooYear } from "./sources/yahoo";
 import { loadKisYear } from "./sources/kis";
+import { loadVndirectYear } from "./sources/vndirect";
 import { loadBinanceYear } from "./sources/binance";
 import { loadUpbitYear } from "./sources/upbit";
 
@@ -32,6 +33,7 @@ function loadYearFor(s: SymbolSpec, year: number): Promise<Bar[]> {
     case "datagokr": return loadDatagokrYear(s, year);
     case "yahoo": return loadYahooYear(s, year);
     case "kis": return loadKisYear(s, year);
+    case "vndirect": return loadVndirectYear(s, year);
     case "binance": return loadBinanceYear(s, year);
     case "upbit": return loadUpbitYear(s, year);
   }
@@ -47,7 +49,8 @@ export async function getSeries(
   const spec = findSymbol(id);
   if (!spec) throw new SeriesError(400, `모르는 종목입니다: ${id}`);
   // 토큰이 없어도 저장된 해는 보여 줍니다. 모든 해를 못 받았을 때만 오류입니다.
-  const direct = spec.source === "datagokr" && Boolean(process.env.DATA_GO_KR_SERVICE_KEY?.trim());
+  const direct =
+    spec.source === "vndirect" || (spec.source === "datagokr" && Boolean(process.env.DATA_GO_KR_SERVICE_KEY?.trim()));
 
   const start = parse(startDateStr, "yyyy-MM-dd", new Date());
   const end = parse(endDateStr, "yyyy-MM-dd", new Date());

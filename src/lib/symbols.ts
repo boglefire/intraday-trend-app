@@ -1,12 +1,13 @@
 // 차트에서 고를 수 있는 종목과 각 종목의 시세 출처.
 // id는 화면 설정에 저장되는 값이라 바꾸지 않습니다(국내 5개는 예전 이름 그대로).
-export type Group = "국내 선물" | "해외 선물" | "코인";
+export type Group = "국내 선물" | "해외 선물" | "지수" | "코인";
 
 type Base = { id: string; label: string; group: Group };
 export type SymbolSpec =
   | (Base & { source: "datagokr"; like: string; prefix: string })
   | (Base & { source: "yahoo"; ticker: string })
   | (Base & { source: "kis"; product: string; exchange: string; months: string })
+  | (Base & { source: "vndirect"; code: string })
   | (Base & { source: "binance"; pair: string })
   | (Base & { source: "upbit"; market: string });
 
@@ -38,6 +39,16 @@ export const SYMBOLS: SymbolSpec[] = [
   { id: "OMK", label: "OMK 미니 닛케이225 (OSE)", group: "해외 선물", source: "kis", product: "OMK", exchange: "OSE", months: QUARTERLY },
   { id: "VN", label: "VN VN30 (HNX)", group: "해외 선물", source: "kis", product: "VN", exchange: "HNX", months: MONTHLY },
 
+  // 선물의 기초 지수. 선물과 따로 고릅니다.
+  { id: "IDX-KS200", label: "코스피200 지수", group: "지수", source: "yahoo", ticker: "^KS200" },
+  { id: "IDX-SPX", label: "S&P500 지수", group: "지수", source: "yahoo", ticker: "^GSPC" },
+  { id: "IDX-NDX", label: "나스닥100 지수", group: "지수", source: "yahoo", ticker: "^NDX" },
+  { id: "IDX-DJI", label: "다우 지수", group: "지수", source: "yahoo", ticker: "^DJI" },
+  { id: "IDX-DAX", label: "DAX 지수", group: "지수", source: "yahoo", ticker: "^GDAXI" },
+  { id: "IDX-N225", label: "닛케이225 지수", group: "지수", source: "yahoo", ticker: "^N225" },
+  { id: "IDX-HSI", label: "항셍 지수", group: "지수", source: "yahoo", ticker: "^HSI" },
+  { id: "IDX-VN30", label: "VN30 지수", group: "지수", source: "vndirect", code: "VN30" },
+
   { id: "BTCUSDT", label: "BTCUSDT (Binance 선물)", group: "코인", source: "binance", pair: "BTCUSDT" },
   { id: "ETHUSDT", label: "ETHUSDT (Binance 선물)", group: "코인", source: "binance", pair: "ETHUSDT" },
   { id: "SOLUSDT", label: "SOLUSDT (Binance 선물)", group: "코인", source: "binance", pair: "SOLUSDT" },
@@ -53,8 +64,9 @@ export const findSymbol = (id: string): SymbolSpec | undefined => SYMBOLS.find((
 export function sourceLabel(s: SymbolSpec): string {
   switch (s.source) {
     case "datagokr": return "data.go.kr 금융위원회 파생상품시세정보 (근월물)";
-    case "yahoo": return `Yahoo Finance ${s.ticker} 연속물 (비공식)`;
+    case "yahoo": return `Yahoo Finance ${s.ticker} ${s.ticker.startsWith("^") ? "지수" : "연속물"} (비공식)`;
     case "kis": return `한국투자증권 해외선물 ${s.exchange} (근월물)`;
+    case "vndirect": return `VNDirect ${s.code} 지수 일봉`;
     case "binance": return "Binance 무기한 선물 일봉 (UTC)";
     case "upbit": return "업비트 원화 마켓 일봉 (KST 9시)";
   }

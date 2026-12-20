@@ -23,7 +23,7 @@ function days(from: string, n: number): Bar[] {
 
 test("the list keeps the old ids and has the three groups", () => {
   for (const id of ["코스피200", "미니코스피200", "코스닥150", "미국달러", "10년국채"]) assert.ok(findSymbol(id), id);
-  assert.deepEqual([...new Set(SYMBOLS.map((s) => s.group))], ["국내 선물", "해외 선물", "코인"]);
+  assert.deepEqual([...new Set(SYMBOLS.map((s) => s.group))], ["국내 선물", "해외 선물", "지수", "코인"]);
   assert.equal(findSymbol("K200옵션"), undefined);
   assert.equal(new Set(SYMBOLS.map((s) => s.id)).size, SYMBOLS.length);
 });

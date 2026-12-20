@@ -83,7 +83,7 @@ type ChartConfig = {
   source?: string;
   failedYears?: number[];
 };
-const GROUPS: Group[] = ["국내 선물", "해외 선물", "코인"];
+const GROUPS: Group[] = ["국내 선물", "해외 선물", "지수", "코인"];
 const QUICK_DATES = ["1M", "6M", "1Y", "2Y", "MAX"] as const;
 
 // ======================== 메인 페이지 컴포넌트 ========================
