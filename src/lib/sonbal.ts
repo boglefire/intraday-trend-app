@@ -78,8 +78,21 @@ async function open(): Promise<void> {
   await post({ jsonrpc: "2.0", method: "notifications/initialized" }, true);
 }
 
+export interface Envelope {
+  ok: boolean;
+  data?: unknown;
+  page?: { next_offset?: number };
+  [k: string]: unknown;
+}
+export type CallTool = (name: string, args: Record<string, unknown>) => Promise<Envelope>;
+
 // 도구 하나를 불러 봉투의 data를 돌려줍니다. 봉투가 ok:false면 SonbalError.
 export async function callTool(name: string, args: Record<string, unknown>): Promise<unknown> {
+  return (await callToolRaw(name, args)).data;
+}
+
+// 봉투 전체(data와 page)를 돌려줍니다. 긴 답은 page.next_offset으로 이어 받습니다.
+export const callToolRaw: CallTool = async (name, args) => {
   for (let attempt = 0; attempt < 2; attempt++) {
     if (!sessionId) await open();
     const r = await post(
@@ -98,7 +111,7 @@ export async function callTool(name: string, args: Record<string, unknown>): Pro
       (typeof result?.content?.[0]?.text === "string" ? JSON.parse(result.content[0].text) : undefined);
     if (!env) throw new SonbalError("bad_answer", `Sonbal ${name}: empty answer`);
     if (env.ok === false) throw new SonbalError(env.cause ?? "tool_error", `Sonbal ${name}: ${env.error ?? "failed"}`);
-    return env.data;
+    return env as Envelope;
   }
   throw new SonbalError("hub_error", "Sonbal session could not be reopened");
-}
+};
