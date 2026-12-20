@@ -42,8 +42,9 @@ const TrashIcon = () => (
     <line x1="14" x2="14" y1="11" y2="17" />
   </svg>
 );
-const InfoIcon = () => (
+const InfoIcon = ({ className }: { className?: string }) => (
   <svg
+    className={className}
     xmlns="http://www.w3.org/2000/svg"
     width="16"
     height="16"

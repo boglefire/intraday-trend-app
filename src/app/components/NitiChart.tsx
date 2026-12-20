@@ -48,7 +48,7 @@ const NitiChart: React.FC<{ data: NitiData[] }> = ({ data }) => {
   });
 
   const handleLegendClick = (o: any) => {
-    const { dataKey } = o;
+    const { dataKey } = o as { dataKey: keyof typeof hidden };
     setHidden((prev) => ({ ...prev, [dataKey]: !prev[dataKey] }));
   };
 

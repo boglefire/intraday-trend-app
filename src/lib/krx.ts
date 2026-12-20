@@ -71,6 +71,9 @@ function calculateNITI(
     .sort((a, b) => a.date.getTime() - b.date.getTime());
 
   let trHistory: number[] = [];
+  // Wilder smoothing needs the previous day's ATR, which parsedData does not
+  // hold: carry it across iterations.
+  let prevAtr: number | null = null;
   const calculated = parsedData.map((current, i, all) => {
     if (i === 0) return { ...current, tr: 0, atr: null, niti: null };
 
@@ -84,17 +87,15 @@ function calculateNITI(
     );
     trHistory.push(tr);
 
-    let atr = null;
+    let atr: number | null = null;
     if (i >= atrPeriod - 1) {
       if (i === atrPeriod - 1) {
         atr = trHistory.reduce((sum, val) => sum + val, 0) / atrPeriod;
-      } else {
-        const prevAtr = all[i - 1].atr;
-        if (prevAtr) {
-          atr = (prevAtr * (atrPeriod - 1) + tr) / atrPeriod;
-        }
+      } else if (prevAtr) {
+        atr = (prevAtr * (atrPeriod - 1) + tr) / atrPeriod;
       }
     }
+    prevAtr = atr;
 
     const niti = atr ? Math.abs(current.close - current.open) / atr : null;
     return { ...current, tr, atr, niti };
