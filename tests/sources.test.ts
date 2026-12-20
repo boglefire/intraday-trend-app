@@ -6,6 +6,7 @@ import { SonbalError } from "../src/lib/sonbal";
 import { loadYahooYear } from "../src/lib/sources/yahoo";
 import { loadBinanceYear } from "../src/lib/sources/binance";
 import { loadUpbitYear } from "../src/lib/sources/upbit";
+import { loadKisYear, contractsFor } from "../src/lib/sources/kis";
 import { loadDatagokrYear } from "../src/lib/sources/datagokr";
 
 const fx = (n: string) => JSON.parse(readFileSync(`tests/fixtures/${n}`, "utf8"));
@@ -39,8 +40,38 @@ test("upbit: KST dates, pages back with 'to', keeps only the asked year", async 
   assert.equal(asked[0].market, "KRW-BTC");
 });
 
+test("kis: contract codes cover the year and the first months of the next", () => {
+  assert.deepEqual(contractsFor("GXM", "HMUZ", 2026), ["GXMH26", "GXMM26", "GXMU26", "GXMZ26", "GXMH27"]);
+  assert.equal(contractsFor("VN", "FGHJKMNQUVXZ", 2026).length, 15);
+});
 
+test("kis: trims padded prices, picks the nearest contract each day, follows index_key", async () => {
+  const h = fx("kis-GXMH26.json"); // 2026-03-16..20
+  const m = {
+    output1: { index_key: "" },
+    output2: ["20260316", "20260320", "20260323"].map((d) => ({ data_date: d, open_price: " 100", high_price: " 110", low_price: " 90", last_price: " 105" })),
+  };
+  const seen: string[] = [];
+  const bars = await loadKisYear({ product: "GXM", exchange: "EUREX", months: "HMUZ" }, 2026, async (_n, a: any) => {
+    const code = a.params.SRS_CD;
+    seen.push(`${code}:${a.params.QRY_TP}`);
+    if (code === "GXMH26") return ok(a.params.QRY_TP === "Q" ? h : { output1: { index_key: "" }, output2: [] });
+    if (code === "GXMM26") return ok(m);
+    throw new SonbalError("upstream_error", "HTTP 500 from kis: 종목 없음");
+  }, new Date("2026-03-25T00:00:00Z")); // U26 이후는 아직 상장 전
+  const byDate = Object.fromEntries(bars.map((b) => [b.date, b]));
+  assert.equal(byDate["2026-03-16"].close, 23617); // H26 is nearer
+  assert.equal(byDate["2026-03-23"].close, 105); // after H26 expiry, M26
+  assert.ok(seen.includes("GXMH26:P")); // followed index_key 20260316
+});
 
+test("kis: a hub failure is not mistaken for 'no contract'", async () => {
+  await assert.rejects(
+    loadKisYear({ product: "GXM", exchange: "EUREX", months: "HMUZ" }, 2026, async () => {
+      throw new SonbalError("hub_error", "down");
+    })
+  );
+});
 
 test("datagokr through Sonbal: follows answer parts and picks the front month", async () => {
   const d = fx("datagokr-mini-202612.json");
