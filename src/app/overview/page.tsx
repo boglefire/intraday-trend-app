@@ -24,16 +24,17 @@ function SwingChip({ r }: { r: OverviewRow }) {
   const days = r.since > 1 ? ` · ${r.since}일째` : " · 오늘 바뀜";
   if (!r.rule) {
     const t = r.side === 1 ? "유리 쪽" : r.side === -1 ? "과열 쪽" : "보통";
-    return <span className={`${base} border-dashed text-muted-foreground`}>참고 · {t}{days}</span>;
+    return <span className={`${base} border-dashed text-muted-foreground`} title={r.profile.indexProxy ? "지수 차트는 선물에서 검증한 규칙을 빌려 쓴 참고입니다. 스윙은 선물 판단을 따르세요." : undefined}>참고{r.profile.indexProxy ? "(지수)" : ""} · {t}{days}</span>;
   }
   if (r.side === 1) return <span className={`${base} border-emerald-300 bg-emerald-50 text-emerald-800 font-semibold`}>추종 유리{days}</span>;
   if (r.side === -1) return <span className={`${base} border-amber-300 bg-amber-50 text-amber-800 font-semibold`}>과열 · 줄이기{days}</span>;
   return <span className={`${base} bg-muted text-foreground border-transparent`}>보통{days}</span>;
 }
 
-function DayChip({ v }: { v: number | null }) {
-  if (v === null) return null;
-  const t = v > 0 ? "데이: 움직임 커질 쪽" : v < 0 ? "데이: 잦아들 쪽" : "데이: 보통";
+function DayChip({ v, ndx }: { v: number | null | undefined; ndx?: boolean }) {
+  if (v === null || v === undefined) return null;
+  const who = ndx ? "데이(나스닥100 정규장)" : "데이";
+  const t = v > 0 ? `${who}: 움직임 커질 쪽` : v < 0 ? `${who}: 잦아들 쪽` : `${who}: 보통`;
   return <span className="inline-flex rounded-full border border-dashed px-2 py-0.5 text-xs text-muted-foreground whitespace-nowrap">참고 · {t}</span>;
 }
 
@@ -54,7 +55,7 @@ function Pct({ k, r, main }: { k: RegimeKey; r: number | null; main: boolean }) 
   );
 }
 
-function Row({ id, label, cell }: { id: string; label: string; cell: Cell }) {
+function Row({ id, label, cell, ndxDay }: { id: string; label: string; cell: Cell; ndxDay?: number | null }) {
   const r = cell.row;
   return (
     <li className="grid gap-x-4 gap-y-1.5 border-t px-3 py-2.5 md:grid-cols-[minmax(150px,1.2fr)_minmax(170px,1.3fr)_minmax(200px,2fr)_70px] md:items-center">
@@ -66,7 +67,7 @@ function Row({ id, label, cell }: { id: string; label: string; cell: Cell }) {
       </div>
       {r ? (
         <>
-          <div className="flex flex-wrap gap-1.5"><SwingChip r={r} /><DayChip v={r.day} /></div>
+          <div className="flex flex-wrap gap-1.5"><SwingChip r={r} />{r.profile.dayHint ? <DayChip v={ndxDay} ndx /> : <DayChip v={r.day} />}</div>
           <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-2">{r.pct.length ? r.pct.map((p) => <Pct key={p.key} k={p.key} r={p.r} main={p.main} />) : <span className="text-[11px] text-muted-foreground">검증을 통과한 지표 없음</span>}</div>
           <div className={`hidden md:block text-right text-xs tabular-nums ${r.chg20 === null ? "" : r.chg20 >= 0 ? "text-red-600" : "text-blue-600"}`}>{r.chg20 === null ? "–" : `${r.chg20 >= 0 ? "+" : ""}${r.chg20.toFixed(1)}%`}</div>
         </>
@@ -116,7 +117,7 @@ export default function Overview() {
   const summary = useMemo(() => {
     const cnt = (xs: OverviewRow[], f: (r: OverviewRow) => boolean) => xs.filter(f);
     const rule = ok.filter((r) => r.rule && r.side !== null);
-    const ref = ok.filter((r) => !r.rule && r.side !== null);
+    const ref = ok.filter((r) => !r.rule && r.side !== null && !r.profile.indexProxy); // 지수는 선물과 겹치므로 세지 않습니다
     const day = ok.filter((r) => r.day !== null);
     return {
       rule: { hot: cnt(rule, (r) => r.side === -1), good: cnt(rule, (r) => r.side === 1), mid: cnt(rule, (r) => r.side === 0) },
@@ -157,7 +158,7 @@ export default function Overview() {
 
         <section className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-l-4 border-l-emerald-500 bg-background p-3 text-xs">
-            <div className="text-sm font-semibold">스윙 · 규칙 (주가지수)</div>
+            <div className="text-sm font-semibold">스윙 · 규칙 (주가지수 선물)</div>
             <div className="mt-1 text-lg font-bold tabular-nums">과열 {summary.rule.hot.length} · 유리 {summary.rule.good.length} · 보통 {summary.rule.mid.length}</div>
             {summary.rule.hot.length > 0 && <p className="mt-1 text-amber-800">비중 줄이는 쪽: {names(summary.rule.hot)}</p>}
             {summary.rule.good.length > 0 && <p className="mt-0.5 text-emerald-800">추종 유리: {names(summary.rule.good)}</p>}
@@ -187,13 +188,13 @@ export default function Overview() {
             <h2 className="flex items-baseline gap-2 bg-muted/50 px-3 py-2 text-sm font-semibold">
               {sec}
               <span className="text-[11px] font-normal text-muted-foreground">
-                {sec === "주가지수" ? "스윙 규칙 · 지수 차트도 같은 판단" : ["금속", "축산", "코인"].includes(sec) ? "스윙 참고" : "검증을 통과한 국면 지표 없음"}
+                {sec === "주가지수" ? "스윙 규칙은 선물 · 지수는 참고(선물과 다르면 선물을 따름) · 미국 데이는 나스닥100 지수" : ["금속", "축산", "코인"].includes(sec) ? "스윙 참고" : "검증을 통과한 국면 지표 없음"}
               </span>
             </h2>
             <div className="hidden md:grid grid-cols-[minmax(150px,1.2fr)_minmax(170px,1.3fr)_minmax(200px,2fr)_70px] gap-x-4 px-3 py-1 text-[11px] text-muted-foreground">
               <span>종목 · 기준일</span><span>판단</span><span>지표 백분위</span><span className="text-right">20일 변화</span>
             </div>
-            <ul>{items.map(({ s, c }) => <Row key={s.id} id={s.id} label={s.label} cell={c} />)}</ul>
+            <ul>{items.map(({ s, c }) => <Row key={s.id} id={s.id} label={s.label} cell={c} ndxDay={cells["IDX-NDX"]?.row?.day} />)}</ul>
           </section>
         ))}
         {unknown.length > 0 && (

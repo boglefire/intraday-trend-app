@@ -54,7 +54,10 @@ test("sentences use the right Korean particle after each outcome name", async ()
 test("rule vs reference: equities and livestock swing are rules, metals/coins/day are reference", async () => {
   const { swingIsRule, ruleKeys } = await import("../src/lib/regimeRules");
   assert.equal(swingIsRule(profileFor("MES")), true);
-  assert.equal(swingIsRule(profileFor("IDX-NDX")), true);
+  // 지수 차트는 선물에서 검증한 규칙을 빌려 쓰므로 참고입니다
+  assert.equal(swingIsRule(profileFor("IDX-NDX")), false);
+  assert.equal(profileFor("IDX-TWII").sector, "주가지수");
+  assert.deepEqual(["SIL", "GF", "HE", "HO", "RB", "ZS", "ZC"].map((id) => profileFor(id).sector), ["금속", "축산", "축산", "에너지", "에너지", "농산", "농산"]);
   // 축산은 4단계에서 좋아졌지만 처음 보는 시기에서 나아지지 않아 참고로 내렸습니다(5단계)
   assert.equal(swingIsRule(profileFor("LE")), false);
   assert.equal(swingIsRule(profileFor("MGC")), false);

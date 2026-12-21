@@ -86,7 +86,8 @@ export function fmtLevel(out: Verdict["out"], v: number | undefined): string {
 const SECTOR: Record<string, string> = {
   코스피200: "주가지수", 미니코스피200: "주가지수", 코스닥150: "주가지수", 미국달러: "통화", "10년국채": "금리",
   MES: "주가지수", MNQ: "주가지수", MYM: "주가지수", GXM: "주가지수", OMK: "주가지수", VN: "주가지수",
-  MCL: "에너지", NG: "에너지", MGC: "금속", MHG: "금속", ZL: "농산", ZM: "농산", ZW: "농산", LE: "축산", "6J": "통화",
+  MCL: "에너지", NG: "에너지", HO: "에너지", RB: "에너지", MGC: "금속", MHG: "금속", SIL: "금속",
+  ZL: "농산", ZM: "농산", ZW: "농산", ZS: "농산", ZC: "농산", LE: "축산", GF: "축산", HE: "축산", "6J": "통화",
 };
 const DAY: Record<string, "국내" | "미국"> = {
   코스피200: "국내", 미니코스피200: "국내", 코스닥150: "국내", 미국달러: "국내", "10년국채": "국내", "IDX-NDX": "미국",
@@ -202,8 +203,9 @@ export function ruleCheck(kind: string, scope: string | null): RuleCheck | null 
 }
 
 // 그 종목의 판단을 '규칙으로 써도 됨'과 '참고'로 나눕니다. 스윙은 그 섹터의 비중 조절 백테스트가 좋아졌을 때만 규칙용입니다.
+// 지수 차트는 선물에서 검증한 규칙을 빌려 쓴 근사치라 늘 참고입니다(스윙 검증·규칙 백테스트는 연결선물로 했음).
 export function swingIsRule(p: Profile): boolean {
-  return p.swing.length > 0 && !!ruleCheck("스윙", p.sector)?.helps;
+  return !p.indexProxy && p.swing.length > 0 && !!ruleCheck("스윙", p.sector)?.helps;
 }
 // 아래 패널에서 굵게 그릴 지표(규칙용 스윙 판단에 쓰는 지표)
 export function ruleKeys(p: Profile): RegimeKey[] {

@@ -5,6 +5,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import RangeBar from "@/app/components/RangeBar";
 import SiteNav from "@/app/components/SiteNav";
+import { summarize, type OverviewPoint } from "@/lib/overview";
 import { format, sub, startOfDay } from "date-fns";
 import type { NitiData, Series } from "@/lib/krx";
 import { SYMBOLS, findSymbol, firstYear, EARLIEST_YEAR, type Group } from "@/lib/symbols";
@@ -200,8 +201,33 @@ function Swatch({ kind, color, children }: { kind: "box" | "line" | "dash"; colo
 }
 
 // 차트 위 '지금 상태': 마지막 날의 국면을, 그 종목 섹터에서 검증을 통과한 지표로만 읽습니다(시장 국면 분석, 2026-12-21).
+// 나스닥100 지수의 데이 판단(마지막 거래일). 한 화면에서 한 번만 받아 여러 차트가 나눠 씁니다.
+let ndxDayPromise: Promise<number | null> | null = null;
+function loadNdxDay(): Promise<number | null> {
+  if (!ndxDayPromise) {
+    const q = new URLSearchParams({ asset: "IDX-NDX", startDate: format(sub(new Date(), { months: 3 }), "yyyy-MM-dd"), endDate: format(new Date(), "yyyy-MM-dd"), maPeriod: "20", v: SERIES_VERSION });
+    ndxDayPromise = fetch(`/api/krx?${q}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((j: Series) => summarize("IDX-NDX", j.points as unknown as OverviewPoint[])?.day ?? null)
+      .catch(() => { ndxDayPromise = null; return null; });
+  }
+  return ndxDayPromise;
+}
+function useNdxDay(on: boolean): number | null | undefined {
+  const [v, setV] = useState<number | null | undefined>(undefined);
+  useEffect(() => {
+    if (!on) return;
+    let live = true;
+    loadNdxDay().then((x) => live && setV(x));
+    return () => { live = false; };
+  }, [on]);
+  return v;
+}
+
 function RegimeStatus({ data, asset }: { data: NitiData[]; asset: string }) {
   const p = profileFor(asset);
+  // 미국 주가지수 선물(MES·MNQ·MYM): 데이 판단은 나스닥100 지수(정규장) 일봉으로 낸 것을 그대로 보여 줍니다.
+  const ndxDay = useNdxDay(p.dayHint);
   const last = [...data].reverse().find((d) => d.rg);
   const chip = "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5";
   if (!last?.rg) return <div className="mb-2 text-xs text-muted-foreground">국면을 판단할 자료가 아직 모자랍니다(지표 준비에 약 2년이 필요).</div>;
@@ -211,14 +237,17 @@ function RegimeStatus({ data, asset }: { data: NitiData[]; asset: string }) {
   const rule = swingIsRule(p);
   // 규칙으로 쓸 수 없는 판단은 회색 점선 테두리에 '참고'를 붙입니다.
   const ref = "border-dashed bg-background text-muted-foreground font-normal";
+  // 지수 차트의 스윙 판단은 선물에서 검증한 규칙을 빌려 쓴 것이라 참고로만 보여 줍니다.
+  const idxNote = p.indexProxy ? "(판단은 선물 차트 기준)" : "";
+
   const swingChip = !p.sector
     ? { text: "섹터 정보 없음", cls: "bg-muted text-muted-foreground" }
     : !p.swing.length
       ? { text: `스윙: ${p.sector} 섹터는 검증을 통과한 국면 지표 없음`, cls: "bg-muted text-muted-foreground" }
       : side === 1
-        ? rule ? { text: "스윙: 추세 추종에 유리했던 국면", cls: "border-emerald-300 bg-emerald-50 text-emerald-800" } : { text: "참고 · 스윙: 추세 추종에 유리했던 쪽", cls: ref }
+        ? rule ? { text: "스윙: 추세 추종에 유리했던 국면", cls: "border-emerald-300 bg-emerald-50 text-emerald-800" } : { text: `참고 · 스윙${idxNote}: 추세 추종에 유리했던 쪽`, cls: ref }
         : side === -1
-          ? rule ? { text: "스윙: 추세 과열 — 비중을 줄이는 쪽", cls: "border-amber-300 bg-amber-50 text-amber-800" } : { text: "참고 · 스윙: 추세 과열 쪽", cls: ref }
+          ? rule ? { text: "스윙: 추세 과열 — 비중을 줄이는 쪽", cls: "border-amber-300 bg-amber-50 text-amber-800" } : { text: `참고 · 스윙${idxNote}: 추세 과열 쪽`, cls: ref }
           : side === 0
             ? { text: "스윙: 뚜렷한 차이 없던 국면", cls: "bg-muted text-muted-foreground" }
             : { text: "스윙: 판단 전", cls: "bg-muted text-muted-foreground" };
@@ -257,7 +286,11 @@ function RegimeStatus({ data, asset }: { data: NitiData[]; asset: string }) {
       <div className="flex flex-wrap items-center gap-2">
         <span className={`${chip} font-semibold ${swingChip.cls}`}>{swingChip.text}</span>
         {dayChip && <span className={`${chip} font-semibold ${dayChip.cls}`}>{dayChip.text}</span>}
-        {p.dayHint && <span className={`${chip} text-muted-foreground`}>데이 판단은 나스닥100 지수(정규장) 차트로 봅니다</span>}
+        {p.dayHint && (
+          <span className={`${chip} ${ref}`} title="NQ 연결선물 일봉은 24시간 봉이라, 정규장 데이 판단은 같은 시간대의 나스닥100 지수 일봉으로 냅니다.">
+            참고 · 데이(나스닥100 정규장): {ndxDay === undefined ? "불러오는 중" : ndxDay === null ? "판단 전" : ndxDay > 0 ? "다음 1주일쯤 추세일·휩쏘가 많아질 쪽" : ndxDay < 0 ? "움직임이 잦아들 쪽" : "보통"}
+          </span>
+        )}
         <span className="text-muted-foreground">{last.time} 기준 · 과거 통계일 뿐 매매 권유가 아닙니다</span>
       </div>
       <details>
@@ -690,9 +723,9 @@ export default function Home() {
             <ul className="mt-2 space-y-1.5 text-muted-foreground leading-relaxed">
               <li><strong className="text-foreground">지표 이름</strong>: <b>몸통 크기</b>(예전 이름 NITI) = 최근 20일 동안 하루 몸통 |종가−시가|를 ATR로 나눈 값의 평균. <b>효율비</b> = |20일 종가 변화| ÷ 날마다 종가 변화의 합(0~1). <b>ADX</b> = 14일 방향성 추세 지수. <b>변동성 수준</b> = ATR 20일 ÷ ATR 250일. <b>추세일 비율</b>·<b>휩쏘 날 비율</b> = 최근 20일 중 추세일, 시가 위아래로 0.5 ATR 넘게 흔든 날의 비율.</li>
               <li><strong className="text-foreground">기준</strong>: 시장 국면 분석(2026-12-21)에서 2001년부터(코인은 2014년부터) 네 시기 중 세 시기 이상 같은 방향이고 99% 구간이 0을 넘은 지표만, 그 종목이 속한 섹터에 한해 씁니다. 분석 전에 설정(20일, 250거래일)을 고정했고 결과를 보고 고르지 않았습니다.</li>
-              <li><strong className="text-foreground">규칙과 참고</strong>: 판단으로 비중을 조절하는 규칙을 백테스트해서 네 시기 대부분 성과가 좋아졌고, 시기 하나를 빼고 고른 규칙이 빼 둔 시기에서도 나았던 판단만 진한 칩·진한 배경·굵은 선(&apos;규칙&apos;)으로 보여 줍니다. 지금은 스윙 주가지수(지수 차트 포함)뿐입니다. 차이는 있었지만 규칙으로 나아지지 않은 판단(데이 전부, 금속·축산·코인 스윙)은 점선 칩에 &apos;참고&apos;를 붙이고 옅게·가늘게 그립니다.</li>
+              <li><strong className="text-foreground">규칙과 참고</strong>: 판단으로 비중을 조절하는 규칙을 백테스트해서 네 시기 대부분 성과가 좋아졌고, 시기 하나를 빼고 고른 규칙이 빼 둔 시기에서도 나았던 판단만 진한 칩·진한 배경·굵은 선(&apos;규칙&apos;)으로 보여 줍니다. 지금은 스윙 주가지수 선물뿐입니다. 지수 차트의 스윙 판단은 선물에서 검증한 규칙을 빌려 쓴 것이라 참고로 보여 주고, 선물과 지수가 다르면 선물을 따릅니다(ADX 3분위가 같은 날은 S&amp;P500 76%, 나스닥 77%, 다우 81%, 코스피200 88%). 차이는 있었지만 규칙으로 나아지지 않은 판단(데이 전부, 금속·축산·코인 스윙)은 점선 칩에 &apos;참고&apos;를 붙이고 옅게·가늘게 그립니다.</li>
               <li><strong className="text-foreground">배경색(스윙)</strong>: 주가지수·금속·축산은 ADX가 상위 1/3이면 주황입니다. 이미 추세가 강할 때 그 뒤 20일 5일 채널 돌파 손익과 추세 지속도가 오히려 낮았습니다(주가지수 상위−하위 −0.56 ATR, 네 시기 모두 같은 방향). 하위 1/3이면 초록입니다. 금속은 변동성 수준, 축산은 휩쏘 날 비율, 코인은 몸통 크기·추세일 비율도 함께 봅니다. 에너지·농산·통화·금리는 통과한 지표가 없어 칠하지 않습니다. 이 판단으로 스윙 비중을 조절하는 규칙(불리 0.5 · 유리 1.5)을 백테스트하면 주가지수·축산은 네 시기 모두 샤프가 좋아졌지만, 시기 하나를 빼고 고른 규칙으로 빼 둔 시기를 재면 주가지수만 나았습니다. 금속은 차이가 거의 없었고, 코인은 2020년 뒤에 오히려 나빠졌습니다.</li>
-              <li><strong className="text-foreground">데이 판단</strong>: 국내 선물(코스피200·코스닥150·미국달러·10년국채)과 나스닥100 지수(미국 정규장)에만 냅니다. 효율비·몸통 크기·추세일 비율이 상위 1/3이면 그 뒤 20일 추세일이 조금 많았습니다(평균 24%에서 상위−하위 약 2~3%p). 다만 손익의 흔들림도 함께 커져, 이 판단으로 비중을 조절하는 규칙은 샤프를 오히려 낮췄습니다. 시장 성격을 아는 참고로만 쓰세요. 미국은 24시간 선물과 정규장 지수의 판정이 50~60%만 일치해, MES·MNQ 차트 대신 나스닥100 지수 차트로 판단합니다.</li>
+              <li><strong className="text-foreground">데이 판단</strong>: 국내 선물(코스피200·코스닥150·미국달러·10년국채)과 나스닥100 지수(미국 정규장)에만 냅니다. 효율비·몸통 크기·추세일 비율이 상위 1/3이면 그 뒤 20일 추세일이 조금 많았습니다(평균 24%에서 상위−하위 약 2~3%p). 다만 손익의 흔들림도 함께 커져, 이 판단으로 비중을 조절하는 규칙은 샤프를 오히려 낮췄습니다. 시장 성격을 아는 참고로만 쓰세요. 미국은 24시간 선물과 정규장 지수의 추세일·휩쏘 판정이 50~60%만 일치해, 정규장 데이 판단은 나스닥100 지수 일봉으로 내고 MES·MNQ·MYM 차트에도 그 판단을 그대로 보여 줍니다.</li>
               <li><strong className="text-foreground">추세일(▲▼)</strong>: 몸통(종가−시가)이 하루 범위의 60% 이상이고 범위가 전날 ATR(20)의 0.8배 이상인 날입니다. 몸통 방향으로 표시합니다.</li>
               <li><strong className="text-foreground">아래 패널</strong>: 판단에 쓰는 지표를 그날을 포함한 최근 250거래일 안의 백분위(0~1)로 그립니다. 점선 위가 상위 1/3, 아래가 하위 1/3입니다. 해외 연속 선물은 만기 교체 갭(전날 ATR의 2배 넘는 시가 갭)을 비율로 보정해 계산합니다.</li>
               <li><strong className="text-foreground">국면이 오래 가지 않습니다</strong>: 효율비·몸통 크기·추세일 비율의 3분위는 20일 뒤에도 같을 확률이 33~36%로 우연과 비슷합니다. 변동성 수준은 약 64%로 오래 갑니다. 몇 주짜리 판단에는 수시로 다시 확인해야 합니다.</li>

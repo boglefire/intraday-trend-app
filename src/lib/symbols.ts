@@ -37,11 +37,21 @@ export const SYMBOLS: SymbolSpec[] = [
   { id: "ZL", since: 2012, label: "ZL 대두유", group: "해외 선물", source: "yahoo", ticker: "ZL=F" },
   { id: "ZM", since: 2012, label: "ZM 대두박", group: "해외 선물", source: "yahoo", ticker: "ZM=F" },
   { id: "ZW", since: 2012, label: "ZW 소맥", group: "해외 선물", source: "yahoo", ticker: "ZW=F" },
+  { id: "ZS", since: 2010, label: "ZS 대두", group: "해외 선물", source: "yahoo", ticker: "ZS=F" },
+  { id: "ZC", since: 2007, label: "ZC 옥수수", group: "해외 선물", source: "yahoo", ticker: "ZC=F" },
+  { id: "HO", since: 2000, label: "HO 난방유", group: "해외 선물", source: "yahoo", ticker: "HO=F" },
+  { id: "RB", since: 2007, label: "RB 휘발유", group: "해외 선물", source: "yahoo", ticker: "RB=F" },
+  { id: "GF", since: 2011, label: "GF 육우", group: "해외 선물", source: "yahoo", ticker: "GF=F" },
+  // Yahoo HE=F는 2017년부터 품질을 확인했습니다(그 전은 확인 안 함).
+  { id: "HE", since: 2017, label: "HE 돈육", group: "해외 선물", source: "yahoo", ticker: "HE=F" },
   { id: "LE", since: 2012, label: "LE 생우", group: "해외 선물", source: "yahoo", ticker: "LE=F" },
   { id: "6J", since: 2002, label: "6J 엔화", group: "해외 선물", source: "yahoo", ticker: "6J=F" },
   { id: "GXM", label: "GXM 마이크로 DAX (Eurex)", group: "해외 선물", source: "kis", product: "GXM", exchange: "EUREX", months: QUARTERLY },
   { id: "OMK", label: "OMK 미니 닛케이225 (OSE)", group: "해외 선물", source: "kis", product: "OMK", exchange: "OSE", months: QUARTERLY },
   { id: "VN", label: "VN VN30 (HNX)", group: "해외 선물", source: "kis", product: "VN", exchange: "HNX", months: MONTHLY },
+  // 은: Yahoo SI=F·SIL=F는 고가=저가인 날이 해마다 10~26%라 쓰지 않고 한국투자증권 마이크로 은(CME, 3·5·7·9·12월물)을 씁니다.
+  // KIS에 남은 월물이 2024년 3월물부터라 2023년부터 받습니다(국면 판단은 약 2년 준비 뒤부터).
+  { id: "SIL", since: 2023, label: "SIL 마이크로 은", group: "해외 선물", source: "kis", product: "SIL", exchange: "CME", months: "HKNUZ" },
 
   // 선물의 기초 지수. 선물과 따로 고릅니다.
   // Yahoo ^KS200은 일봉 과거 시세가 없어 공공데이터포털 지수시세를 씁니다.
@@ -53,6 +63,7 @@ export const SYMBOLS: SymbolSpec[] = [
   { id: "IDX-DAX", since: 1994, label: "DAX 지수", group: "지수", source: "yahoo", ticker: "^GDAXI" },
   { id: "IDX-N225", since: 1989, label: "닛케이225 지수", group: "지수", source: "yahoo", ticker: "^N225" },
   { id: "IDX-HSI", since: 1992, label: "항셍 지수", group: "지수", source: "yahoo", ticker: "^HSI" },
+  { id: "IDX-TWII", since: 1997, label: "대만 가권 지수", group: "지수", source: "yahoo", ticker: "^TWII" },
   { id: "IDX-VN30", since: 2017, label: "VN30 지수", group: "지수", source: "vndirect", code: "VN30" },
 
   { id: "BTCUSDT", since: 2019, label: "BTCUSDT (Binance 선물)", group: "코인", source: "binance", pair: "BTCUSDT" },
