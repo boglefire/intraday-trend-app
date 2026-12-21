@@ -3,7 +3,7 @@
 export type Group = "국내 선물" | "해외 선물" | "지수" | "코인";
 
 // since: 쓸 수 있는 자료가 시작하는 해. 그 전 해는 받지 않습니다(없으면 2020).
-//   국내 선물·지수의 2020년 전은 한 번 받아 둔 자료(data/backfill/kr.enc, 암호화)입니다: 선물은 예스트레이더 연결선물, 지수는 한국투자증권.
+//   끝난 해는 모든 종목을 저장된 시세 파일(data/backfill/bars.enc, 암호화)에서 읽습니다(src/lib/backfill.ts 참고).
 //   Yahoo는 해마다 품질을 검사해(고가=저가 8% 미만, 시가=전날 종가 30% 미만, 시가·종가가 고저 범위 밖 2% 미만인 해가 그 뒤로 이어지는 첫해) 정했습니다(2026-12-21).
 type Base = { id: string; label: string; group: Group; since?: number };
 export type SymbolSpec =

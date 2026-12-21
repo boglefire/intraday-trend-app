@@ -42,3 +42,12 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 실행하려면 환경 변수 `DATA_GO_KR_SERVICE_KEY`에 data.go.kr 일반 인증키(Decoding)를 넣으세요.
 그 키에 "금융위원회_파생상품시세정보" 활용 신청이 승인되어 있어야 합니다.
+
+### 저장된 시세 파일 (끝난 해)
+
+끝난 해의 일봉(시·고·저·종)은 모든 종목을 `data/backfill/bars.enc` 한 파일에서 읽고, 그 뒤(올해)만 출처에서 받습니다.
+저장소가 공개라 이 파일은 AES-256-GCM으로 암호화되어 있고, 키는 Vercel 환경 변수 `BACKFILL_KEY`(32바이트, base64)에만 있습니다.
+
+- 원본: 관리자 PC의 `bars.parquet`(종목별 전체 기간). 국내 선물·지수 2020년 전은 예스트레이더 연결선물·한국투자증권 지수·KRX 보정분, 그 뒤는 data.go.kr, 해외는 Yahoo(비공식), 코인은 Binance·업비트입니다.
+- 해마다 1월 10일 뒤에 한 번: `export_bars.py --from <작년>`으로 작년을 다시 받아 parquet에 넣고, `build_enc.py`로 이 파일을 다시 만들어 커밋합니다.
+- 원시 시세 내보내기 주소 `/api/bars?asset=&year=`는 헤더 `x-export-key`에 `BACKFILL_KEY`의 SHA-256(hex)이 있어야 열립니다.

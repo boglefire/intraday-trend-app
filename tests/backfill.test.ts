@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { sealBackfill, openBackfill, loadBackfillYear, resetBackfill, backfillVersion } from "../src/lib/backfill";
+import { sealBackfill, openBackfill, loadBackfillYear, resetBackfill, backfillVersion, backfillLastYear } from "../src/lib/backfill";
 
 test("backfill: sealed data opens only with the same key", () => {
   const key = randomBytes(32);
@@ -49,4 +49,17 @@ test("backfill: cache key changes when the encrypted file changes", () => {
   assert.equal(a.length, 12);
   assert.notEqual(a, b);
   assert.equal(backfillVersion(() => { throw new Error("no file"); }), "none");
+});
+
+test("backfill: last stored year per symbol decides file vs live source", () => {
+  resetBackfill();
+  const key = randomBytes(32);
+  process.env.BACKFILL_KEY = key.toString("base64");
+  const bar = (d: string) => [{ date: d, open: 1, high: 2, low: 0.5, close: 1.5 }];
+  const buf = sealBackfill({ MES: { "2024": bar("2024-01-02"), "2025": bar("2025-01-02") }, "KRW-BTC": { "2017": bar("2017-09-25") } }, key);
+  assert.equal(backfillLastYear("MES", () => buf), 2025);
+  assert.equal(backfillLastYear("KRW-BTC", () => buf), 2017);
+  assert.equal(backfillLastYear("NEW-SYMBOL", () => buf), null); // 파일에 없는 종목은 출처에서 받음
+  delete process.env.BACKFILL_KEY;
+  resetBackfill();
 });
