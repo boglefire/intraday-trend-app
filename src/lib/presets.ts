@@ -24,10 +24,10 @@ export const PRESETS: Preset[] = [
   { name: "국내 대표", group: "데이 트레이딩", note: "미니코스피200·코스닥150 (처음 화면)", charts: each(["미니코스피200", "코스닥150"]) },
   { name: "국내 선물 전체", group: "데이 트레이딩", note: "코스피200·미니·코스닥150·미국달러·10년국채", charts: each(["코스피200", "미니코스피200", "코스닥150", "미국달러", "10년국채"]) },
   { name: "미국 정규장", group: "데이 트레이딩", note: "나스닥100 지수로 판단, MNQ는 나란히 비교", charts: each(["IDX-NDX", "MNQ"]) },
-  // 스윙 판단이 나오는 섹터: 주가지수·금속·축산·코인
-  { name: "섹터별 국면", group: "스윙 트레이딩", note: "규칙으로 쓸 수 있는 섹터(주가지수·축산): 코스피200·ES·나스닥100·DAX·닛케이·생우", charts: each(["코스피200", "MES", "MNQ", "GXM", "OMK", "LE"]) },
+  // 스윙 판단이 나오는 섹터: 주가지수(규칙)·금속·축산·코인(참고)
+  { name: "섹터별 국면", group: "스윙 트레이딩", note: "규칙으로 쓸 수 있는 섹터(주가지수): 코스피200·ES·나스닥100·DAX·닛케이·항셍 지수", charts: each(["코스피200", "MES", "MNQ", "GXM", "OMK", "IDX-HSI"]) },
   { name: "해외 주가지수 선물", group: "스윙 트레이딩", note: "S&P500·나스닥100·다우·DAX·닛케이·VN30", charts: each(["MES", "MNQ", "MYM", "GXM", "OMK", "VN"]) },
-  { name: "금속·코인(참고)", group: "스윙 트레이딩", note: "판정은 있지만 규칙으로는 나아지지 않은 섹터: 금·구리·BTC·ETH", charts: each(["MGC", "MHG", "KRW-BTC", "KRW-ETH"]) },
+  { name: "금속·축산·코인(참고)", group: "스윙 트레이딩", note: "판정은 있지만 규칙으로는 나아지지 않은 섹터: 금·구리·생우·BTC·ETH", charts: each(["MGC", "MHG", "LE", "KRW-BTC", "KRW-ETH"]) },
   { name: "코인 원화", group: "스윙 트레이딩", note: "업비트 BTC·ETH·SOL", charts: each(["KRW-BTC", "KRW-ETH", "KRW-SOL"]) },
   { name: "코인 선물", group: "스윙 트레이딩", note: "Binance 무기한 BTC·ETH·SOL·BNB", charts: each(["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"]) },
   // 판정 없는 섹터와 비교용

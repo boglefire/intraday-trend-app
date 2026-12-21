@@ -55,7 +55,8 @@ test("rule vs reference: equities and livestock swing are rules, metals/coins/da
   const { swingIsRule, ruleKeys } = await import("../src/lib/regimeRules");
   assert.equal(swingIsRule(profileFor("MES")), true);
   assert.equal(swingIsRule(profileFor("IDX-NDX")), true);
-  assert.equal(swingIsRule(profileFor("LE")), true);
+  // 축산은 4단계에서 좋아졌지만 처음 보는 시기에서 나아지지 않아 참고로 내렸습니다(5단계)
+  assert.equal(swingIsRule(profileFor("LE")), false);
   assert.equal(swingIsRule(profileFor("MGC")), false);
   assert.equal(swingIsRule(profileFor("KRW-BTC")), false);
   assert.equal(swingIsRule(profileFor("MCL")), false);

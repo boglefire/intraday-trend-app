@@ -149,6 +149,72 @@ function RuleBacktest() {
     </section>
   );
 }
+// 5단계: 종목별 판정. 섹터를 종목별로 나눌 가치가 있는지 처음 보는 시기에서 확인합니다.
+function PerSymbol() {
+  const s = RESULTS.stage5;
+  if (!s?.lopo?.length) return null;
+  const pc = (x: number) => `${Math.round(x * 100)}%`;
+  const sg = (x: number) => `${x >= 0 ? "+" : ""}${x.toFixed(2)}`;
+  const all = s.persist?.["전체"];
+  const nul = s.null?.["전체"];
+  return (
+    <section className="bg-background border rounded-xl p-4 space-y-2">
+      <h2 className="text-lg font-semibold">종목별로 나눠 보면</h2>
+      <p className="text-xs text-muted-foreground">
+        같은 기준(99% 구간, 네 시기 중 세 시기 같은 방향)을 종목 하나하나에 적용했습니다. 섹터를 종목별로 나눌지는 결과를 보기 전에 정한 기준(처음 보는 시기에서 종목 규칙이 섹터 규칙보다 나은 비율 60% 이상, 그리고 종목 성격이 앞뒤 절반에서 이어질 것)으로 정했습니다.
+      </p>
+      <ul className="list-disc pl-5 text-xs space-y-1 leading-relaxed">
+        <li>종목 하나로 통과한 판정은 {nul ? `${nul.actual}개로, 우연이면 평균 ${nul.mean.toFixed(0)}개` : "–"}보다 많았습니다. 종목 단위 차이도 실제로 있다는 뜻이지만, 그중 {nul ? nul.mean.toFixed(0) : "–"}개 안팎은 운일 수 있습니다.</li>
+        <li>종목이 섹터 평균과 다른 정도는 앞 절반(2001–2012)과 뒤 절반(2013–2026)에서 이어지지 않았습니다(순위 상관 {all ? sg(all.rho) : "–"}, p {all ? all.p.toFixed(2) : "–"}). 예: 금이 ADX 과열 뒤 주가지수처럼 약해지는 성질은 뒤 절반에만 있었고, S&amp;P500·나스닥·다우는 ADX 효과의 방향이 두 절반에서 뒤집혔습니다. 돈육(HE)은 두 절반 모두 같았습니다.</li>
+        <li>그래서 섹터 판정을 유지합니다. 같은 검사로 섹터 규칙도 처음 보는 시기에서 쟀더니 주가지수만 버텼고, 축산은 나아지지 않아 참고로 내렸습니다.</li>
+      </ul>
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead className="bg-muted/60 text-muted-foreground">
+            <tr><th className="text-left p-2">범위</th><th className="p-2">종목·시기 수</th><th className="p-2">섹터 규칙이 그대로보다 나음</th><th className="p-2">섹터 규칙 − 그대로 (샤프)</th><th className="p-2">종목 규칙이 섹터 규칙보다 나음</th><th className="p-2">종목 − 섹터 (샤프)</th></tr>
+          </thead>
+          <tbody>
+            {s.lopo.map((r) => {
+              const ok = r.kind === "스윙" && r.secMinusBase > 0 && r.secBetter >= 0.5;
+              return (
+                <tr key={r.kind + r.group} className="border-t">
+                  <td className="p-2 whitespace-nowrap">{r.kind} {r.group}{ok && <b className="ml-1 text-emerald-700">규칙</b>}</td>
+                  <td className="p-2 text-center tabular-nums">{r.n}</td>
+                  <td className="p-2 text-center tabular-nums">{pc(r.secBetter)}</td>
+                  <td className={`p-2 text-center tabular-nums ${r.secMinusBase > 0 ? "text-emerald-700" : ""}`}>{sg(r.secMinusBase)}</td>
+                  <td className="p-2 text-center tabular-nums">{pc(r.symBetter)}</td>
+                  <td className="p-2 text-center tabular-nums">{sg(r.symMinusSec)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-[11px] text-muted-foreground">시기 하나를 빼고 나머지 세 시기로 판정을 다시 내서(99% 구간 + 세 시기 모두 같은 방향) 기울이기 규칙을 만들고, 빼 둔 시기에서 샤프를 잽니다. 판정이 하나도 안 나오면 규칙은 &apos;그대로&apos;와 같습니다. 데이 국내는 종목 규칙이 덜 나빴을 뿐, 두 규칙 모두 그대로보다 나빴습니다.</p>
+      {!!s.symbolPasses?.length && (
+        <details className="text-xs">
+          <summary className="cursor-pointer select-none text-primary">종목 하나로도 통과한 판정 {s.symbolPasses.length}개 보기</summary>
+          <div className="overflow-x-auto mt-2">
+            <table className="w-full text-xs">
+              <thead className="bg-muted/60 text-muted-foreground"><tr><th className="text-left p-2">범위</th><th className="text-left p-2">종목</th><th className="text-left p-2">지표 → 결과</th><th className="p-2">차이</th><th className="p-2">네 시기 같은 방향</th><th className="p-2">섹터도 통과</th></tr></thead>
+              <tbody>
+                {s.symbolPasses.map((r, i) => (
+                  <tr key={i} className="border-t">
+                    <td className="p-2 whitespace-nowrap">{r.kind} {r.group}</td><td className="p-2 whitespace-nowrap">{r.target}</td>
+                    <td className="p-2 whitespace-nowrap">{IND_LABEL[r.ind]} → {OUT_LABEL[r.out]}</td>
+                    <td className="p-2 text-center tabular-nums">{fmtDiff(r.out, r.diff)}</td><td className="p-2 text-center">{r.same}/4</td>
+                    <td className="p-2 text-center">{r.sector_useful ? "○" : "×"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
+    </section>
+  );
+}
+
 function Robustness() {
   const r = RESULTS.stage4?.robust;
   if (!r?.length) return null;
@@ -222,7 +288,7 @@ function Insights() {
       <p className="text-xs text-muted-foreground">아래 표와 그림에서 나온 결론을 어디에 쓰는지로 묶었습니다. 일봉으로 흉내 낸 매매(장중 돌파, 5일 채널 돌파) 기준이며 매매 권유가 아닙니다.</p>
       <div className="grid md:grid-cols-2 gap-3">
         <Group tone="border-l-emerald-500" title="바로 운용에 쓸 것" items={[
-          <>스윙 <b>주가지수·축산</b>은 ADX가 상위 1/3(추세 과열)이면 비중을 줄입니다. 규칙으로 바꾸면 샤프가 주가지수 {eq?.base.toFixed(2)} → {eq?.tilt.toFixed(2)}, 축산 {lv?.base.toFixed(2)} → {lv ? Math.max(lv.tilt, lv.reduce).toFixed(2) : "–"}로 네 시기 모두 좋아졌습니다.</>,
+          <>스윙 <b>주가지수</b>는 ADX가 상위 1/3(추세 과열)이면 비중을 줄입니다. 규칙으로 바꾸면 샤프가 {eq?.base.toFixed(2)} → {eq?.tilt.toFixed(2)}로 네 시기 모두 좋아졌고, 시기 하나를 빼고 고른 규칙도 빼 둔 시기에서 {eq?.oos ? `${Math.round(eq.oos.secBetter * 100)}%(평균 +${eq.oos.secMinusBase.toFixed(2)})` : "–"} 나았습니다. 처음 보는 시기까지 버틴 유일한 규칙입니다.</>,
           <>과열의 손해는 대부분 <b>매도로 뒤집는 진입</b>에서 났습니다(주가지수 매도 {adx?.short?.toFixed(2)}, 매수 {adx?.long?.toFixed(2)} ATR). 강한 추세 끝에서 반대로 타는 신호를 특히 조심합니다.</>,
           <>스윙 판단은 효과가 오래 갑니다(ADX 과열의 영향 5일 {adx?.h5.toFixed(2)} → 20일 {adx?.h20.toFixed(2)} → 40일 {adx?.h40.toFixed(2)} ATR). 매일보다 주 단위로 확인하면 됩니다.</>,
         ]} />
@@ -235,7 +301,7 @@ function Insights() {
           <>5일 채널 돌파의 섹터별 20일 평균 손익(ATR): {order.map(([s, v]) => `${s} ${fmtLevel("S1", v.S1)}`).join(" · ")}. 코인이 가장 좋고, 에너지만 손실입니다.</>,
           <>에너지·농산·통화·금리는 국면 지표가 걸러 주지 못했습니다. 이 섹터의 추세 시스템은 국면 판단 없이 그대로 운용합니다.</>,
           <>코인은 큰 몸통이 이어진 뒤 추세 추종이 약했지만(−1.18 ATR) 2020년 뒤에는 규칙으로 도움이 안 됐습니다. 효과가 약해지는 중일 수 있습니다(추정).</>,
-          <>축산은 휩쏘가 많았던 뒤 추세 추종이 오히려 나았지만, 5등분에서 꾸준하지 않아 믿음은 약합니다.</>,
+          <>축산은 ADX 과열 뒤 추세 지속도가 낮았고 4단계 규칙도 좋아 보였지만, 처음 보는 시기에서는 나아지지 않았습니다({lv?.oos ? `${Math.round(lv.oos.secBetter * 100)}%, 평균 ${lv.oos.secMinusBase.toFixed(2)}` : "–"}). 휩쏘가 많았던 뒤 추세 추종이 나았던 결과도 5등분에서 꾸준하지 않았습니다. 참고로만 봅니다.</>,
         ]} />
         <Group tone="border-l-rose-400" title="하지 말 것" items={[
           <>다음 날 방향 예측: 어떤 계산으로도 48~50%였습니다.</>,
@@ -243,6 +309,7 @@ function Insights() {
           <>같은 정보를 겹쳐 확신하기: 몸통 크기와 추세일 비율은 상관 0.7 이상, 효율비와 ADX는 0.4~0.5입니다. 대표 지표 하나만 봅니다.</>,
           <>미국 데이를 24시간 선물 일봉으로 판단하기: 정규장 지수와 판정이 50~60%만 일치합니다. 나스닥100 지수로 봅니다.</>,
           <>설정 다듬기: 해마다 다시 골라도 16개 중 2개만 나아졌습니다. 20일·250일 고정으로 충분합니다.</>,
+          <>종목마다 성격을 골라 쓰기: 금이 최근 주가지수와 비슷한 것처럼 종목 단위 차이는 있지만, 종목만의 성격은 앞 절반과 뒤 절반에서 이어지지 않았고(상관 {RESULTS.stage5?.persist?.["전체"] ? RESULTS.stage5.persist["전체"].rho.toFixed(2) : "–"}) 종목 규칙은 처음 보는 시기에서 섹터 규칙보다 낫지 않았습니다.</>,
         ]} />
       </div>
     </section>
@@ -272,7 +339,7 @@ export default function RegimeResults() {
             const rc = ruleCheck("스윙", "주가지수");
             const vv = v("스윙", "주가지수", "adx", "S1");
             return (
-              <Card tone={rc?.helps ? "good" : "warn"} title="스윙(주가지수) · ADX 상위 1/3이면 비중 줄이기" value={rc ? `샤프 ${rc.base.toFixed(2)} → ${rc.tilt.toFixed(2)}` : fmtDiff("S1", vv.diff)} sub={rc ? `기울이기 규칙 · 네 시기 중 ${rc.periodsBetter}번 좋아짐 · 그 뒤 20일 채널 돌파 차이 ${fmtDiff("S1", vv.diff)}` : ""}>
+              <Card tone={rc?.helps ? "good" : "warn"} title="스윙(주가지수) · ADX 상위 1/3이면 비중 줄이기" value={rc ? `샤프 ${rc.base.toFixed(2)} → ${rc.tilt.toFixed(2)}` : fmtDiff("S1", vv.diff)} sub={rc ? `기울이기 규칙 · 네 시기 중 ${rc.periodsBetter}번 좋아짐${rc.oos ? ` · 처음 보는 시기 ${Math.round(rc.oos.secBetter * 100)}% 나음` : ""} · 그 뒤 20일 채널 돌파 차이 ${fmtDiff("S1", vv.diff)}` : ""}>
                 이미 추세가 강할 때(ADX 상위) 그 뒤 5일 채널 돌파 손익이 낮았고, 이 차이로 비중을 조절하면(상위 0.5 · 하위 1.5) 수익 대비 변동이 네 시기 모두 나아졌습니다. 가장 쓸 만한 결과입니다.
               </Card>
             );
@@ -280,8 +347,8 @@ export default function RegimeResults() {
           {(() => {
             const a = ruleCheck("스윙", "축산"), m = ruleCheck("스윙", "금속");
             return (
-              <Card tone={a?.helps ? "good" : "warn"} title="스윙(축산·금속) · ADX 상위면 추세 지속도 낮음" value={a ? `축산 샤프 ${a.base.toFixed(2)} → ${Math.max(a.tilt, a.reduce).toFixed(2)}` : "–"} sub={m ? `금속 ${m.base.toFixed(2)} → ${Math.max(m.tilt, m.reduce).toFixed(2)} (네 시기 중 ${m.periodsBetter}번)` : ""}>
-                두 섹터 모두 ADX가 높으면 그 뒤 추세 지속도가 낮았습니다(주가지수와 같은 방향, &apos;널리&apos;). 규칙으로 바꾸면 축산은 네 시기 중 {a?.periodsBetter}번 좋아졌고, 금속은 차이가 거의 없었습니다.
+              <Card tone={a?.helps ? "good" : "warn"} title="스윙(축산·금속) · ADX 상위면 추세 지속도 낮음" value={a ? `축산 샤프 ${a.base.toFixed(2)} → ${Math.max(a.tilt, a.reduce).toFixed(2)}` : "–"} sub={a?.oos ? `처음 보는 시기: 규칙이 나은 비율 ${Math.round(a.oos.secBetter * 100)}% · 평균 ${a.oos.secMinusBase >= 0 ? "+" : ""}${a.oos.secMinusBase.toFixed(2)}` : ""}>
+                두 섹터 모두 ADX가 높으면 그 뒤 추세 지속도가 낮았습니다(주가지수와 같은 방향, &apos;널리&apos;). 같은 자료로 고르고 잰 4단계에서는 축산 규칙이 네 시기 중 {a?.periodsBetter}번 좋아졌지만, 시기 하나를 빼고 고른 규칙은 빼 둔 시기에서 나아지지 않아 참고로 내렸습니다. 금속은 두 검사 모두 차이가 거의 없었습니다.
               </Card>
             );
           })()}
@@ -315,6 +382,7 @@ export default function RegimeResults() {
 
       <RuleBacktest />
       <Robustness />
+      <PerSymbol />
 
       <section className="bg-background border rounded-xl p-4 space-y-3">
         <h2 className="text-lg font-semibold">데이 트레이딩 판정표</h2>

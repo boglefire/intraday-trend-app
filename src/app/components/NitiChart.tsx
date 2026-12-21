@@ -81,7 +81,7 @@ const NitiChart: React.FC<{ data: NitiData[]; asset: string; mode?: "signed" | "
   const profile = profileFor(asset);
   // 판정이 있는 지표가 없는 섹터(에너지·농산·통화·금리)는 아래 패널에 선을 그리지 않습니다(의미 있는 것처럼 보이지 않게).
   const keys = keysFor(profile);
-  // 규칙으로 쓸 수 있는 판단(주가지수·축산 스윙)만 진하게, 나머지는 옅게·가늘게 그립니다.
+  // 규칙으로 쓸 수 있는 판단(지금은 주가지수 스윙)만 진하게, 나머지는 옅게·가늘게 그립니다.
   const rule = swingIsRule(profile);
   const strong = new Set(ruleKeys(profile));
   const [hidden, setHidden] = useState<Record<string, boolean>>({});

@@ -36,6 +36,13 @@ export type Results = {
     null?: Record<"데이" | "스윙", { actual: number; mean: number; p95: number; max: number; p: number; n: number; hist?: number[] }>;
     curves?: { kind: string; scope: string; ym: string[]; base: number[]; tilt: number[] }[];
   };
+  // 5단계(종목별 판정): 시기 하나를 빼고 고른 규칙을 빼 둔 시기에서 잰 결과 등
+  stage5?: {
+    lopo?: { kind: string; group: string; n: number; symBetter: number; symMinusSec: number; secMinusBase: number; secBetter: number }[];
+    persist?: Record<string, { rho: number; p: number; null_mean: number; n: number }>;
+    symbolPasses?: { kind: string; group: string; target: string; ind: string; out: Verdict["out"]; diff: number; same: number; sector_useful: boolean | null }[];
+    null?: Record<string, { actual: number; mean: number; p: number }>;
+  };
 };
 export const RESULTS = results as unknown as Results;
 
@@ -173,7 +180,12 @@ export function keysFor(p: Profile): RegimeKey[] {
 }
 
 // 4단계 운용 규칙 백테스트(비중 조절)로 그 범위의 샤프 비율이 좋아졌는지. helps: 전체와 네 시기 중 세 시기 이상에서 그대로보다 높음.
-export type RuleCheck = { base: number; reduce: number; tilt: number; best: "줄이기" | "기울이기"; periodsBetter: number; helps: boolean };
+// helps: 같은 자료로 고르고 잰 4단계에서 좋아졌고(inSample), 시기 하나를 빼고 고른 규칙이 빼 둔 시기에서도
+// 평균 샤프를 올리고 절반 이상에서 나았을 때(oos)만 true. 처음 보는 시기 결과가 없으면 4단계만 봅니다.
+export type RuleCheck = {
+  base: number; reduce: number; tilt: number; best: "줄이기" | "기울이기"; periodsBetter: number; inSample: boolean;
+  oos: { secBetter: number; secMinusBase: number; n: number } | null; helps: boolean;
+};
 export function ruleCheck(kind: string, scope: string | null): RuleCheck | null {
   const o = RESULTS.stage4?.overlay?.filter((x) => x.kind === kind && x.scope === scope);
   if (!o?.length) return null;
@@ -182,7 +194,11 @@ export function ruleCheck(kind: string, scope: string | null): RuleCheck | null 
   const cnt = (mode: string) => per.filter((p) => sh(mode, p) > sh("그대로", p)).length;
   const best = sh("기울이기", "전체") >= sh("줄이기", "전체") ? "기울이기" : "줄이기";
   const periodsBetter = cnt(best);
-  return { base: sh("그대로", "전체"), reduce: sh("줄이기", "전체"), tilt: sh("기울이기", "전체"), best, periodsBetter, helps: sh(best, "전체") > sh("그대로", "전체") && periodsBetter >= 3 };
+  const inSample = sh(best, "전체") > sh("그대로", "전체") && periodsBetter >= 3;
+  const lo = RESULTS.stage5?.lopo?.find((x) => x.kind === kind && x.group === scope);
+  const oos = lo ? { secBetter: lo.secBetter, secMinusBase: lo.secMinusBase, n: lo.n } : null;
+  const helps = inSample && (!oos || (oos.secMinusBase > 0 && oos.secBetter >= 0.5));
+  return { base: sh("그대로", "전체"), reduce: sh("줄이기", "전체"), tilt: sh("기울이기", "전체"), best, periodsBetter, inSample, oos, helps };
 }
 
 // 그 종목의 판단을 '규칙으로 써도 됨'과 '참고'로 나눕니다. 스윙은 그 섹터의 비중 조절 백테스트가 좋아졌을 때만 규칙용입니다.

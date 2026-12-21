@@ -6372,6 +6372,573 @@
    }
   }
  },
+ "stage5": {
+  "lopo": [
+   {
+    "kind": "데이",
+    "group": "국내",
+    "n": 13,
+    "symBetter": 0.8462,
+    "symMinusSec": 0.2246,
+    "secMinusBase": -0.3965,
+    "secBetter": 0.0
+   },
+   {
+    "kind": "스윙",
+    "group": "금속",
+    "n": 12,
+    "symBetter": 0.3333,
+    "symMinusSec": -0.0223,
+    "secMinusBase": -0.0197,
+    "secBetter": 0.0
+   },
+   {
+    "kind": "스윙",
+    "group": "농산",
+    "n": 20,
+    "symBetter": 0.05,
+    "symMinusSec": -0.0165,
+    "secMinusBase": 0.0,
+    "secBetter": 0.0
+   },
+   {
+    "kind": "스윙",
+    "group": "에너지",
+    "n": 16,
+    "symBetter": 0.125,
+    "symMinusSec": 0.0201,
+    "secMinusBase": -0.0516,
+    "secBetter": 0.0
+   },
+   {
+    "kind": "스윙",
+    "group": "주가지수",
+    "n": 38,
+    "symBetter": 0.4737,
+    "symMinusSec": -0.0106,
+    "secMinusBase": 0.0589,
+    "secBetter": 0.5789
+   },
+   {
+    "kind": "스윙",
+    "group": "축산",
+    "n": 12,
+    "symBetter": 0.0833,
+    "symMinusSec": -0.0178,
+    "secMinusBase": -0.0064,
+    "secBetter": 0.3333
+   },
+   {
+    "kind": "스윙",
+    "group": "코인",
+    "n": 11,
+    "symBetter": 0.7273,
+    "symMinusSec": 0.0486,
+    "secMinusBase": -0.0522,
+    "secBetter": 0.3636
+   },
+   {
+    "kind": "스윙",
+    "group": "통화",
+    "n": 8,
+    "symBetter": 0.0,
+    "symMinusSec": 0.0,
+    "secMinusBase": 0.0,
+    "secBetter": 0.0
+   }
+  ],
+  "persist": {
+   "전체": {
+    "rho": -0.0271,
+    "p": 0.659,
+    "null_mean": 0.0003,
+    "n": 455
+   },
+   "스윙": {
+    "rho": 0.0085,
+    "p": 0.448,
+    "null_mean": -0.0013,
+    "n": 392
+   },
+   "데이 국내": {
+    "rho": -0.2173,
+    "p": 0.818,
+    "null_mean": -0.0015,
+    "n": 63
+   },
+   "스윙 금속": {
+    "rho": 0.0244,
+    "p": 0.672,
+    "null_mean": 0.0012,
+    "n": 42
+   },
+   "스윙 농산": {
+    "rho": 0.0525,
+    "p": 0.417,
+    "null_mean": 0.0055,
+    "n": 70
+   },
+   "스윙 에너지": {
+    "rho": -0.1766,
+    "p": 0.859,
+    "null_mean": -0.0001,
+    "n": 56
+   },
+   "스윙 주가지수": {
+    "rho": 0.1782,
+    "p": 0.124,
+    "null_mean": 0.0028,
+    "n": 126
+   },
+   "스윙 축산": {
+    "rho": -0.0907,
+    "p": 0.823,
+    "null_mean": -0.0018,
+    "n": 42
+   },
+   "스윙 코인": {
+    "rho": -0.1511,
+    "p": 1.0,
+    "null_mean": -0.0039,
+    "n": 28
+   },
+   "스윙 통화": {
+    "rho": 0.1491,
+    "p": 0.527,
+    "null_mean": 0.008,
+    "n": 28
+   }
+  },
+  "symbolPasses": [
+   {
+    "kind": "스윙",
+    "group": "주가지수",
+    "target": "코스피200",
+    "ind": "er",
+    "out": "S1",
+    "diff": -0.6635,
+    "same": 3,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "주가지수",
+    "target": "코스피200",
+    "ind": "adx",
+    "out": "S1",
+    "diff": -0.8719,
+    "same": 3,
+    "sector_useful": true
+   },
+   {
+    "kind": "스윙",
+    "group": "주가지수",
+    "target": "코스피200",
+    "ind": "adx",
+    "out": "S2",
+    "diff": -0.0574,
+    "same": 4,
+    "sector_useful": true
+   },
+   {
+    "kind": "스윙",
+    "group": "주가지수",
+    "target": "코스피200",
+    "ind": "ac60",
+    "out": "S2",
+    "diff": -0.041,
+    "same": 4,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "주가지수",
+    "target": "ES",
+    "ind": "niti_ma",
+    "out": "S1",
+    "diff": 0.7925,
+    "same": 3,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "주가지수",
+    "target": "ES",
+    "ind": "vol_ratio",
+    "out": "S1",
+    "diff": 1.2062,
+    "same": 4,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "주가지수",
+    "target": "NQ",
+    "ind": "adx",
+    "out": "S2",
+    "diff": -0.0495,
+    "same": 4,
+    "sector_useful": true
+   },
+   {
+    "kind": "스윙",
+    "group": "주가지수",
+    "target": "YM",
+    "ind": "niti_ma",
+    "out": "S1",
+    "diff": 0.593,
+    "same": 3,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "주가지수",
+    "target": "YM",
+    "ind": "vol_ratio",
+    "out": "S1",
+    "diff": 1.0057,
+    "same": 4,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "주가지수",
+    "target": "HSI",
+    "ind": "er",
+    "out": "S2",
+    "diff": -0.0314,
+    "same": 4,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "주가지수",
+    "target": "HSI",
+    "ind": "vol_ratio",
+    "out": "S2",
+    "diff": -0.039,
+    "same": 4,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "주가지수",
+    "target": "HSI",
+    "ind": "adx",
+    "out": "S1",
+    "diff": -0.8394,
+    "same": 4,
+    "sector_useful": true
+   },
+   {
+    "kind": "스윙",
+    "group": "주가지수",
+    "target": "HSI",
+    "ind": "adx",
+    "out": "S2",
+    "diff": -0.0537,
+    "same": 4,
+    "sector_useful": true
+   },
+   {
+    "kind": "스윙",
+    "group": "주가지수",
+    "target": "NK",
+    "ind": "ac60",
+    "out": "S1",
+    "diff": -1.231,
+    "same": 4,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "에너지",
+    "target": "CL",
+    "ind": "er",
+    "out": "S2",
+    "diff": -0.027,
+    "same": 4,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "금속",
+    "target": "GC",
+    "ind": "niti_ma",
+    "out": "S2",
+    "diff": -0.0493,
+    "same": 3,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "금속",
+    "target": "GC",
+    "ind": "vol_ratio",
+    "out": "S1",
+    "diff": -0.9013,
+    "same": 3,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "금속",
+    "target": "GC",
+    "ind": "vol_ratio",
+    "out": "S2",
+    "diff": -0.0603,
+    "same": 3,
+    "sector_useful": true
+   },
+   {
+    "kind": "스윙",
+    "group": "금속",
+    "target": "GC",
+    "ind": "adx",
+    "out": "S2",
+    "diff": -0.0468,
+    "same": 4,
+    "sector_useful": true
+   },
+   {
+    "kind": "스윙",
+    "group": "금속",
+    "target": "GC",
+    "ind": "trend_frac",
+    "out": "S2",
+    "diff": -0.0345,
+    "same": 3,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "금속",
+    "target": "HG",
+    "ind": "chop_frac",
+    "out": "S2",
+    "diff": -0.0448,
+    "same": 3,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "축산",
+    "target": "GF",
+    "ind": "chop_frac",
+    "out": "S1",
+    "diff": 0.8822,
+    "same": 4,
+    "sector_useful": true
+   },
+   {
+    "kind": "스윙",
+    "group": "축산",
+    "target": "HE",
+    "ind": "adx",
+    "out": "S2",
+    "diff": -0.0365,
+    "same": 3,
+    "sector_useful": true
+   },
+   {
+    "kind": "스윙",
+    "group": "코인",
+    "target": "BTC",
+    "ind": "niti_ma",
+    "out": "S2",
+    "diff": -0.0867,
+    "same": 4,
+    "sector_useful": true
+   },
+   {
+    "kind": "스윙",
+    "group": "코인",
+    "target": "BTC",
+    "ind": "er",
+    "out": "S2",
+    "diff": -0.04,
+    "same": 3,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "코인",
+    "target": "BTC",
+    "ind": "adx",
+    "out": "S2",
+    "diff": -0.0827,
+    "same": 3,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "코인",
+    "target": "BTC",
+    "ind": "trend_frac",
+    "out": "S2",
+    "diff": -0.0602,
+    "same": 4,
+    "sector_useful": false
+   },
+   {
+    "kind": "스윙",
+    "group": "코인",
+    "target": "ETH",
+    "ind": "niti_ma",
+    "out": "S1",
+    "diff": -1.77,
+    "same": 3,
+    "sector_useful": true
+   },
+   {
+    "kind": "스윙",
+    "group": "코인",
+    "target": "ETH",
+    "ind": "niti_ma",
+    "out": "S2",
+    "diff": -0.0667,
+    "same": 3,
+    "sector_useful": true
+   },
+   {
+    "kind": "데이",
+    "group": "국내",
+    "target": "코스피200",
+    "ind": "er",
+    "out": "D2",
+    "diff": 0.0154,
+    "same": 4,
+    "sector_useful": true
+   },
+   {
+    "kind": "데이",
+    "group": "국내",
+    "target": "미국달러",
+    "ind": "niti_ma",
+    "out": "D2",
+    "diff": 0.01,
+    "same": 4,
+    "sector_useful": true
+   },
+   {
+    "kind": "데이",
+    "group": "국내",
+    "target": "미국달러",
+    "ind": "er",
+    "out": "D2",
+    "diff": 0.0111,
+    "same": 3,
+    "sector_useful": true
+   },
+   {
+    "kind": "데이",
+    "group": "국내",
+    "target": "미국달러",
+    "ind": "er",
+    "out": "D3",
+    "diff": 0.035,
+    "same": 4,
+    "sector_useful": true
+   },
+   {
+    "kind": "데이",
+    "group": "국내",
+    "target": "미국달러",
+    "ind": "ac60",
+    "out": "D2",
+    "diff": 0.0115,
+    "same": 4,
+    "sector_useful": false
+   },
+   {
+    "kind": "데이",
+    "group": "국내",
+    "target": "미국달러",
+    "ind": "chop_frac",
+    "out": "D2",
+    "diff": 0.0131,
+    "same": 4,
+    "sector_useful": false
+   },
+   {
+    "kind": "데이",
+    "group": "국내",
+    "target": "10년국채",
+    "ind": "er",
+    "out": "D3",
+    "diff": 0.0289,
+    "same": 3,
+    "sector_useful": true
+   },
+   {
+    "kind": "데이",
+    "group": "미국",
+    "target": "IDX-NDX",
+    "ind": "niti_ma",
+    "out": "D2",
+    "diff": 0.0143,
+    "same": 4,
+    "sector_useful": true
+   }
+  ],
+  "null": {
+   "전체": {
+    "actual": 37,
+    "mean": 7.985,
+    "p": 0.0
+   },
+   "스윙 농산": {
+    "actual": 0,
+    "mean": 1.175,
+    "p": 1.0
+   },
+   "스윙 금리": {
+    "actual": 0,
+    "mean": 0.305,
+    "p": 1.0
+   },
+   "스윙 금속": {
+    "actual": 6,
+    "mean": 0.585,
+    "p": 0.0
+   },
+   "스윙 통화": {
+    "actual": 0,
+    "mean": 0.465,
+    "p": 1.0
+   },
+   "스윙 에너지": {
+    "actual": 1,
+    "mean": 0.825,
+    "p": 0.51
+   },
+   "스윙 코인": {
+    "actual": 6,
+    "mean": 0.505,
+    "p": 0.0
+   },
+   "데이 국내": {
+    "actual": 7,
+    "mean": 1.145,
+    "p": 0.01
+   },
+   "스윙 주가지수": {
+    "actual": 14,
+    "mean": 2.055,
+    "p": 0.0
+   },
+   "데이 미국": {
+    "actual": 1,
+    "mean": 0.39,
+    "p": 0.295
+   },
+   "스윙 축산": {
+    "actual": 2,
+    "mean": 0.535,
+    "p": 0.14
+   }
+  }
+ },
  "generated": "2026-12-21",
  "periods": [
   "2001–2007",
@@ -11685,17 +12252,25 @@
    }
   },
   "스윙": {
-   "축산": {
-    "S1": 0.2225,
-    "S2": 0.2272
-   },
-   "주가지수": {
-    "S1": 0.1798,
-    "S2": 0.2356
-   },
    "코인": {
     "S1": 1.2512,
     "S2": 0.2743
+   },
+   "금속": {
+    "S1": 0.2865,
+    "S2": 0.2362
+   },
+   "에너지": {
+    "S1": -0.0478,
+    "S2": 0.2289
+   },
+   "금리": {
+    "S1": 0.287,
+    "S2": 0.2329
+   },
+   "축산": {
+    "S1": 0.2225,
+    "S2": 0.2272
    },
    "통화": {
     "S1": 0.157,
@@ -11705,17 +12280,9 @@
     "S1": 0.1087,
     "S2": 0.2299
    },
-   "금리": {
-    "S1": 0.287,
-    "S2": 0.2329
-   },
-   "금속": {
-    "S1": 0.2865,
-    "S2": 0.2362
-   },
-   "에너지": {
-    "S1": -0.0478,
-    "S2": 0.2289
+   "주가지수": {
+    "S1": 0.1798,
+    "S2": 0.2356
    }
   }
  },
