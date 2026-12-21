@@ -3,14 +3,16 @@
 //   { "2001": { "YYYYMMDD": [시가, 고가, 저가, 종가] }, "2203": {...} }  (2001 코스피200, 2203 코스닥150)
 // - 선물: 예스트레이더 연결선물 일봉 .scd를 YesWorkbench로 바꾼 CSV 폴더
 //   (yesworkbench-cli export-chart <.scd> <이름.csv> --invalid-rows separate; 이름은 아래 FUT의 값)
-// 실행: npx tsx scripts/kr_backfill_build.ts <지수 JSON> <선물 CSV 폴더> <키 파일(base64 32바이트)>
+// - KRX 채움: 예스트레이더 파일이 빈 구간을 KRX fut_bydd_trd 근월물(만기가 가장 가까운, 거래 있는 주간 월물)로 채운 JSON
+//   {종목 id: {YYYY-MM-DD: [시, 고, 저, 종]}}. 예스 파일에 이미 있는 날은 덮어쓰지 않습니다.
+// 실행: npx tsx scripts/kr_backfill_build.ts <지수 JSON> <선물 CSV 폴더> <키 파일(base64 32바이트)> [KRX 채움 JSON]
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { sealBackfill, openBackfill, BACKFILL_LAST_YEAR, type Backfill } from "../src/lib/backfill";
 import { SYMBOLS, firstYear } from "../src/lib/symbols";
 import type { Bar } from "../src/lib/bars";
 
-const [indexJson, futDir, keyFile] = process.argv.slice(2);
+const [indexJson, futDir, keyFile, krxFillJson] = process.argv.slice(2);
 const key = Buffer.from(readFileSync(keyFile, "utf8").trim(), "base64");
 if (key.length !== 32) throw new Error("key must be 32 bytes");
 const out: Backfill = {};
@@ -57,6 +59,12 @@ for (const [id, { file, step }] of Object.entries(FUT)) {
   const [t, o, h, l, c] = ["Time", "Open", "High", "Low", "Close"].map(col);
   const fix = (v: string) => (step ? Math.round(Number(v) / step) * step : Number(v));
   const bars = lines.slice(1).map(parseCsv).map((r) => ({ date: r[t].slice(0, 10), open: fix(r[o]), high: fix(r[h]), low: fix(r[l]), close: fix(r[c]) }));
+  // 미국달러: 예스 파일이 2011-07-15~2013-10-24에 비어 있어 KRX 근월물로 채움(앞뒤 겹치는 59일 4가지 가격 모두 같음).
+  const fill: Record<string, [number, number, number, number]> = krxFillJson ? (JSON.parse(readFileSync(krxFillJson, "utf8"))[id] ?? {}) : {};
+  const have = new Set(bars.map((x) => x.date));
+  for (const [date, [fo, fh, fl, fc]] of Object.entries(fill)) {
+    if (!have.has(date)) bars.push({ date, open: fo, high: fh, low: fl, close: fc });
+  }
   for (const p of PATCH.filter((x) => x.id === id)) {
     if (bars.some((x) => x.date === p.bar.date)) throw new Error(`${id} ${p.bar.date}: 보정할 날이 이미 있음`);
     bars.push(p.bar);

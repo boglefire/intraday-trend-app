@@ -22,7 +22,7 @@ export const SYMBOLS: SymbolSpec[] = [
   { id: "코스피200", since: 1998, label: "코스피200", group: "국내 선물", source: "datagokr", like: "코스피200 F", prefix: "코스피200 F" },
   { id: "미니코스피200", since: 2015, label: "미니코스피200", group: "국내 선물", source: "datagokr", like: "미니코스피 F", prefix: "미니코스피 F" },
   { id: "코스닥150", since: 2016, label: "코스닥150", group: "국내 선물", source: "datagokr", like: "코스닥150 F", prefix: "코스닥150 F" },
-  { id: "미국달러", since: 2014, label: "미국달러", group: "국내 선물", source: "datagokr", like: "미국달러 F", prefix: "미국달러 F" },
+  { id: "미국달러", since: 1999, label: "미국달러", group: "국내 선물", source: "datagokr", like: "미국달러 F", prefix: "미국달러 F" },
   // 실제 종목명은 "10년국채   F 202703"처럼 공백이 여러 개라 검색어는 이름만 씁니다.
   { id: "10년국채", since: 2010, label: "10년국채", group: "국내 선물", source: "datagokr", like: "10년국채", prefix: "10년국채 F" },
 
