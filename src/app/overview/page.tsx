@@ -7,8 +7,9 @@ import { SYMBOLS } from "@/lib/symbols";
 import { IND_LABEL, profileFor } from "@/lib/regimeRules";
 import { summarize, SECTOR_ORDER, type OverviewPoint, type OverviewRow } from "@/lib/overview";
 import type { RegimeKey } from "@/lib/regime";
+import { scaleStates, scaleScore, SCALE_STATE_LABEL, type ScaleState } from "@/lib/scaleup";
 
-const SERIES_VERSION = "5"; // 차트 화면(page.tsx)과 같은 값
+const SERIES_VERSION = "6"; // 차트 화면(page.tsx)과 같은 값
 const CONCURRENCY = 5;
 const KEY_LABEL: Record<RegimeKey, string> = {
   niti: IND_LABEL.niti_ma, er: IND_LABEL.er, volRatio: IND_LABEL.vol_ratio, adx: IND_LABEL.adx,
@@ -17,6 +18,88 @@ const KEY_LABEL: Record<RegimeKey, string> = {
 
 type Cell = { status: "wait" | "ok" | "err" | "short"; row?: OverviewRow; err?: string };
 type Filter = "전체" | "규칙만" | "과열" | "유리";
+
+
+// 잔고 반영 참고(분석 6단계): 코인 계좌 손익 곡선 흉내(BTC·ETH·SOL·BNB 5일 채널 돌파 평균)의 지금 상태.
+const COIN_ACCOUNT = ["KRW-BTC", "KRW-ETH", "KRW-SOL", "BNBUSDT"];
+type SP = { time: string; rg: { sd: number | null; r: Record<RegimeKey, number | null> } | null };
+type ScaleView = { date: string; score: number; lines: ReturnType<typeof scaleScore>["lines"] } | { error: string } | null;
+
+function useCoinScale(stamp: number): ScaleView {
+  const [v, setV] = useState<ScaleView>(null);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setV(null);
+    const end = format(new Date(), "yyyy-MM-dd");
+    const start = format(sub(new Date(), { years: 3 }), "yyyy-MM-dd");
+    Promise.all(COIN_ACCOUNT.map((id) => {
+      const q = new URLSearchParams({ asset: id, startDate: start, endDate: end, maPeriod: "20", v: SERIES_VERSION });
+      return fetch(`/api/krx?${q}`, { signal: ctrl.signal }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${id} ${r.status}`)))).then((j) => j.points as SP[]);
+    })).then((all) => {
+      const by = new Map<string, { sd: number[]; vol: number[]; adx: number[]; er: number[] }>();
+      for (const pts of all) for (const p of pts) {
+        if (!p.rg) continue;
+        const e = by.get(p.time) ?? { sd: [], vol: [], adx: [], er: [] };
+        if (p.rg.sd !== null) e.sd.push(p.rg.sd);
+        if (p.rg.r.volRatio !== null) e.vol.push(p.rg.r.volRatio);
+        if (p.rg.r.adx !== null) e.adx.push(p.rg.r.adx);
+        if (p.rg.r.er !== null) e.er.push(p.rg.r.er);
+        by.set(p.time, e);
+      }
+      const dates = Array.from(by.keys()).sort();
+      const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+      const rows = dates.map((d) => by.get(d)!);
+      const t = scaleStates(rows.map((r) => mean(r.sd)), { m_vol: rows.map((r) => mean(r.vol)), m_adx: rows.map((r) => mean(r.adx)), m_er: rows.map((r) => mean(r.er)) });
+      const i = dates.length - 1;
+      const last = Object.fromEntries(Object.entries(t).map(([k, xs]) => [k, xs[i]])) as Record<ScaleState, 0 | 1 | 2 | null>;
+      const { score, lines } = scaleScore("코인 계좌", last);
+      setV({ date: dates[i], score, lines });
+    }).catch((e) => { if (!ctrl.signal.aborted) setV({ error: e instanceof Error ? e.message : String(e) }); });
+    return () => ctrl.abort();
+  }, [stamp]);
+  return v;
+}
+
+const TER_WORD = ["하위 1/3", "가운데", "상위 1/3"];
+function ScaleCard({ v }: { v: ScaleView }) {
+  return (
+    <section className="rounded-xl border bg-background p-3 text-xs space-y-2">
+      <div className="flex flex-wrap items-baseline gap-2">
+        <h2 className="text-sm font-semibold">잔고 반영 참고 (계좌 단위)</h2>
+        <span className="text-muted-foreground">번 돈·잃은 돈을 지금 잔고에 반영하면 그 뒤가 좋았던 때인지 · 일봉 흉내 손익 기준이라 실제 시스템과 다를 수 있음</span>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-3">
+        <div className="rounded-lg border border-l-4 border-l-slate-400 p-2.5 sm:col-span-2">
+          <div className="font-semibold text-sm">코인 계좌</div>
+          {!v ? <p className="text-muted-foreground mt-1">계산 중… (BTC·ETH·SOL·BNB 3년 자료)</p>
+            : "error" in v ? <p className="text-destructive mt-1">받지 못함: {v.error}</p>
+            : (
+              <>
+                <p className={`mt-1 text-sm font-semibold ${v.score > 0 ? "text-emerald-800" : v.score < 0 ? "text-amber-800" : ""}`}>
+                  {v.score > 0 ? "그 뒤가 좋았던 상태 — 늘려 반영하기 좋고, 줄여 반영은 서두르지 않는 쪽"
+                    : v.score < 0 ? "그 뒤가 덜 좋았던 상태 — 늘려 반영은 미루고, 줄여 반영은 해도 되는 쪽"
+                    : "뚜렷하지 않음 — 평소대로"}
+                </p>
+                <p className="text-muted-foreground">{v.date} 기준 · 판정 {v.lines.length}개의 방향 합 {v.score > 0 ? "+" : ""}{v.score}</p>
+                <ul className="mt-1 grid gap-x-4 sm:grid-cols-2">
+                  {v.lines.map((l, i) => (
+                    <li key={i} className={l.dir > 0 ? "text-emerald-700" : l.dir < 0 ? "text-amber-700" : "text-muted-foreground"}>
+                      {SCALE_STATE_LABEL[l.v.state]}: {l.ter === null ? "–" : TER_WORD[l.ter]} → 그 뒤 {l.v.out === "F20" ? "20일 손익" : l.v.out === "F60" ? "60일 손익" : "60일 낙폭"} {l.dir > 0 ? "좋았던 쪽" : l.dir < 0 ? "덜 좋았던 쪽" : "보통"}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-1 text-muted-foreground">처음 보는 시기에서 이 판단대로 늘리기·줄이기를 미루면 매월 그대로 반영할 때보다 수익/낙폭 비율이 네 시기 모두 나았지만, 차이는 최대 낙폭 1%p 안팎으로 작습니다.</p>
+              </>
+            )}
+        </div>
+        <div className="rounded-lg border border-l-4 border-l-slate-200 p-2.5 text-muted-foreground">
+          <div className="font-semibold text-sm text-foreground">국내 선물 · 해외 선물 계좌</div>
+          <p className="mt-1">근거 없음 — 평소 방식대로. 계좌 단위로 처음 보는 시기까지 버틴 상태 판정이 없었습니다.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function SwingChip({ r }: { r: OverviewRow }) {
   const base = "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs whitespace-nowrap";
@@ -80,6 +163,7 @@ export default function Overview() {
   const [cells, setCells] = useState<Record<string, Cell>>(() => Object.fromEntries(SYMBOLS.map((s) => [s.id, { status: "wait" }])));
   const [filter, setFilter] = useState<Filter>("전체");
   const [stamp, setStamp] = useState(0);
+  const scale = useCoinScale(stamp);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -174,6 +258,8 @@ export default function Overview() {
             {summary.day.up.length > 0 && <p className="mt-1 text-muted-foreground">다음 1주일쯤 추세일·휩쏘가 많아질 쪽: {names(summary.day.up)}</p>}
           </div>
         </section>
+
+        <ScaleCard v={scale} />
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {(["전체", "규칙만", "과열", "유리"] as Filter[]).map((f) => (

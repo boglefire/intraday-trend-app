@@ -190,7 +190,7 @@ function RegimeCheck({ data, asset }: { data: NitiData[]; asset: string }) {
   );
 }
 
-const SERIES_VERSION = "5";
+const SERIES_VERSION = "6";
 
 // 차트 위 범례 견본
 function Swatch({ kind, color, children }: { kind: "box" | "line" | "dash"; color: string; children: React.ReactNode }) {

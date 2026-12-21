@@ -215,6 +215,64 @@ function PerSymbol() {
   );
 }
 
+// 6단계: 잔고를 늘려(줄여) 반영하기 좋은 때(계좌 단위).
+function ScaleUp() {
+  const s = (RESULTS as unknown as { stage6?: { verdicts?: { unit: string; state: string; out: string; diff: number; same: number; useful: boolean; low: number | null; mid: number | null; high: number | null }[];
+    policy?: { account: string; pnl: string; mode: string; better: number; n: number; dcagr: number; dmdd: number }[]; null?: { actual: number; mean: number; p95: number; n: number; p: number } } }).stage6;
+  if (!s?.verdicts?.length) return null;
+  const SL: Record<string, string> = { ret20: "최근 20일 손익", ret60: "최근 60일 손익", dd: "고점 대비 위치(위 = 고점 근처)", ma_gap: "손익 곡선 − 100일 평균", m_vol: "시장 변동성 수준", m_adx: "시장 ADX", m_er: "시장 효율비" };
+  const OL: Record<string, string> = { F20: "그 뒤 20일 손익", F60: "그 뒤 60일 손익", DD60: "그 뒤 60일 최대 낙폭" };
+  const acc = s.verdicts.filter((v) => v.useful && v.unit.endsWith("계좌"));
+  const f = (x: number | null) => (x === null ? "–" : `${x >= 0 ? "+" : ""}${x.toFixed(2)}`);
+  const ML: Record<string, string> = { b: "늘 때 좋은 상태만", c: "줄 때 나쁜 상태만", d: "둘 다" };
+  return (
+    <section className="bg-background border rounded-xl p-4 space-y-2">
+      <h2 className="text-lg font-semibold">잔고를 늘려(줄여) 반영하기 좋은 때</h2>
+      <p className="text-xs text-muted-foreground">
+        계좌(국내 선물·해외 선물·코인)마다 일봉으로 흉내 낸 매매(장중 돌파·5일 채널 돌파)의 손익 곡선을 만들고, 그날까지의 상태가 그 뒤 20·60일 손익과 낙폭을 가른 적이 있는지 봤습니다. 그 뒤가 좋았던 상태는 &apos;늘려 반영하기 좋고 줄이기는 서두르지 않을 때&apos;, 덜 좋았던 상태는 그 반대로 읽습니다. 계좌 손익 자료가 아니라 흉내 낸 손익이라 실제 시스템과 다를 수 있습니다.
+      </p>
+      <ul className="list-disc pl-5 text-xs space-y-1 leading-relaxed">
+        <li><b>코인 계좌만 뚜렷했습니다.</b> 최근에 많이 벌었거나 손익 곡선이 고점 근처·100일 평균보다 많이 위일 때 그 뒤 손익이 낮았고, 많이 잃어 고점에서 멀어졌을 때 그 뒤 손익이 높았습니다(네 시기 모두 같은 방향). 그 뒤 손익은 모든 상태에서 플러스여서 &apos;덜 좋았다&apos;는 뜻입니다.</li>
+        <li><b>국내 선물·해외 선물 계좌는 근거가 없습니다.</b> 계좌 단위로 처음 보는 시기까지 버틴 판정이 없었습니다.</li>
+        {s.null && <li>우연 점검: 통과 {s.null.actual}개, 우연이면 평균 {s.null.mean.toFixed(1)}개({s.null.n}번 중 실제만큼 나온 비율 {Math.round(s.null.p * 100)}%).</li>}
+      </ul>
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead className="bg-muted/60 text-muted-foreground"><tr><th className="text-left p-2">계좌</th><th className="text-left p-2">상태</th><th className="text-left p-2">결과</th><th className="p-2">하위 1/3</th><th className="p-2">가운데</th><th className="p-2">상위 1/3</th><th className="p-2">네 시기</th></tr></thead>
+          <tbody>
+            {acc.map((v, i) => (
+              <tr key={i} className="border-t">
+                <td className="p-2 whitespace-nowrap">{v.unit}</td><td className="p-2 whitespace-nowrap">{SL[v.state] ?? v.state}</td><td className="p-2 whitespace-nowrap">{OL[v.out] ?? v.out}</td>
+                <td className="p-2 text-center tabular-nums">{f(v.low)}</td><td className="p-2 text-center tabular-nums">{f(v.mid)}</td><td className="p-2 text-center tabular-nums">{f(v.high)}</td><td className="p-2 text-center">{v.same}/4</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-[11px] text-muted-foreground">손익 단위: 종목 평균 ATR을 계좌 안 시스템마다 흔들림 1로 맞춰 더한 값.</p>
+      {!!s.policy?.length && (
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead className="bg-muted/60 text-muted-foreground"><tr><th className="text-left p-2">계좌 (샤프 0.5로 맞춘 손익)</th>{["b", "c", "d"].map((m) => <th key={m} className="p-2">{ML[m]}</th>)}</tr></thead>
+            <tbody>
+              {["국내 계좌", "해외 계좌", "코인 계좌"].map((a) => (
+                <tr key={a} className="border-t">
+                  <td className="p-2 whitespace-nowrap">{a}</td>
+                  {["b", "c", "d"].map((m) => {
+                    const x = s.policy!.find((p) => p.account === a && p.mode === m && p.pnl === "샤프 0.5로 맞춤");
+                    return <td key={m} className="p-2 text-center tabular-nums">{x ? `${x.better}/${x.n} · 연 ${(x.dcagr * 100).toFixed(1)}%p · 낙폭 ${(x.dmdd * 100).toFixed(1)}%p` : "–"}</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-1 text-[11px] text-muted-foreground">처음 보는 시기(시기 하나를 빼고 고른 판정으로 그 시기를 잼)에서 매월 그대로 반영할 때보다 수익/낙폭 비율이 나았던 시기 수, 평균 연 수익률·최대 낙폭 차이. 판정이 하나도 남지 않은 시기는 매월 그대로와 같게 둡니다.</p>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Robustness() {
   const r = RESULTS.stage4?.robust;
   if (!r?.length) return null;
@@ -383,6 +441,7 @@ export default function RegimeResults() {
       <RuleBacktest />
       <Robustness />
       <PerSymbol />
+      <ScaleUp />
 
       <section className="bg-background border rounded-xl p-4 space-y-3">
         <h2 className="text-lg font-semibold">데이 트레이딩 판정표</h2>

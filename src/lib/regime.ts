@@ -150,7 +150,8 @@ export function rollAdjust(bars: Bar[], k = 2): { bars: Bar[]; hits: number } {
 // 스윙 결과 S1(regime/outcomes.py channel_sar_pnl과 같음): 직전 5일 고가 돌파 매수·저가 돌파 매도로 뒤집는 매매의
 // 날마다 손익(전날 ATR(20) 단위, 뒤집을 때 0.03 ATR 비용, ATR의 4배 넘는 갭은 0으로)을 다음 20일 동안 더한 값.
 // 그날 뒤의 자료로 만든 값이라 '지난 기간에 맞았는지' 확인하는 데만 씁니다.
-export function channelS1Forward(bars: Bar[], h = 20, n = 5, rollAtr = 4, cost = 0.03): (number | null)[] {
+// 5일 채널 돌파(늘 들고 있는 반대 매매)의 날마다 손익(ATR 단위). 분석의 s1_daily와 같습니다.
+export function channelDaily(bars: Bar[], n = 5, rollAtr = 4, cost = 0.03): (number | null)[] {
   const a = atr(bars, 20);
   const m = bars.length;
   const pnl: Num[] = new Array(m).fill(null);
@@ -174,6 +175,11 @@ export function channelS1Forward(bars: Bar[], h = 20, n = 5, rollAtr = 4, cost =
     if (ok(ai) && ai) pnl[i] = raw / ai - (next !== pos ? cost : 0);
     pos = next;
   }
-  const sums = rolling(pnl, h, "sum");
+  return pnl;
+}
+// 그날부터 다음 h일의 5일 채널 돌파 손익 합(ATR). 그날 뒤 자료로 만든 값이라 지난 기간 확인용입니다.
+export function channelS1Forward(bars: Bar[], h = 20, n = 5, rollAtr = 4, cost = 0.03): (number | null)[] {
+  const m = bars.length;
+  const sums = rolling(channelDaily(bars, n, rollAtr, cost), h, "sum");
   return bars.map((_, i) => (i + h < m ? sums[i + h] : null));
 }
