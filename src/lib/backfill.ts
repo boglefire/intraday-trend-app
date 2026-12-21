@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
@@ -59,4 +59,11 @@ export function backfillVersion(read: () => Buffer = () => readFileSync(FILE)): 
 }
 export function currentBackfillVersion(): string {
   return (version ??= backfillVersion());
+}
+
+// 원시 시세 내보내기(/api/bars)는 BACKFILL_KEY를 아는 쪽만 씁니다. 키 자체 대신 키의 SHA-256(hex)을 보냅니다.
+export function exportAllowed(proof: string | null, key: Buffer): boolean {
+  if (!proof || !/^[0-9a-f]{64}$/.test(proof)) return false;
+  const want = createHash("sha256").update(key).digest();
+  return timingSafeEqual(Buffer.from(proof, "hex"), want);
 }
