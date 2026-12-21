@@ -50,3 +50,15 @@ test("sentences use the right Korean particle after each outcome name", async ()
   assert.ok(!lines.swing.some((l) => /손익가|비율가|지속도이 /.test(l.text)));
   assert.ok(Object.values(OUT_LABEL).length === 5);
 });
+
+test("rule vs reference: equities and livestock swing are rules, metals/coins/day are reference", async () => {
+  const { swingIsRule, ruleKeys } = await import("../src/lib/regimeRules");
+  assert.equal(swingIsRule(profileFor("MES")), true);
+  assert.equal(swingIsRule(profileFor("IDX-NDX")), true);
+  assert.equal(swingIsRule(profileFor("LE")), true);
+  assert.equal(swingIsRule(profileFor("MGC")), false);
+  assert.equal(swingIsRule(profileFor("KRW-BTC")), false);
+  assert.equal(swingIsRule(profileFor("MCL")), false);
+  assert.deepEqual(ruleKeys(profileFor("MES")), ["adx"]);
+  assert.deepEqual(ruleKeys(profileFor("KRW-BTC")), []);
+});

@@ -9,7 +9,7 @@ import type { NitiData, Series } from "@/lib/krx";
 import { SYMBOLS, findSymbol, firstYear, EARLIEST_YEAR, type Group } from "@/lib/symbols";
 import { PRESETS, PRESET_GROUPS, DEFAULT_PRESET, type NitiMode, type Preset } from "@/lib/presets";
 import type { NitiBasis } from "@/lib/niti";
-import { profileFor, readToday, daySignals, persistFor, swingSide, ruleCheck, IND_LABEL, type RuleCheck } from "@/lib/regimeRules";
+import { profileFor, readToday, daySignals, persistFor, swingSide, ruleCheck, swingIsRule, IND_LABEL, type RuleCheck } from "@/lib/regimeRules";
 
 const BASIS_LABEL: Record<NitiBasis, string> = {
   original: "기본 몸통(÷ATR)",
@@ -207,23 +207,26 @@ function RegimeStatus({ data, asset }: { data: NitiData[]; asset: string }) {
   const read = readToday(p, last.rg.t);
   const side = swingSide(p, last);
   const ds = p.day ? daySignals(p, last.rg.t) : 0;
+  const rule = swingIsRule(p);
+  // 규칙으로 쓸 수 없는 판단은 회색 점선 테두리에 '참고'를 붙입니다.
+  const ref = "border-dashed bg-background text-muted-foreground font-normal";
   const swingChip = !p.sector
     ? { text: "섹터 정보 없음", cls: "bg-muted text-muted-foreground" }
     : !p.swing.length
       ? { text: `스윙: ${p.sector} 섹터는 검증을 통과한 국면 지표 없음`, cls: "bg-muted text-muted-foreground" }
       : side === 1
-        ? { text: "스윙: 추세 추종에 유리했던 국면", cls: "border-emerald-300 bg-emerald-50 text-emerald-800" }
+        ? rule ? { text: "스윙: 추세 추종에 유리했던 국면", cls: "border-emerald-300 bg-emerald-50 text-emerald-800" } : { text: "참고 · 스윙: 추세 추종에 유리했던 쪽", cls: ref }
         : side === -1
-          ? { text: "스윙: 추세 과열 — 그 뒤 추종이 약했던 국면", cls: "border-amber-300 bg-amber-50 text-amber-800" }
+          ? rule ? { text: "스윙: 추세 과열 — 비중을 줄이는 쪽", cls: "border-amber-300 bg-amber-50 text-amber-800" } : { text: "참고 · 스윙: 추세 과열 쪽", cls: ref }
           : side === 0
             ? { text: "스윙: 뚜렷한 차이 없던 국면", cls: "bg-muted text-muted-foreground" }
             : { text: "스윙: 판단 전", cls: "bg-muted text-muted-foreground" };
   const dayChip = p.day
     ? ds > 0
-      ? { text: "데이: 추세일이 조금 많았던 국면", cls: "border-rose-300 bg-rose-50 text-rose-800" }
+      ? { text: "참고 · 데이: 다음 1주일쯤 추세일·휩쏘가 많아질 쪽", cls: ref }
       : ds < 0
-        ? { text: "데이: 추세일이 조금 적었던 국면", cls: "border-sky-300 bg-sky-50 text-sky-800" }
-        : { text: "데이: 보통", cls: "bg-muted text-muted-foreground" }
+        ? { text: "참고 · 데이: 움직임이 잦아들 쪽", cls: ref }
+        : { text: "참고 · 데이: 보통", cls: ref }
     : null;
   const pers = [
     ...p.swing.map((v) => [v.ind, persistFor("스윙", v.scope, v.ind)] as const),
@@ -667,6 +670,7 @@ export default function Home() {
             <ul className="mt-2 space-y-1.5 text-muted-foreground leading-relaxed">
               <li><strong className="text-foreground">지표 이름</strong>: <b>몸통 크기</b>(예전 이름 NITI) = 최근 20일 동안 하루 몸통 |종가−시가|를 ATR로 나눈 값의 평균. <b>효율비</b> = |20일 종가 변화| ÷ 날마다 종가 변화의 합(0~1). <b>ADX</b> = 14일 방향성 추세 지수. <b>변동성 수준</b> = ATR 20일 ÷ ATR 250일. <b>추세일 비율</b>·<b>휩쏘 날 비율</b> = 최근 20일 중 추세일, 시가 위아래로 0.5 ATR 넘게 흔든 날의 비율.</li>
               <li><strong className="text-foreground">기준</strong>: 시장 국면 분석(2026-12-21)에서 2001년부터(코인은 2014년부터) 네 시기 중 세 시기 이상 같은 방향이고 99% 구간이 0을 넘은 지표만, 그 종목이 속한 섹터에 한해 씁니다. 분석 전에 설정(20일, 250거래일)을 고정했고 결과를 보고 고르지 않았습니다.</li>
+              <li><strong className="text-foreground">규칙과 참고</strong>: 판단으로 비중을 조절하는 규칙을 백테스트해서 네 시기 대부분 성과가 좋아진 판단만 진한 칩·진한 배경·굵은 선(&apos;규칙&apos;)으로 보여 줍니다. 지금은 스윙 주가지수(지수 차트 포함)와 축산입니다. 차이는 있었지만 규칙으로 나아지지 않은 판단(데이 전부, 금속·코인 스윙)은 점선 칩에 &apos;참고&apos;를 붙이고 옅게·가늘게 그립니다.</li>
               <li><strong className="text-foreground">배경색(스윙)</strong>: 주가지수·금속·축산은 ADX가 상위 1/3이면 주황입니다. 이미 추세가 강할 때 그 뒤 20일 5일 채널 돌파 손익와 추세 지속도가 오히려 낮았습니다(주가지수 상위−하위 −0.56 ATR, 네 시기 모두 같은 방향). 하위 1/3이면 초록입니다. 금속은 변동성 수준, 축산은 휩쏘 날 비율, 코인은 몸통 크기·추세일 비율도 함께 봅니다. 에너지·농산·통화·금리는 통과한 지표가 없어 칠하지 않습니다. 이 판단으로 스윙 비중을 조절하는 규칙(불리 0.5 · 유리 1.5)을 백테스트하면 주가지수·축산은 네 시기 모두 샤프가 좋아졌고, 금속은 차이가 거의 없었으며, 코인은 2020년 뒤에 오히려 나빠졌습니다.</li>
               <li><strong className="text-foreground">데이 판단</strong>: 국내 선물(코스피200·코스닥150·미국달러·10년국채)과 나스닥100 지수(미국 정규장)에만 냅니다. 효율비·몸통 크기·추세일 비율이 상위 1/3이면 그 뒤 20일 추세일이 조금 많았습니다(평균 24%에서 상위−하위 약 2~3%p). 다만 손익의 흔들림도 함께 커져, 이 판단으로 비중을 조절하는 규칙은 샤프를 오히려 낮췄습니다. 시장 성격을 아는 참고로만 쓰세요. 미국은 24시간 선물과 정규장 지수의 판정이 50~60%만 일치해, MES·MNQ 차트 대신 나스닥100 지수 차트로 판단합니다.</li>
               <li><strong className="text-foreground">추세일(▲▼)</strong>: 몸통(종가−시가)이 하루 범위의 60% 이상이고 범위가 전날 ATR(20)의 0.8배 이상인 날입니다. 몸통 방향으로 표시합니다.</li>

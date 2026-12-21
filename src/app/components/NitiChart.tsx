@@ -24,7 +24,7 @@ import {
 } from "recharts";
 import type { NitiData } from "@/lib/krx";
 import type { RegimeKey } from "@/lib/regime";
-import { profileFor, keysFor, swingSide, IND_LABEL, type Profile } from "@/lib/regimeRules";
+import { profileFor, keysFor, swingSide, swingIsRule, ruleKeys, IND_LABEL, type Profile } from "@/lib/regimeRules";
 import { PY_NAME } from "@/lib/regime";
 
 const UP = "#ef4444";
@@ -81,6 +81,9 @@ const NitiChart: React.FC<{ data: NitiData[]; asset: string; mode?: "signed" | "
   const profile = profileFor(asset);
   // 판정이 있는 지표가 없는 섹터(에너지·농산·통화·금리)는 아래 패널에 선을 그리지 않습니다(의미 있는 것처럼 보이지 않게).
   const keys = keysFor(profile);
+  // 규칙으로 쓸 수 있는 판단(주가지수·축산 스윙)만 진하게, 나머지는 옅게·가늘게 그립니다.
+  const rule = swingIsRule(profile);
+  const strong = new Set(ruleKeys(profile));
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
   const toggle = (k: string) => setHidden((h) => ({ ...h, [k]: !h[k] }));
 
@@ -114,8 +117,9 @@ const NitiChart: React.FC<{ data: NitiData[]; asset: string; mode?: "signed" | "
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground px-2 mb-1">
         {profile.swing.length > 0 ? (
           <>
-            <span className="inline-flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: "rgba(16,185,129,0.3)" }} />추세 추종에 유리했던 쪽</span>
-            <span className="inline-flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: "rgba(245,158,11,0.3)" }} />추세 과열 · 추종이 약했던 쪽</span>
+            <span className="inline-flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: `rgba(16,185,129,${rule ? 0.3 : 0.12})` }} />추세 추종에 유리했던 쪽</span>
+            <span className="inline-flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: `rgba(245,158,11,${rule ? 0.3 : 0.12})` }} />추세 과열 쪽</span>
+            {!rule && <span>(이 섹터는 비중 규칙으로 성과가 나아지지 않아 옅게 칠한 참고용)</span>}
           </>
         ) : (
           <span>이 섹터는 검증을 통과한 스윙 국면 지표가 없어 배경을 칠하지 않습니다</span>
@@ -129,7 +133,7 @@ const NitiChart: React.FC<{ data: NitiData[]; asset: string; mode?: "signed" | "
           <XAxis dataKey="time" hide />
           <YAxis yAxisId="p" stroke="#6b7280" fontSize={11} tickLine={false} axisLine={false} domain={["auto", "auto"]} width={56} tickFormatter={(v) => Number(v).toLocaleString()} />
           {spans.map((s) => (
-            <ReferenceArea key={s.x1} yAxisId="p" x1={s.x1} x2={s.x2} fill={SIDE_FILL[String(s.side)]} fillOpacity={0.14} strokeOpacity={0} ifOverflow="extendDomain" />
+            <ReferenceArea key={s.x1} yAxisId="p" x1={s.x1} x2={s.x2} fill={SIDE_FILL[String(s.side)]} fillOpacity={rule ? 0.14 : 0.05} strokeOpacity={0} ifOverflow="extendDomain" />
           ))}
           <Tooltip content={<DayTooltip keys={keys} profile={profile} />} />
           <Line hide={!!hidden.close} yAxisId="p" type="monotone" dataKey="close" name="종가" stroke="#4f46e5" strokeWidth={1.8} dot={false} isAnimationActive={false} />
@@ -146,7 +150,7 @@ const NitiChart: React.FC<{ data: NitiData[]; asset: string; mode?: "signed" | "
       {(keys.length > 0 || showBars) && <>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground px-2 mt-2 mb-1">
         {keys.length > 0 && <span className="font-medium text-foreground">국면 지표 백분위(최근 250거래일, 점선 = 1/3·2/3 경계)</span>}
-        {keys.map((k) => chip(k, <>{swLine(KEY_COLOR[k])}{keyLabel(k)}</>))}
+        {keys.map((k) => chip(k, <>{swLine(KEY_COLOR[k])}{keyLabel(k)}{strong.has(k) ? <b className="ml-0.5 text-foreground">규칙</b> : <span className="ml-0.5">참고</span>}</>))}
         {showBars && chip("bars", <><span className="inline-block w-2 h-3 rounded-sm" style={{ background: abs ? FLAT : UP }} />하루 몸통</>)}
       </div>
       <ResponsiveContainer width="100%" height={150}>
@@ -164,7 +168,7 @@ const NitiChart: React.FC<{ data: NitiData[]; asset: string; mode?: "signed" | "
           {keys.length > 0 && <ReferenceLine yAxisId="r" y={1 / 3} stroke="#9ca3af" strokeDasharray="4 3" />}
           {keys.length > 0 && <ReferenceLine yAxisId="r" y={2 / 3} stroke="#9ca3af" strokeDasharray="4 3" />}
           {keys.map((k) => (
-            <Line key={k} hide={!!hidden[k]} yAxisId="r" type="monotone" dataKey={`r_${k}`} stroke={KEY_COLOR[k]} strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls={false} />
+            <Line key={k} hide={!!hidden[k]} yAxisId="r" type="monotone" dataKey={`r_${k}`} stroke={KEY_COLOR[k]} strokeWidth={strong.has(k) ? 2.5 : 1.2} strokeOpacity={strong.has(k) ? 1 : 0.6} dot={false} isAnimationActive={false} connectNulls={false} />
           ))}
         </ComposedChart>
       </ResponsiveContainer>

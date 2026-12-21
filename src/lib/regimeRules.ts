@@ -184,3 +184,13 @@ export function ruleCheck(kind: string, scope: string | null): RuleCheck | null 
   const periodsBetter = cnt(best);
   return { base: sh("그대로", "전체"), reduce: sh("줄이기", "전체"), tilt: sh("기울이기", "전체"), best, periodsBetter, helps: sh(best, "전체") > sh("그대로", "전체") && periodsBetter >= 3 };
 }
+
+// 그 종목의 판단을 '규칙으로 써도 됨'과 '참고'로 나눕니다. 스윙은 그 섹터의 비중 조절 백테스트가 좋아졌을 때만 규칙용입니다.
+export function swingIsRule(p: Profile): boolean {
+  return p.swing.length > 0 && !!ruleCheck("스윙", p.sector)?.helps;
+}
+// 아래 패널에서 굵게 그릴 지표(규칙용 스윙 판단에 쓰는 지표)
+export function ruleKeys(p: Profile): RegimeKey[] {
+  if (!swingIsRule(p)) return [];
+  return Array.from(new Set(p.swing.map((v) => KEY_OF[v.ind]).filter(Boolean)));
+}
