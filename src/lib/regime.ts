@@ -152,9 +152,15 @@ export function rollAdjust(bars: Bar[], k = 2): { bars: Bar[]; hits: number } {
 // 그날 뒤의 자료로 만든 값이라 '지난 기간에 맞았는지' 확인하는 데만 씁니다.
 // 5일 채널 돌파(늘 들고 있는 반대 매매)의 날마다 손익(ATR 단위). 분석의 s1_daily와 같습니다.
 export function channelDaily(bars: Bar[], n = 5, rollAtr = 4, cost = 0.03): (number | null)[] {
+  return channelParts(bars, n, rollAtr, cost).both;
+}
+// 양방향 손익과, 그날 시가에 들고 있던 쪽으로 나눈 매수·매도 손익(분석의 s1_long_d·s1_short_d와 같음).
+export function channelParts(bars: Bar[], n = 5, rollAtr = 4, cost = 0.03): { both: (number | null)[]; long: (number | null)[]; short: (number | null)[] } {
   const a = atr(bars, 20);
   const m = bars.length;
   const pnl: Num[] = new Array(m).fill(null);
+  const lng: Num[] = new Array(m).fill(null);
+  const sht: Num[] = new Array(m).fill(null);
   let pos = 0;
   for (let i = 1; i < m; i++) {
     const x = bars[i], pc = bars[i - 1].close;
@@ -172,10 +178,14 @@ export function channelDaily(bars: Bar[], n = 5, rollAtr = 4, cost = 0.03): (num
       else if (bd && !bu) { next = -1; px = Math.min(op, ll); }
     }
     const raw = px === null ? pos * (gap + x.close - op) : pos * (gap + px - op) + next * (x.close - px);
-    if (ok(ai) && ai) pnl[i] = raw / ai - (next !== pos ? cost : 0);
+    if (ok(ai) && ai) {
+      pnl[i] = raw / ai - (next !== pos ? cost : 0);
+      lng[i] = pos === 1 ? pnl[i] : 0;
+      sht[i] = pos === -1 ? pnl[i] : 0;
+    }
     pos = next;
   }
-  return pnl;
+  return { both: pnl, long: lng, short: sht };
 }
 // 그날부터 다음 h일의 5일 채널 돌파 손익 합(ATR). 그날 뒤 자료로 만든 값이라 지난 기간 확인용입니다.
 export function channelS1Forward(bars: Bar[], h = 20, n = 5, rollAtr = 4, cost = 0.03): (number | null)[] {

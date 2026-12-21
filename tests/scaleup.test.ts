@@ -24,3 +24,20 @@ test("coin account rules come from the exported verdicts and read in the right d
   assert.ok(scaleScore("코인 계좌", cold).score > 0);
   assert.equal(scaleVerdicts("해외 계좌").length, 0);
 });
+
+import { symbolBalance, analysisTarget, isUsable } from "../src/lib/scaleup";
+test("per-symbol balance uses the group's direction rules and skips index charts", () => {
+  assert.equal(analysisTarget("KRW-BTC"), "BTC");
+  assert.equal(analysisTarget("BNBUSDT"), "BNB");
+  assert.equal(analysisTarget("MES"), "ES");
+  assert.ok(isUsable("주가지수", "양방향"));
+  assert.ok(!isUsable("코인", "양방향"));
+  const pts = fx.pnl.map((p: number, i: number) => ({ time: `d${i}`, rg: { sd: p, sl: p > 0 ? p : 0, ss: p < 0 ? p : 0,
+    r: { volRatio: fx.m.m_vol[i], adx: fx.m.m_adx[i], er: fx.m.m_er[i] } } }));
+  assert.equal(symbolBalance("IDX-GSPC", "주가지수", "양방향", pts), null);
+  const b = symbolBalance("MES", "주가지수", "양방향", pts)!;
+  assert.ok(b.usable && b.lines.length > 0);
+  // 같은 자료면 상태는 분석 코드와 같음 → 마지막 날 3분위로 점수를 다시 계산
+  const want = b.lines.reduce((a, l) => { const t = fx.tail_t[l.v.state].at(-1); return a + (t === 2 ? Math.sign(l.v.diff) : t === 0 ? -Math.sign(l.v.diff) : 0); }, 0);
+  assert.equal(b.score, want);
+});

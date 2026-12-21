@@ -47,3 +47,43 @@ export function scaleScore(unit: string, t: Record<ScaleState, 0 | 1 | 2 | null>
   });
   return { score: lines.reduce((a, l) => a + l.dir, 0), lines };
 }
+
+// ── 7단계(설계 16장): 종목마다 자기 손익 곡선으로 판단, 규칙은 섹터 묶음에서 검증 ──
+export type Dir = "양방향" | "매수" | "매도";
+export const DIRS: Dir[] = ["양방향", "매수", "매도"];
+type V7 = { kind: string; group: string; dir: Dir; state: ScaleState; out: "F20" | "F60" | "DD60"; diff: number; same: number; low: number | null; mid: number | null; high: number | null };
+type S7 = { verdicts?: V7[]; exceptions?: { group: string; dir: Dir; state: string; out: string; symbol: string }[]; usable?: { kind: string; group: string; dir: Dir }[];
+  policy?: { kind: string; group: string; dir: Dir; mode: string; better: number; dmar: number; dmdd: number; rules: number }[]; null?: { actual: number; mean: number; p95: number; n: number; p: number } };
+export const STAGE7: S7 = (RESULTS as unknown as { stage7?: S7 }).stage7 ?? {};
+
+// 앱 종목 → 분석 종목(미니·마이크로는 원래 크기 선물)
+const TARGET: Record<string, string> = {
+  미니코스피200: "코스피200", MES: "ES", MNQ: "NQ", MYM: "YM", GXM: "DAX", OMK: "NK", VN: "VN30", MCL: "CL", MGC: "GC", MHG: "HG", SIL: "SI",
+};
+export const analysisTarget = (id: string): string => {
+  const c = id.match(/^KRW-(\w+)$/)?.[1] ?? id.match(/^(\w+)USDT$/)?.[1];
+  return c ?? TARGET[id] ?? id;
+};
+export const isUsable = (group: string | null, dir: Dir): boolean => !!group && !!STAGE7.usable?.some((u) => u.kind === "스윙" && u.group === group && u.dir === dir);
+
+export type BalancePoint = { time: string; rg: { sd: number | null; sl: number | null; ss: number | null; r: Record<string, number | null> } | null };
+export type Balance = { date: string; score: number; usable: boolean; lines: { v: V7; ter: 0 | 1 | 2 | null; dir: number }[] };
+
+// 그 종목 스윙 손익 곡선(방향별)의 지금 상태를 그 묶음·방향에서 통과한 판정으로 읽습니다. 종목 예외는 뺍니다.
+export function symbolBalance(id: string, group: string | null, dir: Dir, points: BalancePoint[]): Balance | null {
+  if (!group || id.startsWith("IDX-")) return null;
+  const pts = points.filter((p) => p.rg);
+  if (pts.length < 300) return null;
+  const pick = (p: BalancePoint) => (dir === "양방향" ? p.rg!.sd : dir === "매수" ? p.rg!.sl : p.rg!.ss);
+  const t = scaleStates(pts.map(pick), { m_vol: pts.map((p) => p.rg!.r.volRatio ?? null), m_adx: pts.map((p) => p.rg!.r.adx ?? null), m_er: pts.map((p) => p.rg!.r.er ?? null) });
+  const i = pts.length - 1;
+  const tgt = analysisTarget(id);
+  const ex = STAGE7.exceptions ?? [];
+  const vs = (STAGE7.verdicts ?? []).filter((v) => v.kind === "스윙" && v.group === group && v.dir === dir &&
+    !ex.some((e) => e.symbol === tgt && e.group === v.group && e.dir === v.dir && e.state === v.state && e.out === v.out));
+  const lines = vs.map((v) => {
+    const ter = t[v.state][i];
+    return { v, ter, dir: ter === 2 ? Math.sign(v.diff) : ter === 0 ? -Math.sign(v.diff) : 0 };
+  });
+  return { date: pts[i].time, score: lines.reduce((a, l) => a + l.dir, 0), usable: isUsable(group, dir), lines };
+}

@@ -1,6 +1,7 @@
 "use client";
 // 시장 국면 분석(2026-12-21) 결과. 숫자는 src/data/regime-results.json(분석 코드가 만든 집계값)에서 읽습니다.
 import { useState } from "react";
+import { STAGE7 } from "@/lib/scaleup";
 import { SharpeBars, EquityGrid, ChanceHist, QuintileGrid, PersistBars } from "./Charts";
 import { RESULTS, IND_LABEL, OUT_LABEL, OUT_NOTE, fmtDiff, fmtLevel, ruleCheck, type Verdict } from "@/lib/regimeRules";
 
@@ -273,6 +274,67 @@ function ScaleUp() {
   );
 }
 
+// 7단계: 종목별 잔고 반영 판단(규칙은 섹터 묶음에서 검증).
+function ScaleUpSymbols() {
+  const s = STAGE7;
+  if (!s.verdicts?.length) return null;
+  const SL: Record<string, string> = { ret20: "최근 20일 손익", ret60: "최근 60일 손익", dd: "고점 대비 위치", ma_gap: "손익 곡선 − 100일 평균", m_vol: "변동성 수준", m_adx: "ADX", m_er: "효율비" };
+  const OL: Record<string, string> = { F20: "그 뒤 20일 손익", F60: "그 뒤 60일 손익", DD60: "그 뒤 60일 최대 낙폭" };
+  const f = (x: number | null) => (x === null ? "–" : `${x >= 0 ? "+" : ""}${x.toFixed(2)}`);
+  const usable = (g: string, d: string) => !!s.usable?.some((u) => u.group === g && u.dir === d);
+  const keys = Array.from(new Set((s.policy ?? []).map((p) => `${p.kind}|${p.group}|${p.dir}`)));
+  const vs = [...s.verdicts].sort((a, b) => Number(usable(b.group, b.dir)) - Number(usable(a.group, a.dir)) || a.group.localeCompare(b.group) || a.dir.localeCompare(b.dir));
+  return (
+    <section className="bg-background border rounded-xl p-4 space-y-2">
+      <h2 className="text-lg font-semibold">종목별로 나눠 보면 (잔고 반영)</h2>
+      <p className="text-xs text-muted-foreground">
+        계좌로 묶으면 데이와 스윙, 여러 시장, 매수와 매도가 섞입니다. 그래서 종목마다 자기 손익 곡선(스윙은 매수·매도·양방향으로 나눔, 데이는 장중 돌파)으로 상태를 재고, 규칙은 같은 섹터 종목들을 모아 검증했습니다. 판단은 전체 현황에서 종목마다, 비중을 넣으면 계좌로도 볼 수 있습니다.
+      </p>
+      <ul className="list-disc pl-5 text-xs space-y-1 leading-relaxed">
+        <li><b>처음 보는 시기까지 버틴 곳:</b> {(s.usable ?? []).map((u) => `${u.group}(${u.dir})`).join(", ")}. 효과는 작습니다(수익/낙폭 비율 차이 +0.001~+0.03).</li>
+        <li><b>주가지수(양방향):</b> 최근에 많이 벌었거나 손익 곡선이 평균보다 많이 위, ADX·효율비가 높을 때 그 뒤 20일 손익이 낮았습니다 — 늘려 반영은 미루는 쪽.</li>
+        <li><b>데이·코인:</b> 종목 하나씩으로는 처음 보는 시기에서 버틴 규칙이 없습니다. 위 &apos;코인 계좌&apos; 결과는 네 코인을 묶은 곡선에서만 나왔습니다.</li>
+        {s.null && <li>우연 점검: 통과 {s.null.actual}개, 우연이면 평균 {s.null.mean.toFixed(1)}개(100번 중 95번은 {Math.round(s.null.p95)}개 이하). 우연보다 많지만, 통과한 것 가운데 상당수(약 40%)는 운일 수 있습니다.</li>}
+      </ul>
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead className="bg-muted/60 text-muted-foreground"><tr><th className="text-left p-2">묶음 · 방향</th><th className="text-left p-2">상태</th><th className="text-left p-2">결과</th><th className="p-2">하위 1/3</th><th className="p-2">가운데</th><th className="p-2">상위 1/3</th><th className="p-2">네 시기</th></tr></thead>
+          <tbody>
+            {vs.map((v, i) => (
+              <tr key={i} className={`border-t ${usable(v.group, v.dir) ? "" : "text-muted-foreground"}`}>
+                <td className="p-2 whitespace-nowrap">{v.kind} {v.group} · {v.dir}{usable(v.group, v.dir) ? "" : " (참고)"}</td><td className="p-2 whitespace-nowrap">{SL[v.state]}</td><td className="p-2 whitespace-nowrap">{OL[v.out]}</td>
+                <td className="p-2 text-center tabular-nums">{f(v.low)}</td><td className="p-2 text-center tabular-nums">{f(v.mid)}</td><td className="p-2 text-center tabular-nums">{f(v.high)}</td><td className="p-2 text-center">{v.same}/4</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <details>
+        <summary className="cursor-pointer text-xs text-muted-foreground">처음 보는 시기 비교 표 보기</summary>
+        <table className="mt-2 w-full text-xs">
+          <thead className="bg-muted/60 text-muted-foreground"><tr><th className="text-left p-2">묶음 · 방향</th><th className="p-2">늘 때 좋은 상태만</th><th className="p-2">줄 때 나쁜 상태만</th><th className="p-2">둘 다</th><th className="p-2">판단</th></tr></thead>
+          <tbody>
+            {keys.map((k) => {
+              const [kind, g, d] = k.split("|");
+              return (
+                <tr key={k} className="border-t">
+                  <td className="p-2 whitespace-nowrap">{kind} {g} · {d}</td>
+                  {["b", "c", "d"].map((m) => {
+                    const x = s.policy!.find((p) => `${p.kind}|${p.group}|${p.dir}` === k && p.mode === m);
+                    return <td key={m} className="p-2 text-center tabular-nums">{x ? `${Math.round(x.better * 100)}% · ${x.dmar >= 0 ? "+" : ""}${x.dmar.toFixed(3)}` : "–"}</td>;
+                  })}
+                  <td className="p-2 text-center">{usable(g, d) ? "쓸 만함" : "참고"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p className="mt-1 text-[11px] text-muted-foreground">종목 × 빼 둔 시기 가운데 매월 그대로 반영할 때보다 수익/낙폭 비율이 높았던 비율 · 평균 차이(샤프 0.5로 맞춘 손익). &apos;쓸 만함&apos; = 셋 중 하나라도 50% 이상이고 평균이 플러스.</p>
+      </details>
+    </section>
+  );
+}
+
 function Robustness() {
   const r = RESULTS.stage4?.robust;
   if (!r?.length) return null;
@@ -442,6 +504,7 @@ export default function RegimeResults() {
       <Robustness />
       <PerSymbol />
       <ScaleUp />
+      <ScaleUpSymbols />
 
       <section className="bg-background border rounded-xl p-4 space-y-3">
         <h2 className="text-lg font-semibold">데이 트레이딩 판정표</h2>
