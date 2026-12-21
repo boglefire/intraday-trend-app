@@ -1,0 +1,211 @@
+"use client";
+// 전체 현황: 모든 종목의 지금 국면을 한 화면에. 종목마다 최근 약 6개월 자료를 받아(지표 준비 기간은 서버가 더 받음) 마지막 거래일 판단을 보여 줍니다.
+import { useEffect, useMemo, useState } from "react";
+import { format, sub } from "date-fns";
+import SiteNav from "../components/SiteNav";
+import { SYMBOLS } from "@/lib/symbols";
+import { IND_LABEL, profileFor } from "@/lib/regimeRules";
+import { summarize, SECTOR_ORDER, type OverviewPoint, type OverviewRow } from "@/lib/overview";
+import type { RegimeKey } from "@/lib/regime";
+
+const SERIES_VERSION = "5"; // 차트 화면(page.tsx)과 같은 값
+const CONCURRENCY = 5;
+const KEY_LABEL: Record<RegimeKey, string> = {
+  niti: IND_LABEL.niti_ma, er: IND_LABEL.er, volRatio: IND_LABEL.vol_ratio, adx: IND_LABEL.adx,
+  ac60: "자기상관", trendFrac: "추세일 비율", chopFrac: "휩쏘 비율",
+} as Record<RegimeKey, string>;
+
+type Cell = { status: "wait" | "ok" | "err" | "short"; row?: OverviewRow; err?: string };
+type Filter = "전체" | "규칙만" | "과열" | "유리";
+
+function SwingChip({ r }: { r: OverviewRow }) {
+  const base = "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs whitespace-nowrap";
+  if (r.side === null) return <span className={`${base} bg-muted text-muted-foreground border-transparent`}>판정 없음</span>;
+  const days = r.since > 1 ? ` · ${r.since}일째` : " · 오늘 바뀜";
+  if (!r.rule) {
+    const t = r.side === 1 ? "유리 쪽" : r.side === -1 ? "과열 쪽" : "보통";
+    return <span className={`${base} border-dashed text-muted-foreground`}>참고 · {t}{days}</span>;
+  }
+  if (r.side === 1) return <span className={`${base} border-emerald-300 bg-emerald-50 text-emerald-800 font-semibold`}>추종 유리{days}</span>;
+  if (r.side === -1) return <span className={`${base} border-amber-300 bg-amber-50 text-amber-800 font-semibold`}>과열 · 줄이기{days}</span>;
+  return <span className={`${base} bg-muted text-foreground border-transparent`}>보통{days}</span>;
+}
+
+function DayChip({ v }: { v: number | null }) {
+  if (v === null) return null;
+  const t = v > 0 ? "데이: 움직임 커질 쪽" : v < 0 ? "데이: 잦아들 쪽" : "데이: 보통";
+  return <span className="inline-flex rounded-full border border-dashed px-2 py-0.5 text-xs text-muted-foreground whitespace-nowrap">참고 · {t}</span>;
+}
+
+// 백분위 막대: 1/3·2/3 눈금 위에 오늘 위치를 점으로 표시합니다.
+function Pct({ k, r, main }: { k: RegimeKey; r: number | null; main: boolean }) {
+  const pos = r === null ? null : Math.min(1, Math.max(0, r));
+  const ter = pos === null ? "" : pos >= 2 / 3 ? "상위" : pos < 1 / 3 ? "하위" : "가운데";
+  return (
+    <div className="flex items-center gap-1.5 text-[11px]" title={`${KEY_LABEL[k]} 최근 250거래일 백분위 ${pos === null ? "–" : Math.round(pos * 100)} (${ter})`}>
+      <span className={`w-14 shrink-0 truncate ${main ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{KEY_LABEL[k]}</span>
+      <span className="relative h-2 w-16 shrink-0 rounded-full bg-muted">
+        <span className="absolute inset-y-0 left-1/3 w-px bg-border" />
+        <span className="absolute inset-y-0 left-2/3 w-px bg-border" />
+        {pos !== null && <span className={`absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ${main ? "bg-foreground" : "bg-muted-foreground"}`} style={{ left: `${pos * 100}%` }} />}
+      </span>
+      <span className="w-7 text-right tabular-nums text-muted-foreground">{pos === null ? "–" : Math.round(pos * 100)}</span>
+    </div>
+  );
+}
+
+function Row({ id, label, cell }: { id: string; label: string; cell: Cell }) {
+  const r = cell.row;
+  return (
+    <li className="grid gap-x-4 gap-y-1.5 border-t px-3 py-2.5 md:grid-cols-[minmax(150px,1.2fr)_minmax(170px,1.3fr)_minmax(200px,2fr)_70px] md:items-center">
+      <div className="flex items-baseline justify-between gap-2 md:block">
+        <a href={`/?asset=${encodeURIComponent(id)}`} className="font-medium text-sm hover:underline">{label}</a>
+        <div className="text-[11px] text-muted-foreground tabular-nums">
+          {r ? <>{r.date}{r.chg20 !== null && <span className={`ml-1.5 md:hidden ${r.chg20 >= 0 ? "text-red-600" : "text-blue-600"}`}>20일 {r.chg20 >= 0 ? "+" : ""}{r.chg20.toFixed(1)}%</span>}</> : cell.status === "wait" ? "불러오는 중…" : cell.status === "short" ? "자료 부족" : "못 받음"}
+        </div>
+      </div>
+      {r ? (
+        <>
+          <div className="flex flex-wrap gap-1.5"><SwingChip r={r} /><DayChip v={r.day} /></div>
+          <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-2">{r.pct.length ? r.pct.map((p) => <Pct key={p.key} k={p.key} r={p.r} main={p.main} />) : <span className="text-[11px] text-muted-foreground">검증을 통과한 지표 없음</span>}</div>
+          <div className={`hidden md:block text-right text-xs tabular-nums ${r.chg20 === null ? "" : r.chg20 >= 0 ? "text-red-600" : "text-blue-600"}`}>{r.chg20 === null ? "–" : `${r.chg20 >= 0 ? "+" : ""}${r.chg20.toFixed(1)}%`}</div>
+        </>
+      ) : cell.status === "err" ? <div className="text-xs text-destructive md:col-span-3">{cell.err}</div> : null}
+    </li>
+  );
+}
+
+export default function Overview() {
+  const [cells, setCells] = useState<Record<string, Cell>>(() => Object.fromEntries(SYMBOLS.map((s) => [s.id, { status: "wait" }])));
+  const [filter, setFilter] = useState<Filter>("전체");
+  const [stamp, setStamp] = useState(0);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const end = format(new Date(), "yyyy-MM-dd");
+    const start = format(sub(new Date(), { months: 6 }), "yyyy-MM-dd");
+    const queue = [...SYMBOLS];
+    setCells(Object.fromEntries(SYMBOLS.map((s) => [s.id, { status: "wait" }])));
+    const work = async () => {
+      for (let s = queue.shift(); s; s = queue.shift()) {
+        const q = new URLSearchParams({ asset: s.id, startDate: start, endDate: end, maPeriod: "20", v: SERIES_VERSION });
+        let cell: Cell;
+        try {
+          const res = await fetch(`/api/krx?${q}`, { signal: ctrl.signal });
+          const j = await res.json();
+          if (!res.ok) throw new Error(j.details || j.error || `HTTP ${res.status}`);
+          const row = summarize(s.id, j.points as OverviewPoint[]);
+          cell = row ? { status: "ok", row } : { status: "short" };
+        } catch (e) {
+          if (ctrl.signal.aborted) return;
+          cell = { status: "err", err: e instanceof Error ? e.message : String(e) };
+        }
+        const id = s.id;
+        setCells((c) => ({ ...c, [id]: cell }));
+      }
+    };
+    Promise.all(Array.from({ length: CONCURRENCY }, work));
+    return () => ctrl.abort();
+  }, [stamp]);
+
+  const rows = SYMBOLS.map((s) => ({ s, c: cells[s.id] }));
+  const done = rows.filter((x) => x.c.status !== "wait").length;
+  const ok = rows.filter((x) => x.c.row).map((x) => x.c.row!);
+  const latest = ok.map((r) => r.date).sort().at(-1);
+
+  const summary = useMemo(() => {
+    const cnt = (xs: OverviewRow[], f: (r: OverviewRow) => boolean) => xs.filter(f);
+    const rule = ok.filter((r) => r.rule && r.side !== null);
+    const ref = ok.filter((r) => !r.rule && r.side !== null);
+    const day = ok.filter((r) => r.day !== null);
+    return {
+      rule: { hot: cnt(rule, (r) => r.side === -1), good: cnt(rule, (r) => r.side === 1), mid: cnt(rule, (r) => r.side === 0) },
+      ref: { hot: cnt(ref, (r) => r.side === -1), good: cnt(ref, (r) => r.side === 1), mid: cnt(ref, (r) => r.side === 0) },
+      day: { up: cnt(day, (r) => (r.day ?? 0) > 0), down: cnt(day, (r) => (r.day ?? 0) < 0), mid: cnt(day, (r) => r.day === 0) },
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cells]);
+
+  const keep = (c: Cell) => {
+    if (filter === "전체") return true;
+    const r = c.row;
+    if (!r) return false;
+    if (filter === "규칙만") return r.rule && r.side !== null;
+    if (filter === "과열") return r.side === -1;
+    return r.side === 1;
+  };
+  const sectors = SECTOR_ORDER.map((sec) => ({
+    sec,
+    items: rows.filter((x) => profileFor(x.s.id).sector === sec && keep(x.c)),
+  })).filter((g) => g.items.length);
+  const unknown = rows.filter((x) => !SECTOR_ORDER.includes(profileFor(x.s.id).sector ?? "") && keep(x.c));
+  const names = (xs: OverviewRow[]) => xs.map((r) => SYMBOLS.find((s) => s.id === r.asset)?.label.split(" (")[0] ?? r.asset).join(", ");
+
+  return (
+    <div className="min-h-screen bg-secondary">
+      <div className="mx-auto max-w-6xl space-y-4 p-3 sm:p-6">
+        <header className="space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tighter text-primary">전체 현황</h1>
+              <p className="text-xs text-muted-foreground">모든 종목의 지금 국면 · {latest ? `${latest}까지` : "불러오는 중"} · {done}/{rows.length}개 · 과거 통계일 뿐 매매 권유가 아닙니다</p>
+            </div>
+            <button onClick={() => setStamp((x) => x + 1)} className="rounded-md border bg-background px-3 py-1.5 text-xs">새로 고침</button>
+          </div>
+          <SiteNav current="/overview" />
+        </header>
+
+        <section className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border border-l-4 border-l-emerald-500 bg-background p-3 text-xs">
+            <div className="text-sm font-semibold">스윙 · 규칙 (주가지수)</div>
+            <div className="mt-1 text-lg font-bold tabular-nums">과열 {summary.rule.hot.length} · 유리 {summary.rule.good.length} · 보통 {summary.rule.mid.length}</div>
+            {summary.rule.hot.length > 0 && <p className="mt-1 text-amber-800">비중 줄이는 쪽: {names(summary.rule.hot)}</p>}
+            {summary.rule.good.length > 0 && <p className="mt-0.5 text-emerald-800">추종 유리: {names(summary.rule.good)}</p>}
+          </div>
+          <div className="rounded-xl border border-l-4 border-l-slate-300 bg-background p-3 text-xs">
+            <div className="text-sm font-semibold">스윙 · 참고 (금속·축산·코인)</div>
+            <div className="mt-1 text-lg font-bold tabular-nums text-muted-foreground">과열 쪽 {summary.ref.hot.length} · 유리 쪽 {summary.ref.good.length} · 보통 {summary.ref.mid.length}</div>
+            <p className="mt-1 text-muted-foreground">차이는 있었지만 비중 규칙으로는 나아지지 않은 판단입니다.</p>
+          </div>
+          <div className="rounded-xl border border-l-4 border-l-slate-300 bg-background p-3 text-xs">
+            <div className="text-sm font-semibold">데이 · 참고 (국내 선물·나스닥100)</div>
+            <div className="mt-1 text-lg font-bold tabular-nums text-muted-foreground">커질 쪽 {summary.day.up.length} · 잦아들 쪽 {summary.day.down.length} · 보통 {summary.day.mid.length}</div>
+            {summary.day.up.length > 0 && <p className="mt-1 text-muted-foreground">다음 1주일쯤 추세일·휩쏘가 많아질 쪽: {names(summary.day.up)}</p>}
+          </div>
+        </section>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          {(["전체", "규칙만", "과열", "유리"] as Filter[]).map((f) => (
+            <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f}
+              className={`rounded-full border px-3 py-1 ${filter === f ? "bg-foreground text-background" : "bg-background"}`}>{f}</button>
+          ))}
+          <span className="text-muted-foreground">막대: 최근 250거래일 안 위치(눈금 = 1/3·2/3), 굵은 이름 = 규칙에 쓰는 지표</span>
+        </div>
+
+        {sectors.map(({ sec, items }) => (
+          <section key={sec} className="overflow-hidden rounded-xl border bg-background">
+            <h2 className="flex items-baseline gap-2 bg-muted/50 px-3 py-2 text-sm font-semibold">
+              {sec}
+              <span className="text-[11px] font-normal text-muted-foreground">
+                {sec === "주가지수" ? "스윙 규칙 · 지수 차트도 같은 판단" : ["금속", "축산", "코인"].includes(sec) ? "스윙 참고" : "검증을 통과한 국면 지표 없음"}
+              </span>
+            </h2>
+            <div className="hidden md:grid grid-cols-[minmax(150px,1.2fr)_minmax(170px,1.3fr)_minmax(200px,2fr)_70px] gap-x-4 px-3 py-1 text-[11px] text-muted-foreground">
+              <span>종목 · 기준일</span><span>판단</span><span>지표 백분위</span><span className="text-right">20일 변화</span>
+            </div>
+            <ul>{items.map(({ s, c }) => <Row key={s.id} id={s.id} label={s.label} cell={c} />)}</ul>
+          </section>
+        ))}
+        {unknown.length > 0 && (
+          <section className="overflow-hidden rounded-xl border bg-background">
+            <h2 className="bg-muted/50 px-3 py-2 text-sm font-semibold">섹터 정보 없음</h2>
+            <ul>{unknown.map(({ s, c }) => <Row key={s.id} id={s.id} label={s.label} cell={c} />)}</ul>
+          </section>
+        )}
+        <p className="pb-6 text-[11px] text-muted-foreground">
+          판단은 차트 화면과 같은 규칙으로 마지막 거래일 기준입니다. &apos;n일째&apos;는 같은 스윙 판단이 이어진 거래일 수(최근 약 6개월 안)입니다. 종목 이름을 누르면 차트로 갑니다. 국면은 몇 주 안에 자주 바뀌니(20일 뒤 같은 국면일 확률 약 33~42%) 며칠마다 다시 보세요.
+        </p>
+      </div>
+    </div>
+  );
+}

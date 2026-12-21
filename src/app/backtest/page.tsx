@@ -5,6 +5,7 @@ import type { NitiBasis } from "@/lib/niti";
 import type { Analysis } from "@/lib/analysis";
 import AnalysisSection from "./Analysis";
 import RegimeResults from "./RegimeResults";
+import SiteNav from "../components/SiteNav";
 import { SYMBOLS, type Group } from "@/lib/symbols";
 
 type Stats = { n: number; nextNiti: number; follow: number; followT: number; followHit: number; move5: number };
@@ -297,18 +298,16 @@ function OldAnalysis() {
 export default function BacktestPage() {
   const [old, setOld] = useState(false);
   return (
-    <div className="min-h-screen bg-secondary p-4 md:p-8">
+    <div className="min-h-screen bg-secondary p-3 sm:p-4 md:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
-        <header className="bg-background border rounded-xl p-4 md:p-5">
-          <div className="flex items-start justify-between gap-4 flex-wrap">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight">지표 검증</h1>
-              <p className="text-sm text-muted-foreground">
-                시장 국면 지표가 그 뒤 20일의 데이 트레이딩(장중 돌파·추세일·휩쏘 날)과 스윙 트레이딩(5일 채널 돌파·추세 지속)을 가른 적이 있는지, 2001년부터 섹터별로 확인한 결과입니다.
-              </p>
-            </div>
-            <a href="/" className="text-sm text-primary hover:underline underline-offset-2">← 차트로</a>
+        <header className="bg-background border rounded-xl p-4 md:p-5 space-y-3">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">지표 검증</h1>
+            <p className="text-sm text-muted-foreground">
+              시장 국면 지표가 그 뒤 20일의 데이 트레이딩(장중 돌파·추세일·휩쏘 날)과 스윙 트레이딩(5일 채널 돌파·추세 지속)을 가른 적이 있는지, 2001년부터 섹터별로 확인한 결과입니다.
+            </p>
           </div>
+          <SiteNav current="/backtest" />
         </header>
         <RegimeResults />
         <details className="bg-background border rounded-xl" onToggle={(e) => setOld((e.target as HTMLDetailsElement).open)}>

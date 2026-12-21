@@ -4,6 +4,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import RangeBar from "@/app/components/RangeBar";
+import SiteNav from "@/app/components/SiteNav";
 import { format, sub, startOfDay } from "date-fns";
 import type { NitiData, Series } from "@/lib/krx";
 import { SYMBOLS, findSymbol, firstYear, EARLIEST_YEAR, type Group } from "@/lib/symbols";
@@ -303,6 +304,8 @@ export default function Home() {
     setShowBars(on);
     try { localStorage.setItem(SHOW_BARS_KEY, on ? "1" : "0"); } catch {}
   };
+  // 좁은 화면에서 왼쪽 패널(기간·차트 목록)을 펼쳤는지
+  const [panelOpen, setPanelOpen] = useState(false);
   const initialLoadDone = useRef(false);
   // 차트마다 진행 중인 요청: 새 요청이 오면 이전 것을 취소해 늦게 온 옛 결과가 덮어쓰지 않게 합니다.
   const inFlight = useRef(new Map<number, AbortController>());
@@ -436,8 +439,15 @@ export default function Home() {
   // --- 최초 로딩 시 기본 차트 설정 ---
   useEffect(() => {
     if (!initialLoadDone.current) {
-      const initialCharts =
+      let initialCharts =
         loadSaved() ?? toCharts(PRESETS.find((p) => p.name === DEFAULT_PRESET)!.charts);
+      // 전체 현황에서 종목을 눌러 왔으면(?asset=) 그 종목 차트를 맨 위에 둡니다(없으면 추가).
+      const want = new URLSearchParams(window.location.search).get("asset");
+      if (want && findSymbol(want)) {
+        const have = initialCharts.find((c) => c.asset === want);
+        initialCharts = have ? [have, ...initialCharts.filter((c) => c !== have)] : [...toCharts([{ asset: want }]), ...initialCharts];
+        window.history.replaceState(null, "", window.location.pathname);
+      }
       setCharts(initialCharts);
       const oneYearAgo = format(sub(new Date(), { years: 1 }), "yyyy-MM-dd");
       const today = format(new Date(), "yyyy-MM-dd");
@@ -461,20 +471,29 @@ export default function Home() {
   // ======================== JSX 렌더링 시작 ========================
   return (
     // ★★★ 모바일에서는 세로, 데스크탑에서는 가로로 배치 ★★★
-    <div className="flex flex-col md:flex-row min-h-screen bg-secondary">
+    // 넓은 화면(1024px 이상)에서만 왼쪽 패널과 차트를 나란히 둡니다. 좁은 화면에서는 설정을 접어 차트가 바로 보이게 합니다.
+    <div className="flex flex-col lg:flex-row min-h-screen bg-secondary">
       {/* --- 사이드바 (컨트롤 패널) --- */}
-      <aside className="w-full md:w-[380px] flex-shrink-0 border-b md:border-b-0 md:border-r border-border bg-background p-6 flex flex-col gap-8">
-        <div>
+      <aside className="w-full lg:w-[380px] flex-shrink-0 border-b lg:border-b-0 lg:border-r border-border bg-background p-4 lg:p-6 flex flex-col gap-4 lg:gap-8">
+        <div className="space-y-3">
           <h1 className="text-2xl font-bold tracking-tighter text-primary">
             시장 국면 판독
           </h1>
-          <a href="/backtest" className="text-xs text-primary underline underline-offset-2">
-            지표 검증 보기 (백테스트·추가 분석) →
-          </a>
-          <p className="text-muted-foreground mt-2 text-sm">
+          <SiteNav current="/" />
+          <p className="hidden lg:block text-muted-foreground text-sm">
             국내·해외 선물, 지수, 코인의 시장 국면을 섹터마다 검증을 통과한 지표(ADX·효율비·몸통 크기 등)로 봅니다. 데이 트레이딩과 스윙 트레이딩을 따로 판단합니다.
           </p>
+          <button
+            type="button"
+            onClick={() => setPanelOpen((o) => !o)}
+            aria-expanded={panelOpen}
+            className="lg:hidden flex w-full items-center justify-between rounded-lg border px-3 py-2 text-sm"
+          >
+            <span>기간·차트 목록 설정 <span className="text-muted-foreground">({startDate} ~ {endDate} · 차트 {charts.length}개)</span></span>
+            <span aria-hidden>{panelOpen ? "▴" : "▾"}</span>
+          </button>
         </div>
+        <div className={`${panelOpen ? "flex" : "hidden"} lg:flex flex-col gap-6 lg:gap-8`}>
 
         <div className="border-t border-border pt-6">
           <h2 className="text-lg font-semibold mb-4">기간 설정</h2>
@@ -652,10 +671,11 @@ export default function Home() {
             </div>
           )}
         </div>
+        </div>
       </aside>
 
       {/* --- 메인 콘텐츠 영역 (차트 표시) --- */}
-      <main className="flex-1 p-4 md:p-8 overflow-y-auto">
+      <main className="flex-1 p-3 sm:p-4 lg:p-8 overflow-y-auto">
         <div className="bg-background border rounded-xl px-4 py-3 mb-6 text-xs">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-muted-foreground">
             <span className="font-semibold text-foreground">읽는 법</span>
@@ -671,7 +691,7 @@ export default function Home() {
               <li><strong className="text-foreground">지표 이름</strong>: <b>몸통 크기</b>(예전 이름 NITI) = 최근 20일 동안 하루 몸통 |종가−시가|를 ATR로 나눈 값의 평균. <b>효율비</b> = |20일 종가 변화| ÷ 날마다 종가 변화의 합(0~1). <b>ADX</b> = 14일 방향성 추세 지수. <b>변동성 수준</b> = ATR 20일 ÷ ATR 250일. <b>추세일 비율</b>·<b>휩쏘 날 비율</b> = 최근 20일 중 추세일, 시가 위아래로 0.5 ATR 넘게 흔든 날의 비율.</li>
               <li><strong className="text-foreground">기준</strong>: 시장 국면 분석(2026-12-21)에서 2001년부터(코인은 2014년부터) 네 시기 중 세 시기 이상 같은 방향이고 99% 구간이 0을 넘은 지표만, 그 종목이 속한 섹터에 한해 씁니다. 분석 전에 설정(20일, 250거래일)을 고정했고 결과를 보고 고르지 않았습니다.</li>
               <li><strong className="text-foreground">규칙과 참고</strong>: 판단으로 비중을 조절하는 규칙을 백테스트해서 네 시기 대부분 성과가 좋아졌고, 시기 하나를 빼고 고른 규칙이 빼 둔 시기에서도 나았던 판단만 진한 칩·진한 배경·굵은 선(&apos;규칙&apos;)으로 보여 줍니다. 지금은 스윙 주가지수(지수 차트 포함)뿐입니다. 차이는 있었지만 규칙으로 나아지지 않은 판단(데이 전부, 금속·축산·코인 스윙)은 점선 칩에 &apos;참고&apos;를 붙이고 옅게·가늘게 그립니다.</li>
-              <li><strong className="text-foreground">배경색(스윙)</strong>: 주가지수·금속·축산은 ADX가 상위 1/3이면 주황입니다. 이미 추세가 강할 때 그 뒤 20일 5일 채널 돌파 손익와 추세 지속도가 오히려 낮았습니다(주가지수 상위−하위 −0.56 ATR, 네 시기 모두 같은 방향). 하위 1/3이면 초록입니다. 금속은 변동성 수준, 축산은 휩쏘 날 비율, 코인은 몸통 크기·추세일 비율도 함께 봅니다. 에너지·농산·통화·금리는 통과한 지표가 없어 칠하지 않습니다. 이 판단으로 스윙 비중을 조절하는 규칙(불리 0.5 · 유리 1.5)을 백테스트하면 주가지수·축산은 네 시기 모두 샤프가 좋아졌고, 금속은 차이가 거의 없었으며, 코인은 2020년 뒤에 오히려 나빠졌습니다.</li>
+              <li><strong className="text-foreground">배경색(스윙)</strong>: 주가지수·금속·축산은 ADX가 상위 1/3이면 주황입니다. 이미 추세가 강할 때 그 뒤 20일 5일 채널 돌파 손익과 추세 지속도가 오히려 낮았습니다(주가지수 상위−하위 −0.56 ATR, 네 시기 모두 같은 방향). 하위 1/3이면 초록입니다. 금속은 변동성 수준, 축산은 휩쏘 날 비율, 코인은 몸통 크기·추세일 비율도 함께 봅니다. 에너지·농산·통화·금리는 통과한 지표가 없어 칠하지 않습니다. 이 판단으로 스윙 비중을 조절하는 규칙(불리 0.5 · 유리 1.5)을 백테스트하면 주가지수·축산은 네 시기 모두 샤프가 좋아졌지만, 시기 하나를 빼고 고른 규칙으로 빼 둔 시기를 재면 주가지수만 나았습니다. 금속은 차이가 거의 없었고, 코인은 2020년 뒤에 오히려 나빠졌습니다.</li>
               <li><strong className="text-foreground">데이 판단</strong>: 국내 선물(코스피200·코스닥150·미국달러·10년국채)과 나스닥100 지수(미국 정규장)에만 냅니다. 효율비·몸통 크기·추세일 비율이 상위 1/3이면 그 뒤 20일 추세일이 조금 많았습니다(평균 24%에서 상위−하위 약 2~3%p). 다만 손익의 흔들림도 함께 커져, 이 판단으로 비중을 조절하는 규칙은 샤프를 오히려 낮췄습니다. 시장 성격을 아는 참고로만 쓰세요. 미국은 24시간 선물과 정규장 지수의 판정이 50~60%만 일치해, MES·MNQ 차트 대신 나스닥100 지수 차트로 판단합니다.</li>
               <li><strong className="text-foreground">추세일(▲▼)</strong>: 몸통(종가−시가)이 하루 범위의 60% 이상이고 범위가 전날 ATR(20)의 0.8배 이상인 날입니다. 몸통 방향으로 표시합니다.</li>
               <li><strong className="text-foreground">아래 패널</strong>: 판단에 쓰는 지표를 그날을 포함한 최근 250거래일 안의 백분위(0~1)로 그립니다. 점선 위가 상위 1/3, 아래가 하위 1/3입니다. 해외 연속 선물은 만기 교체 갭(전날 ATR의 2배 넘는 시가 갭)을 비율로 보정해 계산합니다.</li>
