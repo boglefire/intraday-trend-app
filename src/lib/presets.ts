@@ -1,13 +1,16 @@
 // 한 번에 불러오는 차트 묶음(기본 세트). asset은 symbols.ts의 id.
+// 시장 국면 분석(2026-12-21)에 맞춰 데이 트레이딩 · 스윙 트레이딩 · 비교·참고로 나눕니다.
 export type NitiMode = "signed" | "abs"; // 상승·하락 구분 / 크기만
 export interface PresetChart {
   asset: string;
   maPeriod?: number;
   nitiMode?: NitiMode;
-  basis?: "original" | "intraday" | "gap"; // 계산 방식(niti.ts 참고)
+  basis?: "original" | "intraday" | "gap"; // 일일 NITI 막대의 계산 방식(niti.ts 참고)
 }
+export type PresetGroup = "데이 트레이딩" | "스윙 트레이딩" | "비교·참고";
 export interface Preset {
   name: string;
+  group: PresetGroup;
   note: string;
   charts: PresetChart[];
 }
@@ -17,18 +20,19 @@ const each = (ids: string[], extra: Omit<PresetChart, "asset"> = {}) => ids.map(
 export const DEFAULT_PRESET = "국내 대표";
 
 export const PRESETS: Preset[] = [
-  { name: "국내 대표", note: "처음 화면과 같은 두 차트", charts: each(["미니코스피200", "코스닥150"]) },
-  { name: "섹터별 국면", note: "국면 판정이 있는 섹터 대표: 코스피200·나스닥100 지수·ES·금·생우·BTC", charts: each(["코스피200", "IDX-NDX", "MES", "MGC", "LE", "KRW-BTC"]) },
-  { name: "국내 선물 전체", note: "코스피200·미니·코스닥150·달러·10년국채", charts: each(["코스피200", "미니코스피200", "코스닥150", "미국달러", "10년국채"]) },
-  { name: "미국 지수 선물", note: "S&P500·나스닥100·다우 마이크로", charts: each(["MES", "MNQ", "MYM"]) },
-  { name: "선물과 기초 지수", note: "선물과 그 지수를 나란히", charts: each(["미니코스피200", "IDX-KS200", "MES", "IDX-SPX", "GXM", "IDX-DAX", "OMK", "IDX-N225"]) },
-  { name: "아시아·유럽", note: "DAX·닛케이·VN30 선물과 항셍 지수", charts: each(["GXM", "OMK", "VN", "IDX-HSI"]) },
-  { name: "원자재", note: "에너지·금속·곡물·축산", charts: each(["MCL", "NG", "MGC", "MHG", "ZL", "ZM", "ZW", "LE"]) },
-  { name: "통화·금리", note: "원/달러·엔화·10년국채", charts: each(["미국달러", "6J", "10년국채"]) },
-  { name: "세계 지수", note: "기초 지수 9개", charts: each(["IDX-KS200", "IDX-KQ150", "IDX-SPX", "IDX-NDX", "IDX-DJI", "IDX-DAX", "IDX-N225", "IDX-HSI", "IDX-VN30"]) },
-  { name: "코인 선물", note: "Binance 무기한 선물", charts: each(["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "OPENAIUSDT"]) },
-  { name: "업비트 원화", note: "btc·eth·sol", charts: each(["KRW-BTC", "KRW-ETH", "KRW-SOL"]) },
-  { name: "추세 강도만(크기만 보기)", note: "방향 없이 크기만 보는 막대", charts: each(["미니코스피200", "MES", "BTCUSDT"], { nitiMode: "abs" }) },
-  { name: "계산 방식 비교", note: "같은 종목을 NITI·장중 NITI·갭 포함 NITI로 나란히", charts: [{ asset: "미니코스피200" }, { asset: "미니코스피200", basis: "intraday" }, { asset: "미니코스피200", basis: "gap" }, { asset: "MES" }, { asset: "MES", basis: "intraday" }, { asset: "MES", basis: "gap" }] },
-  { name: "긴 이동평균(MA 60)", note: "느린 흐름 비교", charts: each(["미니코스피200", "MES", "MNQ", "BTCUSDT"], { maPeriod: 60 }) },
+  // 데이 판단이 나오는 시장: 국내 선물 4개와 나스닥100 지수(미국 정규장)
+  { name: "국내 대표", group: "데이 트레이딩", note: "미니코스피200·코스닥150 (처음 화면)", charts: each(["미니코스피200", "코스닥150"]) },
+  { name: "국내 선물 전체", group: "데이 트레이딩", note: "코스피200·미니·코스닥150·미국달러·10년국채", charts: each(["코스피200", "미니코스피200", "코스닥150", "미국달러", "10년국채"]) },
+  { name: "미국 정규장", group: "데이 트레이딩", note: "나스닥100 지수로 판단, MNQ는 나란히 비교", charts: each(["IDX-NDX", "MNQ"]) },
+  // 스윙 판단이 나오는 섹터: 주가지수·금속·축산·코인
+  { name: "섹터별 국면", group: "스윙 트레이딩", note: "판정이 있는 섹터 대표: 코스피200·ES·금·생우·BTC", charts: each(["코스피200", "MES", "MGC", "LE", "KRW-BTC"]) },
+  { name: "해외 주가지수 선물", group: "스윙 트레이딩", note: "S&P500·나스닥100·다우·DAX·닛케이·VN30", charts: each(["MES", "MNQ", "MYM", "GXM", "OMK", "VN"]) },
+  { name: "금속·축산", group: "스윙 트레이딩", note: "금·구리·생우 (ADX 과열 판정이 여러 섹터 공통)", charts: each(["MGC", "MHG", "LE"]) },
+  { name: "코인 원화", group: "스윙 트레이딩", note: "업비트 BTC·ETH·SOL", charts: each(["KRW-BTC", "KRW-ETH", "KRW-SOL"]) },
+  { name: "코인 선물", group: "스윙 트레이딩", note: "Binance 무기한 BTC·ETH·SOL·BNB", charts: each(["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"]) },
+  // 판정 없는 섹터와 비교용
+  { name: "선물과 기초 지수", group: "비교·참고", note: "같은 시장의 선물과 지수를 나란히", charts: each(["코스피200", "IDX-KS200", "MES", "IDX-SPX", "MNQ", "IDX-NDX", "MYM", "IDX-DJI"]) },
+  { name: "판정 없는 섹터", group: "비교·참고", note: "에너지·농산·통화(배경색 없이 ADX·효율비만)", charts: each(["MCL", "NG", "ZL", "ZM", "ZW", "6J"]) },
+  { name: "세계 지수", group: "비교·참고", note: "기초 지수 9개", charts: each(["IDX-KS200", "IDX-KQ150", "IDX-SPX", "IDX-NDX", "IDX-DJI", "IDX-DAX", "IDX-N225", "IDX-HSI", "IDX-VN30"]) },
 ];
+export const PRESET_GROUPS: PresetGroup[] = ["데이 트레이딩", "스윙 트레이딩", "비교·참고"];

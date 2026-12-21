@@ -7,7 +7,7 @@ import RangeBar from "@/app/components/RangeBar";
 import { format, sub, startOfDay } from "date-fns";
 import type { NitiData, Series } from "@/lib/krx";
 import { SYMBOLS, findSymbol, firstYear, EARLIEST_YEAR, type Group } from "@/lib/symbols";
-import { PRESETS, DEFAULT_PRESET, type NitiMode, type Preset } from "@/lib/presets";
+import { PRESETS, PRESET_GROUPS, DEFAULT_PRESET, type NitiMode, type Preset } from "@/lib/presets";
 import type { NitiBasis } from "@/lib/niti";
 import { profileFor, readToday, daySignals, persistFor, swingSide, IND_LABEL } from "@/lib/regimeRules";
 
@@ -539,10 +539,14 @@ export default function Home() {
               className="h-9 w-full mt-1 text-sm"
             >
               <option value="">세트 불러오기…</option>
-              {PRESETS.map((p) => (
-                <option key={p.name} value={p.name}>
-                  {p.name} ({p.charts.length}) · {p.note}
-                </option>
+              {PRESET_GROUPS.map((g) => (
+                <optgroup key={g} label={g}>
+                  {PRESETS.filter((p) => p.group === g).map((p) => (
+                    <option key={p.name} value={p.name}>
+                      {p.name} ({p.charts.length}) · {p.note}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>
