@@ -8,7 +8,7 @@ import { runBacktest, type BacktestResult } from "./backtest";
 import { loadRange } from "./yearCache";
 import { hasSonbal } from "./sonbal";
 import { findSymbol, firstYear, sourceLabel, type SymbolSpec } from "./symbols";
-import { BACKFILL_LAST_YEAR, loadBackfillYear } from "./backfill";
+import { BACKFILL_LAST_YEAR, loadBackfillYear, currentBackfillVersion } from "./backfill";
 import { loadDatagokrYear } from "./sources/datagokr";
 import { loadYahooYear } from "./sources/yahoo";
 import { loadKisYear } from "./sources/kis";
@@ -38,7 +38,9 @@ const ATR_PERIOD = 20;
 const LOADER_VERSION = "v2";
 export function cacheKey(s: SymbolSpec): string {
   const { id, label: _label, group: _group, ...source } = s;
-  return `${id}|${LOADER_VERSION}|${JSON.stringify(source)}`;
+  // 국내 선물·지수는 2020년 전 자료 파일(kr.enc)이 바뀌면 캐시 이름도 바뀝니다.
+  const bf = s.source === "datagokr" || s.source === "datagokr_index" ? `|bf:${currentBackfillVersion()}` : "";
+  return `${id}|${LOADER_VERSION}|${JSON.stringify(source)}${bf}`;
 }
 
 function loadYearFor(s: SymbolSpec, year: number): Promise<Bar[]> {

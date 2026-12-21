@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
@@ -46,4 +46,17 @@ export function loadBackfillYear(id: string, year: number, read?: () => Buffer, 
 }
 export function resetBackfill(): void {
   cached = undefined;
+}
+
+// 파일 내용의 짧은 해시. 시세 캐시 이름에 넣어, 이 파일을 바꿔 배포하면 끝난 해의 캐시도 새로 읽게 합니다.
+let version: string | undefined;
+export function backfillVersion(read: () => Buffer = () => readFileSync(FILE)): string {
+  try {
+    return createHash("sha256").update(read()).digest("hex").slice(0, 12);
+  } catch {
+    return "none";
+  }
+}
+export function currentBackfillVersion(): string {
+  return (version ??= backfillVersion());
 }

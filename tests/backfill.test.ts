@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { sealBackfill, openBackfill, loadBackfillYear, resetBackfill } from "../src/lib/backfill";
+import { sealBackfill, openBackfill, loadBackfillYear, resetBackfill, backfillVersion } from "../src/lib/backfill";
 
 test("backfill: sealed data opens only with the same key", () => {
   const key = randomBytes(32);
@@ -41,4 +41,12 @@ test("backfill: a symbol or year the file does not hold gives no data", () => {
   assert.deepEqual(loadBackfillYear("코스피200", 2012, () => buf), []);
   delete process.env.BACKFILL_KEY;
   resetBackfill();
+});
+
+test("backfill: cache key changes when the encrypted file changes", () => {
+  const a = backfillVersion(() => Buffer.from("one"));
+  const b = backfillVersion(() => Buffer.from("two"));
+  assert.equal(a.length, 12);
+  assert.notEqual(a, b);
+  assert.equal(backfillVersion(() => { throw new Error("no file"); }), "none");
 });
