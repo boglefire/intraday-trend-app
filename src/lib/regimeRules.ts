@@ -1,0 +1,160 @@
+// 시장 국면 분석(2026-12-21, 로컬 분석 저장소)의 판정을 차트 종목에 연결합니다.
+// 판정 숫자는 src/data/regime-results.json(분석 코드 scripts/export_app_json.py가 만든 집계값)에서 읽습니다.
+import results from "../data/regime-results.json";
+import { PY_NAME, type RegimeKey } from "./regime";
+
+export type Verdict = {
+  kind: "데이" | "스윙";
+  scope: string;
+  ind: string;
+  out: "D1" | "D2" | "D3" | "S1" | "S2";
+  diff: number;
+  ci99: [number | null, number | null];
+  period_diffs: (number | null)[];
+  same_dir_periods: number;
+  useful: boolean;
+  seen_only: boolean;
+  small_sample: boolean;
+  opposite_sig: boolean;
+  n_targets: number;
+  broad: boolean;
+};
+export type Results = {
+  generated: string;
+  periods: string[];
+  coin_periods: string[];
+  verdicts: Verdict[];
+  persistence: { kind: string; scope: string; ind: string; persist20: number }[];
+  walkForward: { kind: string; scope: string; ind: string; out: string; most_chosen: string; gain: number; period_gain: (number | null)[]; better: boolean }[];
+  baseline: Record<string, Record<string, Record<string, number>>>;
+  agreement: { pair: string; days: number; rates: (number | null)[] }[];
+  rows: { day: number; swing: number };
+};
+export const RESULTS = results as unknown as Results;
+
+export const IND_LABEL: Record<string, string> = {
+  niti_ma: "NITI MA", er: "효율비", vol_ratio: "변동성 비율", adx: "ADX", ac60: "자기상관(60일)",
+  trend_frac: "추세일 비율(20일)", chop_frac: "흔드는 날 비율(20일)",
+};
+export const OUT_LABEL: Record<Verdict["out"], string> = {
+  D1: "장중 돌파 성과", D2: "흔드는 날 비율", D3: "추세일 비율", S1: "5일 채널 돌파 성과", S2: "추세 지속도",
+};
+export const OUT_NOTE: Record<Verdict["out"], string> = {
+  D1: "다음 20일 하루 평균, ATR 단위, 수수료 0.03 ATR 뺌",
+  D2: "다음 20일 중 시가 위아래로 0.5 ATR 넘게 흔든 날의 비율",
+  D3: "다음 20일 중 몸통이 범위의 60% 이상이고 범위가 0.8 ATR 이상인 날의 비율",
+  S1: "다음 20일 동안 5일 고가·저가 돌파로 뒤집는 매매의 손익 합, ATR 단위",
+  S2: "다음 20일 효율비(|20일 이동| ÷ 날마다 이동의 합, 0~1)",
+};
+export function fmtDiff(out: Verdict["out"], v: number | null): string {
+  if (v === null || !Number.isFinite(v)) return "–";
+  const s = v >= 0 ? "+" : "−";
+  const a = Math.abs(v);
+  if (out === "D2" || out === "D3") return `${s}${(a * 100).toFixed(1)}%p`;
+  if (out === "D1") return `${s}${a.toFixed(3)} ATR`;
+  if (out === "S1") return `${s}${a.toFixed(2)} ATR`;
+  return `${s}${a.toFixed(3)}`;
+}
+export function fmtLevel(out: Verdict["out"], v: number | undefined): string {
+  if (v === undefined) return "–";
+  if (out === "D2" || out === "D3") return `${(v * 100).toFixed(1)}%`;
+  if (out === "D1" || out === "S1") return `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(out === "D1" ? 3 : 2)} ATR`;
+  return v.toFixed(3);
+}
+
+// 앱 종목 → 분석 섹터. 미니·마이크로는 원래 크기 선물, 지수(IDX-)는 같은 시장의 선물 결과를 씁니다.
+const SECTOR: Record<string, string> = {
+  코스피200: "주가지수", 미니코스피200: "주가지수", 코스닥150: "주가지수", 미국달러: "통화", "10년국채": "금리",
+  MES: "주가지수", MNQ: "주가지수", MYM: "주가지수", GXM: "주가지수", OMK: "주가지수", VN: "주가지수",
+  MCL: "에너지", NG: "에너지", MGC: "금속", MHG: "금속", ZL: "농산", ZM: "농산", ZW: "농산", LE: "축산", "6J": "통화",
+};
+const DAY: Record<string, "국내" | "미국"> = {
+  코스피200: "국내", 미니코스피200: "국내", 코스닥150: "국내", 미국달러: "국내", "10년국채": "국내", "IDX-NDX": "미국",
+};
+export type Profile = {
+  id: string;
+  sector: string | null;
+  indexProxy: boolean; // 지수 차트에 선물 결과를 씀
+  day: "국내" | "미국" | null;
+  dayHint: boolean; // 미국 주가지수 선물: 데이 판단은 나스닥100 지수(정규장)로
+  weekends: boolean;
+  roll: boolean; // 연속 선물 만기 교체 갭 보정
+  swing: Verdict[];
+  dayRules: Verdict[];
+};
+export function profileFor(id: string): Profile {
+  const coin = id.startsWith("KRW-") || id.endsWith("USDT");
+  const isIdx = id.startsWith("IDX-");
+  const sector = coin ? "코인" : isIdx ? "주가지수" : SECTOR[id] ?? null;
+  const day = DAY[id] ?? null;
+  const useful = RESULTS.verdicts.filter((v) => v.useful);
+  return {
+    id,
+    sector,
+    indexProxy: isIdx,
+    day,
+    dayHint: ["MES", "MNQ", "MYM"].includes(id),
+    weekends: coin,
+    roll: !coin && !isIdx && !(id in DAY),
+    swing: sector ? useful.filter((v) => v.kind === "스윙" && v.scope === sector) : [],
+    dayRules: day ? useful.filter((v) => v.kind === "데이" && v.scope === day) : [],
+  };
+}
+
+export const KEY_OF: Record<string, RegimeKey> = Object.fromEntries(Object.entries(PY_NAME).map(([k, v]) => [v, k as RegimeKey]));
+export type Terciles = Record<RegimeKey, 0 | 1 | 2 | null>;
+// 상위 1/3이면 차이의 부호, 하위 1/3이면 반대, 가운데면 0
+const dirOf = (v: Verdict, t: Terciles): number => {
+  const k = KEY_OF[v.ind];
+  const x = k ? t[k] : null;
+  return x === 2 ? Math.sign(v.diff) : x === 0 ? -Math.sign(v.diff) : 0;
+};
+// 스윙: 그 섹터에서 통과한 판정들이 '그 뒤 추세 추종이 잘 됐던 쪽'(+)인지 '안 됐던 쪽'(−)인지의 합
+export const swingScore = (p: Profile, t: Terciles) => p.swing.reduce((s, v) => s + dirOf(v, t), 0);
+// 스윙 국면: 1 = 그 뒤 추세 추종이 잘 됐던 쪽, -1 = 안 됐던 쪽, 0 = 차이 없음, null = 판단 전이거나 판정 없는 섹터
+export function swingSide(p: Profile, d: { rg: { t: Terciles } | null }): -1 | 0 | 1 | null {
+  if (!d.rg || !p.swing.length) return null;
+  if (p.swing.some((v) => d.rg!.t[KEY_OF[v.ind]] === null)) return null;
+  const s = swingScore(p, d.rg.t);
+  return s > 0 ? 1 : s < 0 ? -1 : 0;
+}
+// 데이: 추세일 비율·장중 돌파 성과 판정의 합(+면 추세일이 조금 많았던 쪽)
+export const daySignals = (p: Profile, t: Terciles) => p.dayRules.filter((v) => v.out === "D1" || v.out === "D3").reduce((s, v) => s + dirOf(v, t), 0);
+
+export type Line = { text: string; tone: "up" | "down" | "flat" | "na"; flags: string[] };
+const TER = ["하위 1/3", "가운데", "상위 1/3"];
+export function flagsOf(v: Verdict, p?: Profile): string[] {
+  const f: string[] = [];
+  if (v.broad) f.push("여러 섹터 공통");
+  if (v.seen_only) f.push("2020–26만 따로 뚜렷");
+  if (v.small_sample) f.push("표본 적음");
+  if (v.kind === "스윙" && v.scope === "코인") f.push("기간 짧음");
+  if (p?.indexProxy && v.kind === "스윙") f.push("선물 기준 결과");
+  return f;
+}
+function line(v: Verdict, t: Terciles, p: Profile): Line {
+  const k = KEY_OF[v.ind];
+  const x = k ? t[k] : null;
+  const name = IND_LABEL[v.ind] ?? v.ind;
+  const flags = flagsOf(v, p);
+  if (x === null) return { text: `${name}: 판단할 자료가 아직 모자람`, tone: "na", flags };
+  if (x === 1) return { text: `${name} 가운데 → ${OUT_LABEL[v.out]}에 뚜렷한 차이 없던 구간`, tone: "flat", flags };
+  const d = x === 2 ? Math.sign(v.diff) : -Math.sign(v.diff);
+  return {
+    text: `${name} ${TER[x]} → 그 뒤 20일 ${OUT_LABEL[v.out]}가 ${d > 0 ? "높았던" : "낮았던"} 구간 (상위−하위 ${fmtDiff(v.out, v.diff)})`,
+    tone: d > 0 ? "up" : "down",
+    flags,
+  };
+}
+export function readToday(p: Profile, t: Terciles): { day: Line[]; swing: Line[] } {
+  return { day: p.dayRules.map((v) => line(v, t, p)), swing: p.swing.map((v) => line(v, t, p)) };
+}
+export function persistFor(kind: string, scope: string, ind: string): number | null {
+  return RESULTS.persistence.find((x) => x.kind === kind && x.scope === scope && x.ind === ind)?.persist20 ?? null;
+}
+// 그 종목에 쓰는 지표(판정이 있는 것만), 차트 아래 패널에 그립니다.
+export function keysFor(p: Profile): RegimeKey[] {
+  const s = new Set<RegimeKey>();
+  for (const v of [...p.dayRules, ...p.swing]) { const k = KEY_OF[v.ind]; if (k) s.add(k); }
+  return Array.from(s);
+}

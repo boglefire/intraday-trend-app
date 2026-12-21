@@ -4,6 +4,8 @@ import type { Bar } from "./bars";
 import { computeNiti, windowFrom, MAIN_BASES, NITI_BASES, type NitiBasis, type NitiPoint } from "./niti";
 import { analyze, type Analysis } from "./analysis";
 import { annotate, REGIME_LOOKBACK, type Annotated } from "./annotate";
+import { computeRegime, rollAdjust, channelS1Forward, tercile, REGIME_KEYS, REGIME_WARMUP_DAYS, type RegimeKey } from "./regime";
+import { profileFor, type Terciles } from "./regimeRules";
 import { runBacktest, type BacktestResult } from "./backtest";
 import { loadRange } from "./yearCache";
 import { hasSonbal } from "./sonbal";
@@ -24,8 +26,12 @@ export class SeriesError extends Error {
   }
 }
 
+// 시장 국면(분석과 같은 지표): 값, 최근 250거래일 안 백분위, 3분위, 추세일 방향. 자료가 모자라거나 주말 봉이면 null.
+// s1: 그날부터 다음 20일 5일 채널 돌파 손익 합(ATR) — 그날 뒤 자료로 만든 값이라 지난 기간 확인용으로만 씁니다.
+export type RegimeView = { v: Record<RegimeKey, number | null>; r: Record<RegimeKey, number | null>; t: Terciles; td: number; s1: number | null };
+export type SeriesPoint = Annotated & { rg: RegimeView | null };
 export interface Series {
-  points: Annotated[];
+  points: SeriesPoint[];
   nitiMean: number | null;
   failedYears: number[];
   source: string;
@@ -65,8 +71,26 @@ export async function getSeries(
   opts: { cache?: (fn: () => Promise<Bar[]>) => () => Promise<Bar[]>; loadYear?: (s: SymbolSpec, y: number) => Promise<Bar[]>; gap?: boolean; basis?: NitiBasis } = {}
 ): Promise<Series> {
   // 추세 시기(그 전 250거래일 MA와 비교)가 시작일부터 나오도록 그만큼 더 앞에서 받습니다.
-  const { spec, bars, failedYears } = await getBars(id, startDateStr, endDateStr, maPeriod, { ...opts, extraTradingDays: REGIME_LOOKBACK });
-  const all = annotate(computeNiti(bars, ATR_PERIOD, maPeriod, { gap: opts.gap, basis: opts.basis }), bars);
+  // 국면 지표는 ATR(250)과 250거래일 백분위가 필요해 약 2년을 더 받습니다.
+  const { spec, bars, failedYears } = await getBars(id, startDateStr, endDateStr, maPeriod, { ...opts, extraTradingDays: Math.max(REGIME_LOOKBACK, REGIME_WARMUP_DAYS) });
+  const base = annotate(computeNiti(bars, ATR_PERIOD, maPeriod, { gap: opts.gap, basis: opts.basis }), bars);
+  const prof = profileFor(id);
+  const rb = prof.roll ? rollAdjust(bars).bars : bars;
+  const reg = computeRegime(rb, { weekends: prof.weekends });
+  const s1 = new Map<string, number | null>();
+  {
+    const kept = new Set(reg.map((r) => r.date));
+    const seq = rb.filter((b) => kept.has(b.date));
+    channelS1Forward(seq).forEach((v, i) => s1.set(seq[i].date, v));
+  }
+  const byDate = new Map(reg.map((r) => [r.date, r]));
+  const all: SeriesPoint[] = base.map((p) => {
+    const r = byDate.get(p.time);
+    if (!r) return { ...p, rg: null };
+    const v = Object.fromEntries(REGIME_KEYS.map((k) => [k, r[k]])) as Record<RegimeKey, number | null>;
+    const t = Object.fromEntries(REGIME_KEYS.map((k) => [k, tercile(r.rank[k])])) as Terciles;
+    return { ...p, rg: { v, r: r.rank, t, td: r.td, s1: s1.get(p.time) ?? null } };
+  });
   const { points, nitiMean } = windowFrom(all, startDateStr);
   return { points, nitiMean, failedYears, source: sourceLabel(spec) };
 }
@@ -134,4 +158,4 @@ async function getBars(
 }
 
 // 화면이 쓰는 한 점: 시계열 점에 평균선 값을 붙인 것.
-export type NitiData = Annotated & { nitiMean: number | null };
+export type NitiData = SeriesPoint & { nitiMean: number | null };

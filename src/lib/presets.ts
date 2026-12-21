@@ -18,6 +18,7 @@ export const DEFAULT_PRESET = "국내 대표";
 
 export const PRESETS: Preset[] = [
   { name: "국내 대표", note: "처음 화면과 같은 두 차트", charts: each(["미니코스피200", "코스닥150"]) },
+  { name: "섹터별 국면", note: "국면 판정이 있는 섹터 대표: 코스피200·나스닥100 지수·ES·금·생우·BTC", charts: each(["코스피200", "IDX-NDX", "MES", "MGC", "LE", "KRW-BTC"]) },
   { name: "국내 선물 전체", note: "코스피200·미니·코스닥150·달러·10년국채", charts: each(["코스피200", "미니코스피200", "코스닥150", "미국달러", "10년국채"]) },
   { name: "미국 지수 선물", note: "S&P500·나스닥100·다우 마이크로", charts: each(["MES", "MNQ", "MYM"]) },
   { name: "선물과 기초 지수", note: "선물과 그 지수를 나란히", charts: each(["미니코스피200", "IDX-KS200", "MES", "IDX-SPX", "GXM", "IDX-DAX", "OMK", "IDX-N225"]) },

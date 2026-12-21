@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { NitiBasis } from "@/lib/niti";
 import type { Analysis } from "@/lib/analysis";
 import AnalysisSection from "./Analysis";
+import RegimeResults from "./RegimeResults";
 import { SYMBOLS, type Group } from "@/lib/symbols";
 
 type Stats = { n: number; nextNiti: number; follow: number; followT: number; followHit: number; move5: number };
@@ -64,7 +65,8 @@ function Finding({ tone, title, value, sub, children }: { tone: "good" | "bad" |
   );
 }
 
-export default function BacktestPage() {
+// 이전 분석: 종목마다 /api/backtest로 실시간 계산합니다. 무거워서 접어 두고, 열 때만 계산합니다.
+function OldAnalysis() {
   const [maPeriod, setMaPeriod] = useState(20);
   const [run, setRun] = useState(0);
   const [cells, setCells] = useState<Record<string, Cell>>({});
@@ -125,15 +127,10 @@ export default function BacktestPage() {
   );
 
   return (
-    <div className="min-h-screen bg-secondary p-4 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-6">
-        <header className="bg-background border rounded-xl p-4 md:p-5 space-y-3">
-          <div className="flex items-start justify-between gap-4 flex-wrap">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight">지표 검증</h1>
-              <p className="text-sm text-muted-foreground">NITI·효율비·추세일이 실제로 쓸모 있었는지, 2001년부터 오늘까지 37종목으로 확인합니다(자료가 늦게 시작하는 종목은 그 해부터).</p>
-            </div>
-            <a href="/" className="text-sm text-primary hover:underline underline-offset-2">← 차트로</a>
+      <div className="space-y-6">
+        <header className="bg-secondary/40 border rounded-xl p-4 md:p-5 space-y-3">
+          <div>
+            <p className="text-sm text-muted-foreground">NITI 추세 시기·효율비·20일 모멘텀 규칙을 앱 종목으로 실시간 계산합니다. 새 분석 전의 규칙이라 위 결과와 다를 수 있습니다(특히 20일 모멘텀은 2020년 뒤에만 강했습니다).</p>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <label className="inline-flex items-center gap-2">
@@ -171,7 +168,7 @@ export default function BacktestPage() {
         </header>
 
         <section>
-          <h2 className="text-sm font-semibold text-muted-foreground mb-2">핵심 결론 · 2001-03~2026-12, 36종목, MA 20, 기간별 기울기를 뺀 초과 이동(ATR 단위)</h2>
+          <h2 className="text-sm font-semibold text-muted-foreground mb-2">이전 결론 · 2001-03~2026-12, 36종목, MA 20, 기간별 기울기를 뺀 초과 이동(ATR 단위)</h2>
           <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
             <Finding tone="warn" title="추세 시기 + 효율비 상위 (20일)" value="+0.18 ATR" sub="2020~ +0.49 (t 4.5) · 2001~2019 −0.12 (t −1.3)">
               20일 모멘텀이 가장 잘 맞던 조합이지만 2020년 뒤에만 강했고, 그 전 19년에는 통하지 않았습니다. 이 규칙은 2020년 뒤 자료를 보며 골랐습니다.
@@ -293,6 +290,31 @@ export default function BacktestPage() {
           </div>
         </details>
 
+      </div>
+  );
+}
+
+export default function BacktestPage() {
+  const [old, setOld] = useState(false);
+  return (
+    <div className="min-h-screen bg-secondary p-4 md:p-8">
+      <div className="max-w-7xl mx-auto space-y-6">
+        <header className="bg-background border rounded-xl p-4 md:p-5">
+          <div className="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">지표 검증</h1>
+              <p className="text-sm text-muted-foreground">
+                시장 국면 지표가 그 뒤 20일의 데이 트레이딩(장중 돌파·추세일·흔드는 날)과 스윙 트레이딩(5일 채널 돌파·추세 지속)을 가른 적이 있는지, 2001년부터 섹터별로 확인한 결과입니다.
+              </p>
+            </div>
+            <a href="/" className="text-sm text-primary hover:underline underline-offset-2">← 차트로</a>
+          </div>
+        </header>
+        <RegimeResults />
+        <details className="bg-background border rounded-xl" onToggle={(e) => setOld((e.target as HTMLDetailsElement).open)}>
+          <summary className="cursor-pointer p-4 text-sm font-semibold">이전 분석 (새 분석 전 규칙: NITI 추세 시기·효율비·20일 모멘텀, 37종목 실시간 계산) — 열면 계산을 시작합니다</summary>
+          <div className="p-4 pt-0">{old && <OldAnalysis />}</div>
+        </details>
       </div>
     </div>
   );

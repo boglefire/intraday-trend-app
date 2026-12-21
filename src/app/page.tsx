@@ -9,6 +9,7 @@ import type { NitiData, Series } from "@/lib/krx";
 import { SYMBOLS, findSymbol, firstYear, EARLIEST_YEAR, type Group } from "@/lib/symbols";
 import { PRESETS, DEFAULT_PRESET, type NitiMode, type Preset } from "@/lib/presets";
 import type { NitiBasis } from "@/lib/niti";
+import { profileFor, readToday, daySignals, persistFor, swingSide, IND_LABEL } from "@/lib/regimeRules";
 
 const BASIS_LABEL: Record<NitiBasis, string> = {
   original: "NITI",
@@ -23,9 +24,7 @@ const BASIS_LABEL: Record<NitiBasis, string> = {
 // 갭 포함 NITI는 추세 지속 신호가 더 약해, 기본 화면은 NITI만 보여 줍니다. 켜 두면 차트마다 계산 방식을 고를 수 있습니다.
 const SHOW_BASIS_KEY = "intraday.showBasis.v1";
 const SHOW_BARS_KEY = "intraday.showBars.v1";
-// 검증(2026-12-21, 36종목)에서 의미가 있던 방식: NITI(추세 추종 필터로 가장 잘 가름), 추세일 NITI(그날 신호로 가장 안정),
-// 갭 포함 NITI(효율비와 겹칠 때 가장 좋음, 다만 뒤 기간에 약해짐). 나머지는 '더 보기'로 둡니다:
-// 장중 NITI(NITI와 거의 같음), 깔끔 NITI(NITI와 시기 판단 91% 같음), 몸통비 NITI(지속성·예측력 없음), 꼬리 차감 NITI(필터 차이 작음).
+// 계산 방식은 일일 NITI 막대에만 적용됩니다(국면 판단은 언제나 분석과 같은 NITI). 장중·깔끔·몸통비·꼬리 차감 NITI는 '더 보기'.
 const MAIN_BASES: NitiBasis[] = ["original", "trendday", "gap"];
 const MORE_BASES: NitiBasis[] = ["intraday", "clean", "body", "wick"];
 import dynamic from "next/dynamic";
@@ -140,37 +139,56 @@ function loadSaved(): ChartConfig[] | null {
 const QUICK_DATES = ["3M", "6M", "1Y", "2Y", "5Y", "MAX"] as const;
 
 // ======================== 메인 페이지 컴포넌트 ========================
-// 차트 아래 한 줄: 보이는 기간에서 '따라가기 좋았던 조합'(초록) 날과 나머지 날 각각,
-// 그날 20일 방향대로 따라갔을 때 20일 뒤 결과(그 기간 평균 이동을 뺀 값, ATR 단위)의 평균.
+// 차트 아래 한 줄: 보이는 기간에서 이 종목에도 분석 결과가 맞았는지 봅니다. 그날 뒤 20일을 쓰므로 지난 날에만 값이 있고,
 // 날짜가 겹치게 세므로 t값은 내지 않고 날 수만 보여 줍니다.
-function EdgeLine({ data }: { data: NitiData[] }) {
-  const H = 20;
-  const moves: number[] = [];
-  for (let i = 0; i + H < data.length; i++) if (data[i].atr) moves.push((data[i + H].close - data[i].close) / data[i].atr!);
-  if (moves.length < 10) return null;
-  const drift = moves.reduce((a, b) => a + b, 0) / moves.length;
-  const g: Record<"hi" | "rest", number[]> = { hi: [], rest: [] };
-  let greenDays = 0;
-  for (let i = 0; i < data.length; i++) {
-    const d = data[i];
-    const lvl = d.regime === null || d.erLevel == null ? null : d.regime && d.erLevel === "high" ? 2 : 1;
-    if (lvl === 2) greenDays++;
-    if (i + H >= data.length || !d.atr || (d.mom !== 1 && d.mom !== -1) || lvl === null) continue;
-    g[lvl === 2 ? "hi" : "rest"].push(d.mom * ((data[i + H].close - d.close) / d.atr - drift));
-  }
+function RegimeCheck({ data, asset }: { data: NitiData[]; asset: string }) {
+  const p = profileFor(asset);
   const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
-  const f = (v: number | null) => (v === null ? "–" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}`);
-  const hi = avg(g.hi), rest = avg(g.rest);
+  const f = (v: number | null, d = 2) => (v === null ? "–" : `${v >= 0 ? "+" : ""}${v.toFixed(d)}`);
+  const parts: React.ReactNode[] = [];
+  if (p.swing.length) {
+    const g: Record<string, number[]> = { "1": [], "-1": [], "0": [] };
+    for (const d of data) {
+      const s = swingSide(p, d);
+      if (s === null || d.rg?.s1 == null) continue;
+      g[String(s)].push(d.rg.s1);
+    }
+    if (g["1"].length + g["-1"].length >= 10)
+      parts.push(
+        <span key="s">
+          다음 20일 5일 채널 돌파 합(ATR): 유리했던 쪽 <b className="text-emerald-700">{f(avg(g["1"]))}</b> ({g["1"].length}일) · 과열 쪽{" "}
+          <b className="text-amber-700">{f(avg(g["-1"]))}</b> ({g["-1"].length}일) · 나머지 {f(avg(g["0"]))} ({g["0"].length}일)
+        </span>
+      );
+  }
+  if (p.day) {
+    const g: Record<string, number[]> = { up: [], rest: [] };
+    for (let i = 0; i + 20 < data.length; i++) {
+      const d = data[i];
+      if (!d.rg) continue;
+      const s = daySignals(p, d.rg.t);
+      let n = 0, c = 0;
+      for (let j = i + 1; j <= i + 20; j++) if (data[j].rg) { n++; c += data[j].rg!.td ? 1 : 0; }
+      if (n) g[s > 0 ? "up" : "rest"].push(c / n);
+    }
+    if (g.up.length >= 10)
+      parts.push(
+        <span key="d">
+          다음 20일 추세일 비율: 추세일이 많았던 쪽 <b>{avg(g.up) === null ? "–" : `${(avg(g.up)! * 100).toFixed(0)}%`}</b> ({g.up.length}일) vs 나머지{" "}
+          <b>{avg(g.rest) === null ? "–" : `${(avg(g.rest)! * 100).toFixed(0)}%`}</b> ({g.rest.length}일)
+        </span>
+      );
+  }
+  if (!parts.length) return null;
   return (
-    <p className="text-[11px] text-muted-foreground px-2 mt-2">
-      이 기간 이 종목: 초록 {greenDays}일 · 20일 방향대로 따라갔을 때 20일 뒤 평균(기울기 {f(drift)} ATR 뺀 값){" "}
-      초록 <b className={hi !== null && hi > 0 ? "text-emerald-700" : ""}>{f(hi)}</b> ({g.hi.length}일) vs 나머지 <b>{f(rest)}</b> ({g.rest.length}일) ATR
-      {g.hi.length < 40 && <span> · 표본이 적어 우연일 수 있음</span>}
+    <p className="text-[11px] text-muted-foreground px-2 mt-2 flex flex-wrap gap-x-4 gap-y-1">
+      <span className="font-medium text-foreground">이 기간 이 종목에서도 맞았나</span>
+      {parts}
     </p>
   );
 }
 
-const SERIES_VERSION = "4";
+const SERIES_VERSION = "5";
 
 // 차트 위 범례 견본
 function Swatch({ kind, color, children }: { kind: "box" | "line" | "dash"; color: string; children: React.ReactNode }) {
@@ -180,67 +198,72 @@ function Swatch({ kind, color, children }: { kind: "box" | "line" | "dash"; colo
   return <span className="inline-flex items-center gap-1.5">{mark}{children}</span>;
 }
 
-// 차트 위 '지금 상태' 줄: 마지막 날 기준 국면, 효율비 수준, 20일 방향, 최근 추세일, 그리고 검증 결과에 따른 한 줄 판단.
-// 판단 기준(지표 검증, 기울기 뺀 값): 추세 시기 + 효율비 상위 1/3일 때 20일 모멘텀이 가장 잘 맞았고(+0.44 ATR),
-// 횡보 시기에는 모멘텀 효과가 거의 없었습니다. 추세일은 그 뒤 5~20일 같은 방향으로 이어지는 경향이 있었습니다.
-function StatusBar({ data }: { data: NitiData[] }) {
-  const last = data[data.length - 1];
-  let streak = 0;
-  for (let i = data.length - 1; i >= 0 && data[i].regime === last.regime && last.regime !== null; i--) streak++;
-  const tdIdx = (() => { for (let i = data.length - 1; i >= 0; i--) if (data[i].td) return i; return -1; })();
-  const td = tdIdx >= 0 ? data[tdIdx] : null;
-  const erLevel = last.erLevel ?? null;
-  const tdRecent = td !== null && data.length - 1 - tdIdx < 20;
-  const dir = last.mom === 1 || last.mom === -1 ? last.mom : 0;
-  const checks = [
-    { ok: last.regime === true, label: "추세 시기" },
-    { ok: erLevel === "high", label: "효율비 높음" },
-    { ok: dir !== 0, label: "20일 방향 있음" },
-    { ok: tdRecent && dir !== 0 && td!.td === dir, label: "최근 20일 안 추세일이 같은 방향" },
-  ];
-  const n = checks.filter((c) => c.ok).length;
-  const arrow = dir > 0 ? <span className="text-red-500">▲상승</span> : dir < 0 ? <span className="text-blue-500">▼하락</span> : <span>–</span>;
-  let verdict: { text: string; cls: string };
-  if (last.regime === null || erLevel === null) verdict = { text: "판단할 자료가 아직 모자랍니다", cls: "bg-muted text-muted-foreground" };
-  else if (last.regime && erLevel === "high" && dir !== 0) verdict = { text: "20일 흐름을 따라가기 좋았던 조합", cls: "border-emerald-300 bg-emerald-50 text-emerald-800" };
-  else if (last.regime || erLevel === "high") verdict = { text: "추세 근거 일부만 있음", cls: "border-amber-300 bg-amber-50 text-amber-800" };
-  else if (erLevel === "low") verdict = { text: "횡보·출렁임 — 방향 판단을 쉬는 구간", cls: "bg-muted text-muted-foreground" };
-  else verdict = { text: "뚜렷한 추세 근거 없음", cls: "bg-muted text-muted-foreground" };
+// 차트 위 '지금 상태': 마지막 날의 국면을, 그 종목 섹터에서 검증을 통과한 지표로만 읽습니다(시장 국면 분석, 2026-12-21).
+function RegimeStatus({ data, asset }: { data: NitiData[]; asset: string }) {
+  const p = profileFor(asset);
+  const last = [...data].reverse().find((d) => d.rg);
   const chip = "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5";
-  const lv = erLevel === "high" ? "높음" : erLevel === "mid" ? "보통" : erLevel === "low" ? "낮음" : "–";
+  if (!last?.rg) return <div className="mb-2 text-xs text-muted-foreground">국면을 판단할 자료가 아직 모자랍니다(지표 준비에 약 2년이 필요).</div>;
+  const read = readToday(p, last.rg.t);
+  const side = swingSide(p, last);
+  const ds = p.day ? daySignals(p, last.rg.t) : 0;
+  const swingChip = !p.sector
+    ? { text: "섹터 정보 없음", cls: "bg-muted text-muted-foreground" }
+    : !p.swing.length
+      ? { text: `스윙: ${p.sector} 섹터는 검증을 통과한 국면 지표 없음`, cls: "bg-muted text-muted-foreground" }
+      : side === 1
+        ? { text: "스윙: 추세 추종에 유리했던 국면", cls: "border-emerald-300 bg-emerald-50 text-emerald-800" }
+        : side === -1
+          ? { text: "스윙: 추세 과열 — 그 뒤 추종이 약했던 국면", cls: "border-amber-300 bg-amber-50 text-amber-800" }
+          : side === 0
+            ? { text: "스윙: 뚜렷한 차이 없던 국면", cls: "bg-muted text-muted-foreground" }
+            : { text: "스윙: 판단 전", cls: "bg-muted text-muted-foreground" };
+  const dayChip = p.day
+    ? ds > 0
+      ? { text: "데이: 추세일이 조금 많았던 국면", cls: "border-rose-300 bg-rose-50 text-rose-800" }
+      : ds < 0
+        ? { text: "데이: 추세일이 조금 적었던 국면", cls: "border-sky-300 bg-sky-50 text-sky-800" }
+        : { text: "데이: 보통", cls: "bg-muted text-muted-foreground" }
+    : null;
+  const pers = [
+    ...p.swing.map((v) => [v.ind, persistFor("스윙", v.scope, v.ind)] as const),
+    ...p.dayRules.map((v) => [v.ind, persistFor("데이", v.scope, v.ind)] as const),
+  ].filter((x, i, a) => x[1] !== null && a.findIndex((y) => y[0] === x[0]) === i);
+  const toneCls = { up: "text-emerald-700", down: "text-amber-700", flat: "text-muted-foreground", na: "text-muted-foreground" };
+  const Lines = ({ title, lines }: { title: string; lines: ReturnType<typeof readToday>["day"] }) =>
+    lines.length ? (
+      <div>
+        <span className="font-medium text-foreground">{title}</span>
+        <ul className="mt-0.5 space-y-0.5">
+          {lines.map((l, i) => (
+            <li key={i} className={toneCls[l.tone]}>
+              {l.text}
+              {l.flags.map((f) => <span key={f} className="ml-1.5 rounded bg-muted px-1 py-px text-[10px] text-muted-foreground">{f}</span>)}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : null;
   return (
     <div className="mb-2 space-y-1.5 text-xs">
       <div className="flex flex-wrap items-center gap-2">
-        <span className={`${chip} font-semibold ${verdict.cls}`} title={checks.map((c) => `${c.ok ? "✓" : "✗"} ${c.label}`).join("\n")}>
-          {verdict.text} · 점검 {n}/4
-        </span>
+        <span className={`${chip} font-semibold ${swingChip.cls}`}>{swingChip.text}</span>
+        {dayChip && <span className={`${chip} font-semibold ${dayChip.cls}`}>{dayChip.text}</span>}
+        {p.dayHint && <span className={`${chip} text-muted-foreground`}>데이 판단은 나스닥100 지수(정규장) 차트로 봅니다</span>}
         <span className="text-muted-foreground">{last.time} 기준 · 과거 통계일 뿐 매매 권유가 아닙니다</span>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {last.regime === null ? (
-          <span className={`${chip} text-muted-foreground`}>국면 판단 전</span>
-        ) : last.regime ? (
-          <span className={`${chip} border-amber-300 bg-amber-50 text-amber-800`}>✓ 추세 시기 · {streak}일째</span>
-        ) : (
-          <span className={`${chip} text-muted-foreground`}>✗ 횡보 시기 · {streak}일째</span>
-        )}
-        {last.er !== null && (
-          <span className={`${chip} ${erLevel === "high" ? "border-teal-300 bg-teal-50 text-teal-800" : ""}`} title="그날 효율비가 그 전 250거래일 중 상위 1/3이면 높음, 하위 1/3이면 낮음">
-            {erLevel === "high" ? "✓" : "✗"} 효율비 <b className="tabular-nums">{last.er.toFixed(2)}</b> {lv}
-            <span className="inline-block w-10 h-1.5 rounded bg-muted overflow-hidden"><span className="block h-full bg-teal-600" style={{ width: `${Math.round(last.er * 100)}%` }} /></span>
-          </span>
-        )}
-        <span className={chip}>{dir !== 0 ? "✓" : "✗"} 20일 방향 <b>{arrow}</b></span>
-        {td ? (
-          <span className={chip} title="최근 20거래일 안에 있고 20일 방향과 같으면 ✓">
-            {checks[3].ok ? "✓" : "✗"} 최근 추세일 <b>{td.time.slice(5)}</b> {td.td > 0 ? <span className="text-red-500">▲</span> : <span className="text-blue-500">▼</span>}
-            {!tdRecent && <span className="text-muted-foreground">(20일 넘음)</span>}
-          </span>
-        ) : (
-          <span className={`${chip} text-muted-foreground`}>✗ 추세일 없음</span>
-        )}
-        {last.ma !== null && <span className={`${chip} text-muted-foreground`}>NITI MA <b className="tabular-nums">{last.ma.toFixed(2)}</b></span>}
-      </div>
+      <details>
+        <summary className="cursor-pointer select-none text-primary">근거 보기</summary>
+        <div className="mt-1 space-y-1.5 pl-1">
+          <Lines title="스윙(그 뒤 20일)" lines={read.swing} />
+          <Lines title={`데이(${p.day === "미국" ? "나스닥100 정규장" : "국내 선물"}, 그 뒤 20일)`} lines={read.day} />
+          {pers.length > 0 && (
+            <p className="text-muted-foreground">
+              20일 뒤에도 같은 3분위에 있을 확률: {pers.map(([ind, v]) => `${IND_LABEL[ind]} ${Math.round(v! * 100)}%`).join(" · ")} (33%면 우연 수준 — 국면이 몇 주 안에 자주 바뀝니다)
+            </p>
+          )}
+        </div>
+      </details>
     </div>
   );
 }
@@ -439,7 +462,7 @@ export default function Home() {
             지표 검증 보기 (백테스트·추가 분석) →
           </a>
           <p className="text-muted-foreground mt-2 text-sm">
-            국내·해외 선물, 지수, 코인의 추세 국면을 NITI·효율비·추세일로 봅니다.
+            국내·해외 선물, 지수, 코인의 시장 국면을 섹터마다 검증을 통과한 지표(ADX·효율비·NITI MA 등)로 봅니다. 데이 트레이딩과 스윙 트레이딩을 따로 판단합니다.
           </p>
         </div>
 
@@ -526,11 +549,11 @@ export default function Home() {
           <div className="text-xs">
             <label className="flex items-center gap-2 cursor-pointer select-none font-medium">
               <input type="checkbox" checked={showBasis} onChange={(e) => toggleShowBasis(e.target.checked)} />
-              추가 옵션: NITI 계산 방식 고르기 (추세일 NITI·갭 포함 NITI, 더 보기)
+              추가 옵션: 일일 NITI 막대의 계산 방식 고르기
             </label>
             <details className="mt-1">
               <summary className="cursor-pointer select-none text-muted-foreground">왜 이렇게 나눴나요?</summary>
-              <p className="mt-1 text-muted-foreground leading-snug">기본은 NITI입니다. 2020-01~2026-12 36종목 검증에서 NITI가 추세 추종 필터로 가장 잘 갈랐고, 추세일 NITI는 그날 신호로 두 기간 모두 가장 안정적이었으며, 갭 포함 NITI는 효율비와 함께 쓸 때 가장 좋았습니다(다만 뒤 기간에 약해짐). 장중 NITI·깔끔 NITI·몸통비 NITI·꼬리 차감 NITI는 NITI와 같은 정보이거나 의미가 적어 &apos;더 보기&apos;에 두었습니다.</p>
+              <p className="mt-1 text-muted-foreground leading-snug">계산 방식은 일일 NITI 막대에만 적용됩니다. 국면 판단(배경색·판단 줄·아래 패널)은 언제나 분석과 같은 NITI((종가−시가)÷ATR)로 계산합니다. 2020~2026 검증에서 장중·깔끔·몸통비·꼬리 차감 NITI는 NITI와 같은 정보이거나 의미가 적어 &apos;더 보기&apos;에 두었습니다.</p>
             </details>
           </div>
           <div className="space-y-4">
@@ -615,23 +638,24 @@ export default function Home() {
         <div className="bg-background border rounded-xl px-4 py-3 mb-6 text-xs">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-muted-foreground">
             <span className="font-semibold text-foreground">읽는 법</span>
-            <Swatch kind="box" color="rgba(16,185,129,0.35)">따라가기 좋았던 조합(추세 시기 + 효율비 높음)</Swatch>
-            <Swatch kind="box" color="rgba(245,158,11,0.3)">둘 중 하나만</Swatch>
+            <Swatch kind="box" color="rgba(16,185,129,0.35)">스윙: 추세 추종에 유리했던 쪽</Swatch>
+            <Swatch kind="box" color="rgba(245,158,11,0.35)">스윙: 추세 과열 · 추종이 약했던 쪽</Swatch>
             <Swatch kind="line" color="#4f46e5">종가</Swatch>
             <span className="inline-flex items-center gap-1"><span className="text-red-500">▲</span>상승 추세일 <span className="text-blue-500">▼</span>하락 추세일</span>
-            <span>아래 패널: 선이 점선(기준) 위면 ✓</span>
+            <span>아래 패널: 점선 위 = 상위 1/3, 아래 = 하위 1/3</span>
           </div>
           <details className="mt-2 group">
             <summary className="cursor-pointer select-none text-primary">지표 설명과 검증 결과 보기</summary>
             <ul className="mt-2 space-y-1.5 text-muted-foreground leading-relaxed">
-              <li><strong className="text-foreground">배경색</strong>: 초록은 추세 시기이면서 효율비도 높은 날, 옅은 주황은 둘 중 하나만 맞는 날입니다. 검증(37종목, 2020~2026, 기울기 뺀 값)에서 초록일 때 20일 흐름을 따라가는 쪽이 가장 잘 맞았습니다(+0.44 ATR).</li>
-              <li><strong className="text-foreground">추세일(빨간 ▲ / 파란 ▼)</strong>: 상승 추세일은 시가가 그날 범위 아래 20%, 종가가 위 20%인 날이고 하락은 반대입니다. 그 뒤 5~20일 같은 방향으로 이어지는 경향이 있었습니다(20일 +0.22 ATR). 다음 날 신호는 아닙니다.</li>
-              <li><strong className="text-foreground">NITI MA와 기준선(아래 패널, 주황)</strong>: NITI MA는 최근 20일 동안 하루하루 한 방향으로 간 힘((종가−시가)÷ATR의 크기)의 평균입니다. 실선이 점선(그 전 250거래일 NITI MA의 중앙값) 위에 있으면 '추세 시기'입니다. 그날까지의 자료만 씁니다.</li>
-              <li><strong className="text-foreground">효율비와 기준선(아래 패널, 청록, 0~1)</strong>: |20일 종가 변화| ÷ 20일 동안의 일간 종가 변화 절댓값 합. 높을수록 여러 날에 걸쳐 매끈하게 한 방향으로 간 것입니다. 실선이 점선(그 전 250거래일 효율비의 상위 1/3 경계) 위면 '효율비 높음'입니다. 검증에서 모멘텀을 거르는 가장 강한 필터였습니다.</li>
-              <li><strong className="text-foreground">일일 NITI(막대, 기본 숨김)</strong>: (종가−시가) ÷ ATR. 다음 날 방향을 맞히지 못했고(48~50%) 상승·하락으로 나눠도 새 정보가 없어 기본으로 숨깁니다. 차트 위 '일일 NITI 막대' 버튼으로 켜면 아래 패널에 빨강(상승)·파랑(하락)으로 그립니다.</li>
-              <li><strong className="text-foreground">차트 아래 한 줄</strong>: 보이는 기간에서 초록 구간과 나머지 구간 각각, 그날 20일 방향대로 따라갔을 때 20일 뒤 결과의 평균입니다(그 기간 평균 이동을 뺀 값). 이 종목에서도 검증 결과가 맞았는지 보는 용도이며, 날짜가 겹치게 세므로 표본이 적으면 우연일 수 있습니다.</li>
-              <li><strong className="text-foreground">맨 위 판단 줄</strong>: ✓ 추세 시기, ✓ 효율비 높음(그 전 250거래일 중 상위 1/3), ✓ 20일 방향, ✓ 최근 20일 안 추세일이 같은 방향 — 네 가지 중 몇 개가 맞는지입니다. 추세 시기와 효율비 높음이 함께일 때 검증에서 20일 흐름을 따라가는 쪽이 가장 잘 맞았습니다(기울기 뺀 +0.44 ATR). 횡보 시기에 효율비도 낮으면 방향 판단을 쉬는 구간으로 봅니다.</li>
-              <li>값은 모두 과거 자료로 계산한 통계이며 매매 권유가 아닙니다. 자세한 검증은 <a href="/backtest" className="text-primary underline underline-offset-2">지표 검증</a>에 있습니다.</li>
+              <li><strong className="text-foreground">기준</strong>: 시장 국면 분석(2026-12-21)에서 2001년부터(코인은 2014년부터) 네 시기 중 세 시기 이상 같은 방향이고 99% 구간이 0을 넘은 지표만, 그 종목이 속한 섹터에 한해 씁니다. 분석 전에 설정(20일, 250거래일)을 고정했고 결과를 보고 고르지 않았습니다.</li>
+              <li><strong className="text-foreground">배경색(스윙)</strong>: 주가지수·금속·축산은 ADX가 상위 1/3이면 주황입니다. 이미 추세가 강할 때 그 뒤 20일 5일 채널 돌파 성과와 추세 지속도가 오히려 낮았습니다(주가지수 상위−하위 −0.56 ATR, 네 시기 모두 같은 방향). 하위 1/3이면 초록입니다. 금속은 변동성 비율, 축산은 흔드는 날 비율, 코인은 NITI MA·추세일 비율도 함께 봅니다. 에너지·농산·통화·금리는 통과한 지표가 없어 칠하지 않습니다.</li>
+              <li><strong className="text-foreground">데이 판단</strong>: 국내 선물(코스피200·코스닥150·미국달러·10년국채)과 나스닥100 지수(미국 정규장)에만 냅니다. 효율비·NITI MA·추세일 비율이 상위 1/3이면 그 뒤 20일 추세일이 조금 많았습니다(평균 24%에서 상위−하위 약 2~3%p). 효과가 작아 켜고 끄기보다 비중을 조금 조절하는 정도의 근거입니다. 미국은 24시간 선물과 정규장 지수의 판정이 50~60%만 일치해, MES·MNQ 차트 대신 나스닥100 지수 차트로 판단합니다.</li>
+              <li><strong className="text-foreground">추세일(▲▼)</strong>: 몸통(종가−시가)이 하루 범위의 60% 이상이고 범위가 전날 ATR(20)의 0.8배 이상인 날입니다. 몸통 방향으로 표시합니다.</li>
+              <li><strong className="text-foreground">아래 패널</strong>: 판단에 쓰는 지표를 그날을 포함한 최근 250거래일 안의 백분위(0~1)로 그립니다. 점선 위가 상위 1/3, 아래가 하위 1/3입니다. 해외 연속 선물은 만기 교체 갭(전날 ATR의 2배 넘는 시가 갭)을 비율로 보정해 계산합니다.</li>
+              <li><strong className="text-foreground">국면이 오래 가지 않습니다</strong>: 효율비·NITI·추세일 비율의 3분위는 20일 뒤에도 같을 확률이 33~36%로 우연과 비슷합니다. 변동성 비율은 약 64%로 오래 갑니다. 몇 주짜리 판단에는 수시로 다시 확인해야 합니다.</li>
+              <li><strong className="text-foreground">일일 NITI(막대, 기본 숨김)</strong>: (종가−시가) ÷ ATR. 다음 날 방향을 맞히지 못했습니다(48~50%). &apos;일일 NITI 막대&apos; 버튼으로 켤 수 있고, NITI 계산 방식 옵션은 이 막대에만 적용됩니다.</li>
+              <li><strong className="text-foreground">차트 아래 한 줄</strong>: 보이는 기간에서 이 종목에도 결과가 맞았는지 봅니다. 그날 뒤 20일을 쓰므로 최근 20일은 빠지고, 날짜가 겹치게 세므로 날 수가 적으면 우연일 수 있습니다.</li>
+              <li>판단 값은 모두 그날까지의 자료로만 계산합니다(차트 아래 한 줄만 예외). 과거 통계이며 매매 권유가 아닙니다. 자세한 검증은 <a href="/backtest" className="text-primary underline underline-offset-2">지표 검증</a>에 있습니다.</li>
             </ul>
           </details>
         </div>
@@ -693,7 +717,7 @@ export default function Home() {
                     </span>
                   )}
                 </p>
-                {!chart.loading && !chart.error && chart.data.length > 0 && <StatusBar data={chart.data} />}
+                {!chart.loading && !chart.error && chart.data.length > 0 && <RegimeStatus data={chart.data} asset={chart.asset} />}
                 <div className="min-h-[460px] w-full">
                   {chart.loading && (
                     <div className="flex items-center justify-center h-full text-muted-foreground">
@@ -707,8 +731,8 @@ export default function Home() {
                   )}
                   {!chart.loading && !chart.error && chart.data.length > 0 && (
                     <>
-                      <NitiChart data={chart.data} mode={chart.nitiMode} showBars={showBars} syncId={`c${chart.id}`} />
-                      <EdgeLine data={chart.data} />
+                      <NitiChart data={chart.data} asset={chart.asset} mode={chart.nitiMode} showBars={showBars} syncId={`c${chart.id}`} />
+                      <RegimeCheck data={chart.data} asset={chart.asset} />
                     </>
                   )}
                   {!chart.loading &&

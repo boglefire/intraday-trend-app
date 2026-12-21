@@ -1,0 +1,41 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { profileFor, readToday, swingScore, daySignals } from "../src/lib/regimeRules";
+
+test("profile: sector and day market per app symbol", () => {
+  assert.deepEqual([profileFor("미니코스피200").sector, profileFor("미니코스피200").day], ["주가지수", "국내"]);
+  assert.equal(profileFor("IDX-NDX").day, "미국");
+  assert.equal(profileFor("MNQ").day, null);
+  assert.equal(profileFor("MNQ").dayHint, true);
+  assert.equal(profileFor("MCL").sector, "에너지");
+  assert.equal(profileFor("KRW-BTC").sector, "코인");
+  assert.equal(profileFor("KRW-BTC").weekends, true);
+  assert.equal(profileFor("MES").roll, true);
+  assert.equal(profileFor("코스피200").roll, false);
+});
+
+test("rules: only verdicts that passed are used, by sector", () => {
+  const eq = profileFor("MES");
+  assert.ok(eq.swing.length > 0 && eq.swing.every((v) => v.useful && v.kind === "스윙" && v.scope === "주가지수"));
+  assert.ok(eq.swing.some((v) => v.ind === "adx" && v.out === "S1" && v.diff < 0));
+  assert.equal(profileFor("MCL").swing.length, 0); // 에너지는 통과한 지표 없음
+  assert.ok(profileFor("코스닥150").dayRules.some((v) => v.ind === "er" && v.out === "D3"));
+});
+
+test("swing score: high ADX on equities reads as overheated (negative)", () => {
+  const p = profileFor("MES");
+  const t = { niti: 1, er: 1, volRatio: 1, adx: 2, trendFrac: 1, chopFrac: 1 } as const;
+  assert.ok(swingScore(p, t) < 0);
+  assert.ok(swingScore(p, { ...t, adx: 0 }) > 0);
+  assert.equal(swingScore(p, { ...t, adx: 1 }), 0);
+  assert.equal(swingScore(profileFor("MCL"), t), 0);
+  const lines = readToday(p, t);
+  assert.ok(lines.swing.some((l) => l.text.includes("ADX")));
+});
+
+test("day signals: high efficiency ratio on domestic futures means more trend days", () => {
+  const p = profileFor("코스피200");
+  const t = { niti: 1, er: 2, volRatio: 1, adx: 1, trendFrac: 1, chopFrac: 1 } as const;
+  assert.ok(daySignals(p, t) > 0);
+  assert.equal(daySignals(profileFor("MCL"), t), 0);
+});

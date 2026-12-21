@@ -1,0 +1,5407 @@
+{
+ "generated": "2026-12-21",
+ "periods": [
+  "2001–2007",
+  "2008–2012",
+  "2013–2019",
+  "2020–2026"
+ ],
+ "coin_periods": [
+  "2014–2017",
+  "2018–2019",
+  "2020–2022",
+  "2023–2026"
+ ],
+ "verdicts": [
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "niti_ma",
+   "out": "D1",
+   "diff": 0.0073,
+   "ci99": [
+    -0.0061,
+    0.0205
+   ],
+   "period_diffs": [
+    0.021,
+    0.0047,
+    0.016,
+    -0.004
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "niti_ma",
+   "out": "D2",
+   "diff": 0.007,
+   "ci99": [
+    0.0,
+    0.0136
+   ],
+   "period_diffs": [
+    0.0089,
+    0.0105,
+    0.0042,
+    0.0061
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "niti_ma",
+   "out": "D3",
+   "diff": 0.0203,
+   "ci99": [
+    0.0013,
+    0.0391
+   ],
+   "period_diffs": [
+    0.0291,
+    0.0059,
+    0.0152,
+    0.0311
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "er",
+   "out": "D1",
+   "diff": 0.0114,
+   "ci99": [
+    0.0004,
+    0.0238
+   ],
+   "period_diffs": [
+    0.0336,
+    0.025,
+    0.0114,
+    0.0024
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "er",
+   "out": "D2",
+   "diff": 0.0112,
+   "ci99": [
+    0.0033,
+    0.0188
+   ],
+   "period_diffs": [
+    0.0207,
+    0.0105,
+    0.0154,
+    0.0063
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "er",
+   "out": "D3",
+   "diff": 0.0285,
+   "ci99": [
+    0.0099,
+    0.0485
+   ],
+   "period_diffs": [
+    0.0454,
+    0.0726,
+    0.0124,
+    0.0281
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "vol_ratio",
+   "out": "D1",
+   "diff": 0.0018,
+   "ci99": [
+    -0.0148,
+    0.0167
+   ],
+   "period_diffs": [
+    -0.0254,
+    -0.0718,
+    0.0251,
+    0.001
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "vol_ratio",
+   "out": "D2",
+   "diff": 0.0097,
+   "ci99": [
+    0.0006,
+    0.0194
+   ],
+   "period_diffs": [
+    -0.0027,
+    -0.0164,
+    0.0044,
+    0.0107
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "vol_ratio",
+   "out": "D3",
+   "diff": -0.0096,
+   "ci99": [
+    -0.0325,
+    0.0161
+   ],
+   "period_diffs": [
+    -0.0062,
+    -0.0884,
+    0.0202,
+    -0.0241
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "adx",
+   "out": "D1",
+   "diff": -0.0006,
+   "ci99": [
+    -0.0181,
+    0.0148
+   ],
+   "period_diffs": [
+    0.0145,
+    0.0054,
+    0.0141,
+    -0.0086
+   ],
+   "same_dir_periods": 1,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "adx",
+   "out": "D2",
+   "diff": 0.0037,
+   "ci99": [
+    -0.0079,
+    0.0141
+   ],
+   "period_diffs": [
+    0.0085,
+    0.011,
+    0.0077,
+    -0.0014
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "adx",
+   "out": "D3",
+   "diff": 0.0056,
+   "ci99": [
+    -0.0189,
+    0.0294
+   ],
+   "period_diffs": [
+    0.0402,
+    0.0486,
+    0.0056,
+    -0.0034
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "ac60",
+   "out": "D1",
+   "diff": 0.0074,
+   "ci99": [
+    -0.0081,
+    0.0236
+   ],
+   "period_diffs": [
+    -0.0007,
+    -0.0179,
+    0.0017,
+    0.0117
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "ac60",
+   "out": "D2",
+   "diff": 0.0063,
+   "ci99": [
+    -0.0028,
+    0.0151
+   ],
+   "period_diffs": [
+    0.0044,
+    -0.0083,
+    0.0029,
+    0.0064
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "ac60",
+   "out": "D3",
+   "diff": 0.0179,
+   "ci99": [
+    -0.0046,
+    0.0413
+   ],
+   "period_diffs": [
+    0.0115,
+    -0.0023,
+    0.0072,
+    0.0217
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "trend_frac",
+   "out": "D1",
+   "diff": 0.0086,
+   "ci99": [
+    -0.0032,
+    0.0221
+   ],
+   "period_diffs": [
+    0.0312,
+    -0.0045,
+    0.0081,
+    -0.0014
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "trend_frac",
+   "out": "D2",
+   "diff": 0.0048,
+   "ci99": [
+    -0.0038,
+    0.014
+   ],
+   "period_diffs": [
+    0.0062,
+    0.0082,
+    0.002,
+    0.005
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "trend_frac",
+   "out": "D3",
+   "diff": 0.0199,
+   "ci99": [
+    0.0023,
+    0.0376
+   ],
+   "period_diffs": [
+    0.0357,
+    -0.0009,
+    0.0114,
+    0.0261
+   ],
+   "same_dir_periods": 3,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "chop_frac",
+   "out": "D1",
+   "diff": -0.008,
+   "ci99": [
+    -0.0208,
+    0.0057
+   ],
+   "period_diffs": [
+    -0.0088,
+    -0.0211,
+    -0.0034,
+    -0.0085
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "chop_frac",
+   "out": "D2",
+   "diff": 0.0087,
+   "ci99": [
+    -0.0008,
+    0.0179
+   ],
+   "period_diffs": [
+    0.0103,
+    0.0007,
+    0.0059,
+    0.007
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "chop_frac",
+   "out": "D3",
+   "diff": -0.0025,
+   "ci99": [
+    -0.022,
+    0.0174
+   ],
+   "period_diffs": [
+    0.0146,
+    -0.0177,
+    0.0039,
+    -0.0083
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "niti_ma",
+   "out": "D1",
+   "diff": 0.0041,
+   "ci99": [
+    -0.0157,
+    0.0235
+   ],
+   "period_diffs": [
+    -0.0027,
+    0.0126,
+    0.0223,
+    -0.0138
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "niti_ma",
+   "out": "D2",
+   "diff": 0.0143,
+   "ci99": [
+    0.002,
+    0.0294
+   ],
+   "period_diffs": [
+    0.0039,
+    0.0085,
+    0.0138,
+    0.0301
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": true,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "niti_ma",
+   "out": "D3",
+   "diff": 0.0144,
+   "ci99": [
+    -0.0151,
+    0.0445
+   ],
+   "period_diffs": [
+    0.0047,
+    0.0482,
+    -0.0085,
+    0.019
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "er",
+   "out": "D1",
+   "diff": 0.004,
+   "ci99": [
+    -0.0104,
+    0.0182
+   ],
+   "period_diffs": [
+    0.0094,
+    0.0125,
+    -0.0099,
+    0.0067
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "er",
+   "out": "D2",
+   "diff": 0.0044,
+   "ci99": [
+    -0.0059,
+    0.0131
+   ],
+   "period_diffs": [
+    0.0009,
+    0.0193,
+    -0.0001,
+    0.0017
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "er",
+   "out": "D3",
+   "diff": 0.0191,
+   "ci99": [
+    -0.0017,
+    0.0423
+   ],
+   "period_diffs": [
+    0.0249,
+    0.0183,
+    0.0084,
+    0.0249
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "vol_ratio",
+   "out": "D1",
+   "diff": 0.0021,
+   "ci99": [
+    -0.0209,
+    0.0239
+   ],
+   "period_diffs": [
+    0.0038,
+    -0.0249,
+    0.0263,
+    -0.0093
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "vol_ratio",
+   "out": "D2",
+   "diff": 0.0018,
+   "ci99": [
+    -0.0107,
+    0.0173
+   ],
+   "period_diffs": [
+    -0.0026,
+    -0.0018,
+    -0.001,
+    0.0124
+   ],
+   "same_dir_periods": 1,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "vol_ratio",
+   "out": "D3",
+   "diff": -0.0107,
+   "ci99": [
+    -0.0404,
+    0.0219
+   ],
+   "period_diffs": [
+    -0.0082,
+    -0.0176,
+    -0.0017,
+    -0.0255
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "adx",
+   "out": "D1",
+   "diff": 0.0114,
+   "ci99": [
+    -0.0108,
+    0.0302
+   ],
+   "period_diffs": [
+    0.0086,
+    0.0291,
+    0.0015,
+    0.0118
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "adx",
+   "out": "D2",
+   "diff": 0.0052,
+   "ci99": [
+    -0.0088,
+    0.0229
+   ],
+   "period_diffs": [
+    -0.0048,
+    0.0128,
+    0.0061,
+    0.0076
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "adx",
+   "out": "D3",
+   "diff": 0.0282,
+   "ci99": [
+    -0.0002,
+    0.0522
+   ],
+   "period_diffs": [
+    0.018,
+    0.0613,
+    0.0125,
+    0.0349
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "ac60",
+   "out": "D1",
+   "diff": -0.0044,
+   "ci99": [
+    -0.0243,
+    0.0143
+   ],
+   "period_diffs": [
+    -0.014,
+    -0.0235,
+    -0.0029,
+    0.0203
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "ac60",
+   "out": "D2",
+   "diff": 0.0041,
+   "ci99": [
+    -0.0115,
+    0.0202
+   ],
+   "period_diffs": [
+    -0.0035,
+    -0.0035,
+    0.0019,
+    0.0199
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "ac60",
+   "out": "D3",
+   "diff": 0.0045,
+   "ci99": [
+    -0.0285,
+    0.0408
+   ],
+   "period_diffs": [
+    -0.0063,
+    -0.0296,
+    -0.017,
+    0.0647
+   ],
+   "same_dir_periods": 1,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "trend_frac",
+   "out": "D1",
+   "diff": 0.0044,
+   "ci99": [
+    -0.0156,
+    0.0233
+   ],
+   "period_diffs": [
+    0.0033,
+    0.0087,
+    0.0133,
+    -0.0066
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "trend_frac",
+   "out": "D2",
+   "diff": 0.011,
+   "ci99": [
+    -0.0025,
+    0.0273
+   ],
+   "period_diffs": [
+    0.0019,
+    0.0085,
+    0.0067,
+    0.0259
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "trend_frac",
+   "out": "D3",
+   "diff": 0.0136,
+   "ci99": [
+    -0.0142,
+    0.0413
+   ],
+   "period_diffs": [
+    -0.0065,
+    0.0483,
+    -0.0058,
+    0.0247
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "chop_frac",
+   "out": "D1",
+   "diff": 0.0097,
+   "ci99": [
+    -0.0088,
+    0.028
+   ],
+   "period_diffs": [
+    0.0118,
+    0.0092,
+    0.0173,
+    -0.0025
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "chop_frac",
+   "out": "D2",
+   "diff": 0.0137,
+   "ci99": [
+    -0.0002,
+    0.0269
+   ],
+   "period_diffs": [
+    0.0095,
+    0.0036,
+    0.0212,
+    0.017
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "chop_frac",
+   "out": "D3",
+   "diff": 0.0194,
+   "ci99": [
+    -0.0066,
+    0.0483
+   ],
+   "period_diffs": [
+    -0.0032,
+    0.0399,
+    0.0247,
+    0.008
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "niti_ma",
+   "out": "D1",
+   "diff": 0.0067,
+   "ci99": [
+    -0.005,
+    0.0204
+   ],
+   "period_diffs": [
+    0.0131,
+    0.0067,
+    0.0172,
+    -0.006
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "niti_ma",
+   "out": "D2",
+   "diff": 0.0085,
+   "ci99": [
+    0.0016,
+    0.0149
+   ],
+   "period_diffs": [
+    0.0073,
+    0.01,
+    0.0061,
+    0.0109
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "niti_ma",
+   "out": "D3",
+   "diff": 0.0191,
+   "ci99": [
+    0.0007,
+    0.0379
+   ],
+   "period_diffs": [
+    0.021,
+    0.0165,
+    0.0105,
+    0.0287
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "er",
+   "out": "D1",
+   "diff": 0.0099,
+   "ci99": [
+    0.0014,
+    0.0194
+   ],
+   "period_diffs": [
+    0.0255,
+    0.0219,
+    0.0071,
+    0.0032
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "er",
+   "out": "D2",
+   "diff": 0.0098,
+   "ci99": [
+    0.0032,
+    0.0156
+   ],
+   "period_diffs": [
+    0.0141,
+    0.0127,
+    0.0123,
+    0.0054
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "er",
+   "out": "D3",
+   "diff": 0.0266,
+   "ci99": [
+    0.0146,
+    0.042
+   ],
+   "period_diffs": [
+    0.0386,
+    0.0591,
+    0.0116,
+    0.0274
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "vol_ratio",
+   "out": "D1",
+   "diff": 0.0019,
+   "ci99": [
+    -0.0109,
+    0.0163
+   ],
+   "period_diffs": [
+    -0.0157,
+    -0.0601,
+    0.0254,
+    -0.0011
+   ],
+   "same_dir_periods": 1,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "vol_ratio",
+   "out": "D2",
+   "diff": 0.0081,
+   "ci99": [
+    -0.0013,
+    0.0175
+   ],
+   "period_diffs": [
+    -0.0027,
+    -0.0127,
+    0.0033,
+    0.0111
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "vol_ratio",
+   "out": "D3",
+   "diff": -0.0098,
+   "ci99": [
+    -0.0307,
+    0.0115
+   ],
+   "period_diffs": [
+    -0.0069,
+    -0.0707,
+    0.0158,
+    -0.0244
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "adx",
+   "out": "D1",
+   "diff": 0.0018,
+   "ci99": [
+    -0.0089,
+    0.0127
+   ],
+   "period_diffs": [
+    0.0125,
+    0.0113,
+    0.0116,
+    -0.0045
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "adx",
+   "out": "D2",
+   "diff": 0.004,
+   "ci99": [
+    -0.0034,
+    0.0112
+   ],
+   "period_diffs": [
+    0.004,
+    0.0115,
+    0.0074,
+    0.0004
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "adx",
+   "out": "D3",
+   "diff": 0.0101,
+   "ci99": [
+    -0.0072,
+    0.0297
+   ],
+   "period_diffs": [
+    0.0328,
+    0.0518,
+    0.007,
+    0.0042
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "ac60",
+   "out": "D1",
+   "diff": 0.0051,
+   "ci99": [
+    -0.0086,
+    0.0183
+   ],
+   "period_diffs": [
+    -0.0051,
+    -0.0193,
+    0.0008,
+    0.0134
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "ac60",
+   "out": "D2",
+   "diff": 0.0059,
+   "ci99": [
+    -0.0013,
+    0.0135
+   ],
+   "period_diffs": [
+    0.0017,
+    -0.0071,
+    0.0027,
+    0.0091
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "ac60",
+   "out": "D3",
+   "diff": 0.0153,
+   "ci99": [
+    -0.005,
+    0.0384
+   ],
+   "period_diffs": [
+    0.0055,
+    -0.0091,
+    0.0024,
+    0.0303
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "trend_frac",
+   "out": "D1",
+   "diff": 0.0077,
+   "ci99": [
+    -0.0029,
+    0.0194
+   ],
+   "period_diffs": [
+    0.0219,
+    -0.0012,
+    0.0091,
+    -0.0025
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "trend_frac",
+   "out": "D2",
+   "diff": 0.0061,
+   "ci99": [
+    -0.0021,
+    0.0152
+   ],
+   "period_diffs": [
+    0.0048,
+    0.0082,
+    0.003,
+    0.0092
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "trend_frac",
+   "out": "D3",
+   "diff": 0.0186,
+   "ci99": [
+    0.0012,
+    0.0368
+   ],
+   "period_diffs": [
+    0.0216,
+    0.0114,
+    0.008,
+    0.0259
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "chop_frac",
+   "out": "D1",
+   "diff": -0.0045,
+   "ci99": [
+    -0.0157,
+    0.006
+   ],
+   "period_diffs": [
+    -0.0019,
+    -0.0135,
+    0.0007,
+    -0.0073
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "chop_frac",
+   "out": "D2",
+   "diff": 0.0097,
+   "ci99": [
+    0.0025,
+    0.0188
+   ],
+   "period_diffs": [
+    0.01,
+    0.0014,
+    0.009,
+    0.009
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "chop_frac",
+   "out": "D3",
+   "diff": 0.0019,
+   "ci99": [
+    -0.0141,
+    0.018
+   ],
+   "period_diffs": [
+    0.0087,
+    -0.0033,
+    0.0081,
+    -0.0051
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "niti_ma",
+   "out": "S1",
+   "diff": 0.0822,
+   "ci99": [
+    -0.2736,
+    0.5082
+   ],
+   "period_diffs": [
+    -0.2829,
+    -0.0445,
+    0.4494,
+    0.2526
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 11,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "niti_ma",
+   "out": "S2",
+   "diff": -0.007,
+   "ci99": [
+    -0.0267,
+    0.0151
+   ],
+   "period_diffs": [
+    -0.0163,
+    -0.0302,
+    0.0232,
+    -0.0096
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 11,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "er",
+   "out": "S1",
+   "diff": -0.2752,
+   "ci99": [
+    -0.552,
+    0.0058
+   ],
+   "period_diffs": [
+    -0.295,
+    -0.3411,
+    -0.0447,
+    -0.3713
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 11,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "er",
+   "out": "S2",
+   "diff": -0.0074,
+   "ci99": [
+    -0.0205,
+    0.0043
+   ],
+   "period_diffs": [
+    -0.0197,
+    0.0075,
+    -0.015,
+    -0.0041
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 11,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "vol_ratio",
+   "out": "S1",
+   "diff": -0.0857,
+   "ci99": [
+    -0.4522,
+    0.3719
+   ],
+   "period_diffs": [
+    -0.1345,
+    -0.4678,
+    0.557,
+    -0.0194
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 11,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "vol_ratio",
+   "out": "S2",
+   "diff": -0.0058,
+   "ci99": [
+    -0.0264,
+    0.0176
+   ],
+   "period_diffs": [
+    -0.0082,
+    -0.0213,
+    0.0148,
+    -0.0041
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 11,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "adx",
+   "out": "S1",
+   "diff": -0.5619,
+   "ci99": [
+    -0.8855,
+    -0.1996
+   ],
+   "period_diffs": [
+    -0.319,
+    -1.043,
+    -0.1457,
+    -0.5273
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 11,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "adx",
+   "out": "S2",
+   "diff": -0.0242,
+   "ci99": [
+    -0.0413,
+    -0.0073
+   ],
+   "period_diffs": [
+    -0.032,
+    -0.056,
+    -0.0066,
+    -0.0164
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 11,
+   "broad": true
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "ac60",
+   "out": "S1",
+   "diff": -0.2744,
+   "ci99": [
+    -0.6057,
+    0.018
+   ],
+   "period_diffs": [
+    -0.0478,
+    -0.1552,
+    0.094,
+    -0.6499
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 11,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "ac60",
+   "out": "S2",
+   "diff": -0.0137,
+   "ci99": [
+    -0.0305,
+    0.0019
+   ],
+   "period_diffs": [
+    -0.0013,
+    -0.0105,
+    0.0023,
+    -0.0253
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 11,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "trend_frac",
+   "out": "S1",
+   "diff": -0.0325,
+   "ci99": [
+    -0.3302,
+    0.3073
+   ],
+   "period_diffs": [
+    -0.4676,
+    -0.1052,
+    0.522,
+    0.0535
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": true,
+   "n_targets": 11,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "trend_frac",
+   "out": "S2",
+   "diff": -0.0119,
+   "ci99": [
+    -0.0286,
+    0.0062
+   ],
+   "period_diffs": [
+    -0.0267,
+    -0.0366,
+    0.0214,
+    -0.009
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 11,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "chop_frac",
+   "out": "S1",
+   "diff": -0.0773,
+   "ci99": [
+    -0.3871,
+    0.2979
+   ],
+   "period_diffs": [
+    -0.1358,
+    0.1264,
+    0.0606,
+    -0.0157
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 11,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "chop_frac",
+   "out": "S2",
+   "diff": -0.0104,
+   "ci99": [
+    -0.0282,
+    0.0105
+   ],
+   "period_diffs": [
+    0.0072,
+    -0.0127,
+    0.0036,
+    -0.0225
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 11,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "niti_ma",
+   "out": "S1",
+   "diff": -0.006,
+   "ci99": [
+    -0.5029,
+    0.4472
+   ],
+   "period_diffs": [
+    -0.208,
+    -0.3484,
+    0.4007,
+    0.0019
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "niti_ma",
+   "out": "S2",
+   "diff": -0.0018,
+   "ci99": [
+    -0.0206,
+    0.0173
+   ],
+   "period_diffs": [
+    0.016,
+    -0.0229,
+    0.0084,
+    -0.0107
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "er",
+   "out": "S1",
+   "diff": -0.2058,
+   "ci99": [
+    -0.5696,
+    0.111
+   ],
+   "period_diffs": [
+    -0.3563,
+    -0.5105,
+    0.3374,
+    -0.4026
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "er",
+   "out": "S2",
+   "diff": -0.0105,
+   "ci99": [
+    -0.0288,
+    0.0073
+   ],
+   "period_diffs": [
+    -0.0345,
+    -0.0297,
+    0.018,
+    -0.0039
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "vol_ratio",
+   "out": "S1",
+   "diff": 0.1815,
+   "ci99": [
+    -0.3124,
+    0.7016
+   ],
+   "period_diffs": [
+    0.5644,
+    -0.0725,
+    0.55,
+    -0.1416
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "vol_ratio",
+   "out": "S2",
+   "diff": 0.0018,
+   "ci99": [
+    -0.0229,
+    0.0274
+   ],
+   "period_diffs": [
+    0.0075,
+    -0.0118,
+    0.015,
+    -0.0001
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "adx",
+   "out": "S1",
+   "diff": -0.2037,
+   "ci99": [
+    -0.7225,
+    0.3025
+   ],
+   "period_diffs": [
+    -0.4851,
+    -0.4139,
+    0.1641,
+    -0.1244
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "adx",
+   "out": "S2",
+   "diff": -0.0152,
+   "ci99": [
+    -0.0382,
+    0.0079
+   ],
+   "period_diffs": [
+    -0.033,
+    -0.0406,
+    -0.0001,
+    0.0066
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "ac60",
+   "out": "S1",
+   "diff": 0.0789,
+   "ci99": [
+    -0.4122,
+    0.5466
+   ],
+   "period_diffs": [
+    -0.0559,
+    0.2987,
+    -0.3479,
+    0.3162
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "ac60",
+   "out": "S2",
+   "diff": -0.0036,
+   "ci99": [
+    -0.0258,
+    0.0168
+   ],
+   "period_diffs": [
+    -0.0009,
+    0.0022,
+    -0.023,
+    -0.001
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "trend_frac",
+   "out": "S1",
+   "diff": -0.1545,
+   "ci99": [
+    -0.6033,
+    0.2713
+   ],
+   "period_diffs": [
+    -0.219,
+    0.2125,
+    -0.3483,
+    -0.1495
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "trend_frac",
+   "out": "S2",
+   "diff": -0.0074,
+   "ci99": [
+    -0.0274,
+    0.0105
+   ],
+   "period_diffs": [
+    0.0084,
+    -0.0099,
+    -0.0059,
+    -0.0201
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "chop_frac",
+   "out": "S1",
+   "diff": -0.0741,
+   "ci99": [
+    -0.5515,
+    0.3886
+   ],
+   "period_diffs": [
+    -0.421,
+    -0.6095,
+    0.4931,
+    0.0806
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "chop_frac",
+   "out": "S2",
+   "diff": -0.0043,
+   "ci99": [
+    -0.0249,
+    0.0145
+   ],
+   "period_diffs": [
+    -0.0056,
+    -0.0237,
+    0.0189,
+    -0.01
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "niti_ma",
+   "out": "S1",
+   "diff": -0.2353,
+   "ci99": [
+    -0.7562,
+    0.2778
+   ],
+   "period_diffs": [
+    0.2531,
+    -0.4836,
+    -0.742,
+    0.1589
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "niti_ma",
+   "out": "S2",
+   "diff": -0.0252,
+   "ci99": [
+    -0.0507,
+    0.0035
+   ],
+   "period_diffs": [
+    0.0371,
+    -0.0294,
+    -0.0408,
+    -0.0392
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "er",
+   "out": "S1",
+   "diff": 0.0703,
+   "ci99": [
+    -0.4426,
+    0.4975
+   ],
+   "period_diffs": [
+    -0.1465,
+    0.437,
+    -0.1321,
+    0.134
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "er",
+   "out": "S2",
+   "diff": -0.0118,
+   "ci99": [
+    -0.0311,
+    0.0117
+   ],
+   "period_diffs": [
+    -0.0365,
+    -0.0043,
+    0.0024,
+    -0.0184
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "vol_ratio",
+   "out": "S1",
+   "diff": -0.4059,
+   "ci99": [
+    -1.0475,
+    0.2904
+   ],
+   "period_diffs": [
+    1.3762,
+    -0.2857,
+    -1.1335,
+    -0.5609
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "vol_ratio",
+   "out": "S2",
+   "diff": -0.0357,
+   "ci99": [
+    -0.0619,
+    -0.0057
+   ],
+   "period_diffs": [
+    0.0349,
+    -0.0448,
+    -0.0739,
+    -0.026
+   ],
+   "same_dir_periods": 3,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "adx",
+   "out": "S1",
+   "diff": 0.0009,
+   "ci99": [
+    -0.5078,
+    0.4585
+   ],
+   "period_diffs": [
+    -0.2012,
+    -0.1166,
+    0.1062,
+    0.0633
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "adx",
+   "out": "S2",
+   "diff": -0.0238,
+   "ci99": [
+    -0.0494,
+    -0.0014
+   ],
+   "period_diffs": [
+    -0.0122,
+    -0.0425,
+    -0.0269,
+    -0.0132
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": true
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "ac60",
+   "out": "S1",
+   "diff": -0.3266,
+   "ci99": [
+    -0.9134,
+    0.2475
+   ],
+   "period_diffs": [
+    -0.4284,
+    -0.0976,
+    -0.0076,
+    -0.8061
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "ac60",
+   "out": "S2",
+   "diff": -0.002,
+   "ci99": [
+    -0.0272,
+    0.0225
+   ],
+   "period_diffs": [
+    0.0016,
+    -0.0219,
+    0.0291,
+    -0.0231
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": true,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "trend_frac",
+   "out": "S1",
+   "diff": -0.0805,
+   "ci99": [
+    -0.4523,
+    0.3081
+   ],
+   "period_diffs": [
+    -0.0178,
+    -0.3767,
+    -0.4312,
+    0.4129
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "trend_frac",
+   "out": "S2",
+   "diff": -0.0155,
+   "ci99": [
+    -0.0335,
+    0.0063
+   ],
+   "period_diffs": [
+    0.013,
+    -0.0219,
+    -0.0061,
+    -0.0354
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "chop_frac",
+   "out": "S1",
+   "diff": -0.2628,
+   "ci99": [
+    -0.7262,
+    0.1911
+   ],
+   "period_diffs": [
+    0.2666,
+    0.3893,
+    -0.4729,
+    -0.8032
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "chop_frac",
+   "out": "S2",
+   "diff": -0.0254,
+   "ci99": [
+    -0.0469,
+    -0.0006
+   ],
+   "period_diffs": [
+    0.0201,
+    0.001,
+    -0.04,
+    -0.0528
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "niti_ma",
+   "out": "S1",
+   "diff": 0.2451,
+   "ci99": [
+    -0.2273,
+    0.766
+   ],
+   "period_diffs": [
+    0.1189,
+    0.1696,
+    0.356,
+    0.2561
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "niti_ma",
+   "out": "S2",
+   "diff": 0.0032,
+   "ci99": [
+    -0.0153,
+    0.0233
+   ],
+   "period_diffs": [
+    0.0005,
+    0.011,
+    0.0141,
+    -0.0042
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "er",
+   "out": "S1",
+   "diff": -0.2622,
+   "ci99": [
+    -0.6893,
+    0.146
+   ],
+   "period_diffs": [
+    -0.3243,
+    -0.0702,
+    -0.0981,
+    -0.6553
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "er",
+   "out": "S2",
+   "diff": -0.0138,
+   "ci99": [
+    -0.033,
+    0.0049
+   ],
+   "period_diffs": [
+    -0.0077,
+    -0.0097,
+    -0.0119,
+    -0.0295
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "vol_ratio",
+   "out": "S1",
+   "diff": 0.3652,
+   "ci99": [
+    -0.285,
+    0.9625
+   ],
+   "period_diffs": [
+    0.8067,
+    0.3123,
+    0.4145,
+    0.328
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "vol_ratio",
+   "out": "S2",
+   "diff": 0.0129,
+   "ci99": [
+    -0.0185,
+    0.0433
+   ],
+   "period_diffs": [
+    0.1261,
+    0.0229,
+    0.0106,
+    -0.0044
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "adx",
+   "out": "S1",
+   "diff": -0.2187,
+   "ci99": [
+    -0.7967,
+    0.3178
+   ],
+   "period_diffs": [
+    -1.4076,
+    -0.2674,
+    -0.1688,
+    -0.1588
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "adx",
+   "out": "S2",
+   "diff": -0.0252,
+   "ci99": [
+    -0.0498,
+    -0.0017
+   ],
+   "period_diffs": [
+    -0.02,
+    -0.0105,
+    -0.0379,
+    -0.0366
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": true
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "ac60",
+   "out": "S1",
+   "diff": 0.0853,
+   "ci99": [
+    -0.3828,
+    0.5531
+   ],
+   "period_diffs": [
+    -0.7361,
+    0.2959,
+    0.0967,
+    0.17
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "ac60",
+   "out": "S2",
+   "diff": 0.0091,
+   "ci99": [
+    -0.015,
+    0.0353
+   ],
+   "period_diffs": [
+    -0.0441,
+    0.0112,
+    0.0087,
+    0.0185
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "trend_frac",
+   "out": "S1",
+   "diff": 0.2896,
+   "ci99": [
+    -0.2986,
+    0.801
+   ],
+   "period_diffs": [
+    0.2271,
+    -0.1401,
+    0.4194,
+    0.575
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "trend_frac",
+   "out": "S2",
+   "diff": -0.0046,
+   "ci99": [
+    -0.0332,
+    0.0205
+   ],
+   "period_diffs": [
+    -0.0485,
+    -0.0099,
+    0.009,
+    0.006
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "chop_frac",
+   "out": "S1",
+   "diff": 0.5347,
+   "ci99": [
+    0.0278,
+    1.0641
+   ],
+   "period_diffs": [
+    0.3553,
+    -0.0596,
+    1.1482,
+    0.4039
+   ],
+   "same_dir_periods": 3,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "chop_frac",
+   "out": "S2",
+   "diff": 0.0069,
+   "ci99": [
+    -0.0147,
+    0.0289
+   ],
+   "period_diffs": [
+    0.0666,
+    -0.0026,
+    0.0209,
+    -0.0042
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 3,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "niti_ma",
+   "out": "S1",
+   "diff": 0.0876,
+   "ci99": [
+    -0.4026,
+    0.5371
+   ],
+   "period_diffs": [
+    0.1283,
+    -0.5213,
+    0.5482,
+    0.12
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "niti_ma",
+   "out": "S2",
+   "diff": 0.0043,
+   "ci99": [
+    -0.0181,
+    0.0252
+   ],
+   "period_diffs": [
+    0.0112,
+    -0.0073,
+    0.0202,
+    -0.004
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "er",
+   "out": "S1",
+   "diff": -0.0863,
+   "ci99": [
+    -0.4132,
+    0.2018
+   ],
+   "period_diffs": [
+    0.0448,
+    -0.2938,
+    0.2054,
+    -0.3059
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "er",
+   "out": "S2",
+   "diff": -0.0091,
+   "ci99": [
+    -0.0296,
+    0.0102
+   ],
+   "period_diffs": [
+    0.0049,
+    -0.0214,
+    0.0044,
+    -0.0213
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "vol_ratio",
+   "out": "S1",
+   "diff": 0.0238,
+   "ci99": [
+    -0.5588,
+    0.6444
+   ],
+   "period_diffs": [
+    0.5519,
+    -0.9435,
+    0.103,
+    0.5207
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "vol_ratio",
+   "out": "S2",
+   "diff": 0.0027,
+   "ci99": [
+    -0.0217,
+    0.0248
+   ],
+   "period_diffs": [
+    0.0253,
+    -0.0286,
+    0.0125,
+    0.0066
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "adx",
+   "out": "S1",
+   "diff": -0.0668,
+   "ci99": [
+    -0.5176,
+    0.3988
+   ],
+   "period_diffs": [
+    -0.8016,
+    -0.1607,
+    0.1165,
+    0.1262
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "adx",
+   "out": "S2",
+   "diff": -0.0059,
+   "ci99": [
+    -0.03,
+    0.0158
+   ],
+   "period_diffs": [
+    -0.0428,
+    -0.0118,
+    0.0062,
+    0.0018
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "ac60",
+   "out": "S1",
+   "diff": 0.0107,
+   "ci99": [
+    -0.4866,
+    0.514
+   ],
+   "period_diffs": [
+    -0.2187,
+    0.2688,
+    0.0867,
+    -0.1885
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "ac60",
+   "out": "S2",
+   "diff": -0.0049,
+   "ci99": [
+    -0.0294,
+    0.0174
+   ],
+   "period_diffs": [
+    -0.0225,
+    -0.0061,
+    0.0143,
+    -0.0163
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "trend_frac",
+   "out": "S1",
+   "diff": 0.2413,
+   "ci99": [
+    -0.2555,
+    0.6164
+   ],
+   "period_diffs": [
+    0.5181,
+    -0.2745,
+    0.5584,
+    0.2186
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "trend_frac",
+   "out": "S2",
+   "diff": 0.01,
+   "ci99": [
+    -0.0114,
+    0.0306
+   ],
+   "period_diffs": [
+    0.0292,
+    -0.0081,
+    0.0146,
+    0.0097
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "chop_frac",
+   "out": "S1",
+   "diff": 0.0721,
+   "ci99": [
+    -0.2902,
+    0.4281
+   ],
+   "period_diffs": [
+    -0.4022,
+    -0.2759,
+    0.407,
+    0.2775
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "chop_frac",
+   "out": "S2",
+   "diff": -0.0022,
+   "ci99": [
+    -0.0189,
+    0.0145
+   ],
+   "period_diffs": [
+    -0.0393,
+    -0.0067,
+    0.007,
+    0.0113
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 5,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "niti_ma",
+   "out": "S1",
+   "diff": -0.2038,
+   "ci99": [
+    -0.9158,
+    0.5231
+   ],
+   "period_diffs": [
+    -0.445,
+    -0.8618,
+    0.3964,
+    -0.1549
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 2,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "niti_ma",
+   "out": "S2",
+   "diff": -0.007,
+   "ci99": [
+    -0.0349,
+    0.0187
+   ],
+   "period_diffs": [
+    -0.0271,
+    -0.0107,
+    -0.0053,
+    0.0086
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 2,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "er",
+   "out": "S1",
+   "diff": -0.1396,
+   "ci99": [
+    -0.6185,
+    0.4417
+   ],
+   "period_diffs": [
+    0.3343,
+    -0.3788,
+    -0.1369,
+    -0.4538
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 2,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "er",
+   "out": "S2",
+   "diff": 0.001,
+   "ci99": [
+    -0.0248,
+    0.0265
+   ],
+   "period_diffs": [
+    0.0154,
+    -0.0232,
+    0.0071,
+    -0.001
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 2,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "vol_ratio",
+   "out": "S1",
+   "diff": -0.2156,
+   "ci99": [
+    -0.8214,
+    0.4638
+   ],
+   "period_diffs": [
+    -0.5906,
+    -0.2438,
+    0.0591,
+    -0.0277
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 2,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "vol_ratio",
+   "out": "S2",
+   "diff": -0.0206,
+   "ci99": [
+    -0.0495,
+    0.0113
+   ],
+   "period_diffs": [
+    -0.0585,
+    -0.0202,
+    -0.0096,
+    0.0045
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 2,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "adx",
+   "out": "S1",
+   "diff": -0.2474,
+   "ci99": [
+    -0.9285,
+    0.5186
+   ],
+   "period_diffs": [
+    -0.0862,
+    -0.7437,
+    0.1389,
+    -0.3873
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 2,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "adx",
+   "out": "S2",
+   "diff": -0.0101,
+   "ci99": [
+    -0.0409,
+    0.0203
+   ],
+   "period_diffs": [
+    -0.0322,
+    -0.0079,
+    -0.021,
+    0.0198
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 2,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "ac60",
+   "out": "S1",
+   "diff": 0.3521,
+   "ci99": [
+    -0.2793,
+    0.9677
+   ],
+   "period_diffs": [
+    0.5227,
+    0.2392,
+    0.5647,
+    0.045
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 2,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "ac60",
+   "out": "S2",
+   "diff": -0.007,
+   "ci99": [
+    -0.0344,
+    0.0194
+   ],
+   "period_diffs": [
+    -0.0026,
+    -0.0158,
+    -0.0065,
+    0.0005
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 2,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "trend_frac",
+   "out": "S1",
+   "diff": -0.3752,
+   "ci99": [
+    -1.02,
+    0.3244
+   ],
+   "period_diffs": [
+    -0.5467,
+    -0.9404,
+    -0.068,
+    -0.1575
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 2,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "trend_frac",
+   "out": "S2",
+   "diff": -0.018,
+   "ci99": [
+    -0.0411,
+    0.0057
+   ],
+   "period_diffs": [
+    -0.0351,
+    -0.0046,
+    -0.0279,
+    -0.0066
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 2,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "chop_frac",
+   "out": "S1",
+   "diff": 0.2172,
+   "ci99": [
+    -0.4586,
+    0.8798
+   ],
+   "period_diffs": [
+    0.5051,
+    0.0627,
+    0.4925,
+    -0.0488
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 2,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "chop_frac",
+   "out": "S2",
+   "diff": 0.0059,
+   "ci99": [
+    -0.0191,
+    0.0332
+   ],
+   "period_diffs": [
+    -0.0127,
+    0.0087,
+    0.0281,
+    0.005
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 2,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "niti_ma",
+   "out": "S1",
+   "diff": -0.6603,
+   "ci99": [
+    -1.8353,
+    0.3934
+   ],
+   "period_diffs": [
+    null,
+    1.4764,
+    -0.7286,
+    -0.9185
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "niti_ma",
+   "out": "S2",
+   "diff": -0.0112,
+   "ci99": [
+    -0.0659,
+    0.0409
+   ],
+   "period_diffs": [
+    null,
+    0.1368,
+    -0.0383,
+    -0.0096
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "er",
+   "out": "S1",
+   "diff": -0.0797,
+   "ci99": [
+    -0.9007,
+    0.8402
+   ],
+   "period_diffs": [
+    null,
+    1.9035,
+    0.228,
+    -0.7334
+   ],
+   "same_dir_periods": 1,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "er",
+   "out": "S2",
+   "diff": -0.0276,
+   "ci99": [
+    -0.0698,
+    0.0067
+   ],
+   "period_diffs": [
+    null,
+    0.0723,
+    -0.0342,
+    -0.0401
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "vol_ratio",
+   "out": "S1",
+   "diff": 0.0546,
+   "ci99": [
+    -1.0688,
+    1.2518
+   ],
+   "period_diffs": [
+    null,
+    -5.0875,
+    0.5333,
+    -0.3325
+   ],
+   "same_dir_periods": 1,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": true,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "vol_ratio",
+   "out": "S2",
+   "diff": -0.0057,
+   "ci99": [
+    -0.0579,
+    0.0414
+   ],
+   "period_diffs": [
+    null,
+    -0.118,
+    -0.0177,
+    0.0084
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "adx",
+   "out": "S1",
+   "diff": -0.6008,
+   "ci99": [
+    -1.8769,
+    0.5368
+   ],
+   "period_diffs": [
+    null,
+    2.9506,
+    -0.2034,
+    -1.6267
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": true,
+   "opposite_sig": true,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "adx",
+   "out": "S2",
+   "diff": -0.0183,
+   "ci99": [
+    -0.0701,
+    0.0339
+   ],
+   "period_diffs": [
+    null,
+    0.1829,
+    -0.021,
+    -0.0525
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": true,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "ac60",
+   "out": "S1",
+   "diff": -0.0772,
+   "ci99": [
+    -1.4029,
+    1.1623
+   ],
+   "period_diffs": [
+    null,
+    0.0248,
+    -0.6738,
+    0.5637
+   ],
+   "same_dir_periods": 1,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "ac60",
+   "out": "S2",
+   "diff": 0.0011,
+   "ci99": [
+    -0.0535,
+    0.0578
+   ],
+   "period_diffs": [
+    null,
+    -0.002,
+    -0.0036,
+    0.0073
+   ],
+   "same_dir_periods": 1,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "trend_frac",
+   "out": "S1",
+   "diff": -0.1237,
+   "ci99": [
+    -1.3568,
+    1.0036
+   ],
+   "period_diffs": [
+    null,
+    1.7658,
+    -0.6932,
+    0.2348
+   ],
+   "same_dir_periods": 1,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "trend_frac",
+   "out": "S2",
+   "diff": -0.02,
+   "ci99": [
+    -0.0685,
+    0.0301
+   ],
+   "period_diffs": [
+    null,
+    0.1339,
+    -0.0573,
+    -0.0089
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "chop_frac",
+   "out": "S1",
+   "diff": -0.047,
+   "ci99": [
+    -1.4876,
+    1.137
+   ],
+   "period_diffs": [
+    null,
+    -2.1083,
+    0.6268,
+    -0.2752
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "chop_frac",
+   "out": "S2",
+   "diff": -0.0092,
+   "ci99": [
+    -0.0614,
+    0.0383
+   ],
+   "period_diffs": [
+    null,
+    -0.0606,
+    0.0129,
+    -0.0221
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": true,
+   "opposite_sig": false,
+   "n_targets": 1,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "niti_ma",
+   "out": "S1",
+   "diff": -1.1813,
+   "ci99": [
+    -1.8569,
+    -0.5682
+   ],
+   "period_diffs": [
+    -0.8106,
+    -0.8952,
+    -1.0089,
+    -1.6133
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "niti_ma",
+   "out": "S2",
+   "diff": -0.0554,
+   "ci99": [
+    -0.1036,
+    -0.012
+   ],
+   "period_diffs": [
+    -0.1191,
+    -0.0573,
+    -0.0766,
+    -0.047
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "er",
+   "out": "S1",
+   "diff": -0.312,
+   "ci99": [
+    -0.8716,
+    0.1838
+   ],
+   "period_diffs": [
+    0.5858,
+    -0.9341,
+    -0.0701,
+    -0.3322
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "er",
+   "out": "S2",
+   "diff": -0.0212,
+   "ci99": [
+    -0.0579,
+    0.0114
+   ],
+   "period_diffs": [
+    -0.0723,
+    -0.044,
+    -0.0455,
+    0.002
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "vol_ratio",
+   "out": "S1",
+   "diff": -0.572,
+   "ci99": [
+    -1.6261,
+    0.4998
+   ],
+   "period_diffs": [
+    -2.0599,
+    0.1064,
+    0.1105,
+    -0.9269
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "vol_ratio",
+   "out": "S2",
+   "diff": -0.018,
+   "ci99": [
+    -0.0674,
+    0.0362
+   ],
+   "period_diffs": [
+    -0.0872,
+    -0.0528,
+    -0.0216,
+    -0.0133
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "adx",
+   "out": "S1",
+   "diff": -0.7073,
+   "ci99": [
+    -1.5894,
+    0.1037
+   ],
+   "period_diffs": [
+    -1.2777,
+    -0.3473,
+    0.2774,
+    -1.3408
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "adx",
+   "out": "S2",
+   "diff": -0.0424,
+   "ci99": [
+    -0.0857,
+    0.0021
+   ],
+   "period_diffs": [
+    -0.1409,
+    -0.043,
+    0.0027,
+    -0.0594
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "ac60",
+   "out": "S1",
+   "diff": 0.0041,
+   "ci99": [
+    -0.8043,
+    0.8125
+   ],
+   "period_diffs": [
+    -0.2591,
+    -0.2919,
+    -0.7235,
+    0.2602
+   ],
+   "same_dir_periods": 1,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "ac60",
+   "out": "S2",
+   "diff": -0.0312,
+   "ci99": [
+    -0.0788,
+    0.02
+   ],
+   "period_diffs": [
+    -0.0936,
+    -0.0385,
+    -0.0524,
+    -0.018
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "trend_frac",
+   "out": "S1",
+   "diff": -0.6453,
+   "ci99": [
+    -1.2449,
+    -0.0338
+   ],
+   "period_diffs": [
+    -0.0959,
+    -0.9274,
+    -1.2619,
+    -0.697
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "trend_frac",
+   "out": "S2",
+   "diff": -0.0358,
+   "ci99": [
+    -0.0723,
+    0.0023
+   ],
+   "period_diffs": [
+    -0.064,
+    -0.069,
+    -0.0919,
+    -0.0138
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "chop_frac",
+   "out": "S1",
+   "diff": -1.0485,
+   "ci99": [
+    -1.864,
+    0.0004
+   ],
+   "period_diffs": [
+    -2.0842,
+    -0.2782,
+    -0.7191,
+    -1.4503
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "chop_frac",
+   "out": "S2",
+   "diff": -0.0326,
+   "ci99": [
+    -0.0723,
+    0.0124
+   ],
+   "period_diffs": [
+    -0.0964,
+    -0.0244,
+    -0.0399,
+    -0.0316
+   ],
+   "same_dir_periods": 4,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 4,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "niti_ma",
+   "out": "S1",
+   "diff": 0.0096,
+   "ci99": [
+    -0.1985,
+    0.2735
+   ],
+   "period_diffs": [
+    -0.0891,
+    -0.207,
+    0.2766,
+    0.1173
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 29,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "niti_ma",
+   "out": "S2",
+   "diff": -0.0053,
+   "ci99": [
+    -0.0161,
+    0.0051
+   ],
+   "period_diffs": [
+    0.0019,
+    -0.0126,
+    0.0085,
+    -0.01
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 29,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "er",
+   "out": "S1",
+   "diff": -0.1799,
+   "ci99": [
+    -0.3403,
+    -0.0447
+   ],
+   "period_diffs": [
+    -0.1722,
+    -0.1605,
+    0.0426,
+    -0.3596
+   ],
+   "same_dir_periods": 3,
+   "useful": true,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 29,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "er",
+   "out": "S2",
+   "diff": -0.0094,
+   "ci99": [
+    -0.0167,
+    -0.0031
+   ],
+   "period_diffs": [
+    -0.0149,
+    -0.0065,
+    -0.0037,
+    -0.0122
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 29,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "vol_ratio",
+   "out": "S1",
+   "diff": -0.0206,
+   "ci99": [
+    -0.2425,
+    0.214
+   ],
+   "period_diffs": [
+    0.3542,
+    -0.5449,
+    0.2421,
+    0.0254
+   ],
+   "same_dir_periods": 1,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 29,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "vol_ratio",
+   "out": "S2",
+   "diff": -0.0054,
+   "ci99": [
+    -0.0155,
+    0.0063
+   ],
+   "period_diffs": [
+    0.0138,
+    -0.0224,
+    0.0016,
+    -0.003
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 29,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "adx",
+   "out": "S1",
+   "diff": -0.3131,
+   "ci99": [
+    -0.4869,
+    -0.1355
+   ],
+   "period_diffs": [
+    -0.54,
+    -0.4272,
+    -0.0118,
+    -0.2881
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 29,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "adx",
+   "out": "S2",
+   "diff": -0.0187,
+   "ci99": [
+    -0.0279,
+    -0.0103
+   ],
+   "period_diffs": [
+    -0.0305,
+    -0.0266,
+    -0.0104,
+    -0.0106
+   ],
+   "same_dir_periods": 4,
+   "useful": true,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 29,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "ac60",
+   "out": "S1",
+   "diff": -0.0947,
+   "ci99": [
+    -0.283,
+    0.1013
+   ],
+   "period_diffs": [
+    -0.1422,
+    0.083,
+    0.0252,
+    -0.2787
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 29,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "ac60",
+   "out": "S2",
+   "diff": -0.0062,
+   "ci99": [
+    -0.0142,
+    0.0018
+   ],
+   "period_diffs": [
+    -0.009,
+    -0.0067,
+    0.0035,
+    -0.0127
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 29,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "trend_frac",
+   "out": "S1",
+   "diff": -0.0006,
+   "ci99": [
+    -0.191,
+    0.2147
+   ],
+   "period_diffs": [
+    -0.0997,
+    -0.1161,
+    0.2055,
+    0.1368
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 29,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "trend_frac",
+   "out": "S2",
+   "diff": -0.0078,
+   "ci99": [
+    -0.0162,
+    0.0008
+   ],
+   "period_diffs": [
+    -0.0084,
+    -0.0141,
+    0.0057,
+    -0.0083
+   ],
+   "same_dir_periods": 3,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 29,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "chop_frac",
+   "out": "S1",
+   "diff": 0.0144,
+   "ci99": [
+    -0.199,
+    0.1993
+   ],
+   "period_diffs": [
+    -0.0762,
+    -0.1361,
+    0.2947,
+    -0.0011
+   ],
+   "same_dir_periods": 1,
+   "useful": false,
+   "seen_only": false,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 29,
+   "broad": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "chop_frac",
+   "out": "S2",
+   "diff": -0.0068,
+   "ci99": [
+    -0.0166,
+    0.0029
+   ],
+   "period_diffs": [
+    0.0029,
+    -0.0108,
+    0.0057,
+    -0.0143
+   ],
+   "same_dir_periods": 2,
+   "useful": false,
+   "seen_only": true,
+   "small_sample": false,
+   "opposite_sig": false,
+   "n_targets": 29,
+   "broad": false
+  }
+ ],
+ "persistence": [
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "niti_ma",
+   "persist20": 0.3595
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "er",
+   "persist20": 0.3203
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "vol_ratio",
+   "persist20": 0.6422
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "adx",
+   "persist20": 0.4185
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "ac60",
+   "persist20": 0.5569
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "trend_frac",
+   "persist20": 0.3469
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "chop_frac",
+   "persist20": 0.483
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "niti_ma",
+   "persist20": 0.3382
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "er",
+   "persist20": 0.3366
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "vol_ratio",
+   "persist20": 0.6321
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "adx",
+   "persist20": 0.4098
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "ac60",
+   "persist20": 0.5568
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "trend_frac",
+   "persist20": 0.3424
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "chop_frac",
+   "persist20": 0.461
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "niti_ma",
+   "persist20": 0.3541
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "er",
+   "persist20": 0.3245
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "vol_ratio",
+   "persist20": 0.6395
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "adx",
+   "persist20": 0.4162
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "ac60",
+   "persist20": 0.5569
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "trend_frac",
+   "persist20": 0.3457
+  },
+  {
+   "kind": "데이",
+   "scope": "전체",
+   "ind": "chop_frac",
+   "persist20": 0.4774
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "niti_ma",
+   "persist20": 0.3409
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "er",
+   "persist20": 0.3268
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "vol_ratio",
+   "persist20": 0.6216
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "adx",
+   "persist20": 0.4099
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "ac60",
+   "persist20": 0.5415
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "trend_frac",
+   "persist20": 0.3386
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "chop_frac",
+   "persist20": 0.4139
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "niti_ma",
+   "persist20": 0.3608
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "er",
+   "persist20": 0.3213
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "vol_ratio",
+   "persist20": 0.6523
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "adx",
+   "persist20": 0.4258
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "ac60",
+   "persist20": 0.5373
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "trend_frac",
+   "persist20": 0.354
+  },
+  {
+   "kind": "스윙",
+   "scope": "에너지",
+   "ind": "chop_frac",
+   "persist20": 0.3819
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "niti_ma",
+   "persist20": 0.3335
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "er",
+   "persist20": 0.3192
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "vol_ratio",
+   "persist20": 0.6343
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "adx",
+   "persist20": 0.4155
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "ac60",
+   "persist20": 0.5627
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "trend_frac",
+   "persist20": 0.3416
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "chop_frac",
+   "persist20": 0.3993
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "niti_ma",
+   "persist20": 0.3256
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "er",
+   "persist20": 0.316
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "vol_ratio",
+   "persist20": 0.6424
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "adx",
+   "persist20": 0.4087
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "ac60",
+   "persist20": 0.5639
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "trend_frac",
+   "persist20": 0.353
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "chop_frac",
+   "persist20": 0.3996
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "niti_ma",
+   "persist20": 0.3606
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "er",
+   "persist20": 0.3256
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "vol_ratio",
+   "persist20": 0.651
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "adx",
+   "persist20": 0.4429
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "ac60",
+   "persist20": 0.5776
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "trend_frac",
+   "persist20": 0.356
+  },
+  {
+   "kind": "스윙",
+   "scope": "농산",
+   "ind": "chop_frac",
+   "persist20": 0.3899
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "niti_ma",
+   "persist20": 0.3429
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "er",
+   "persist20": 0.3383
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "vol_ratio",
+   "persist20": 0.6307
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "adx",
+   "persist20": 0.4399
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "ac60",
+   "persist20": 0.5591
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "trend_frac",
+   "persist20": 0.3609
+  },
+  {
+   "kind": "스윙",
+   "scope": "통화",
+   "ind": "chop_frac",
+   "persist20": 0.4453
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "niti_ma",
+   "persist20": 0.3806
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "er",
+   "persist20": 0.302
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "vol_ratio",
+   "persist20": 0.6643
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "adx",
+   "persist20": 0.4453
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "ac60",
+   "persist20": 0.5409
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "trend_frac",
+   "persist20": 0.3422
+  },
+  {
+   "kind": "스윙",
+   "scope": "금리",
+   "ind": "chop_frac",
+   "persist20": 0.4591
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "niti_ma",
+   "persist20": 0.3247
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "er",
+   "persist20": 0.3085
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "vol_ratio",
+   "persist20": 0.6751
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "adx",
+   "persist20": 0.4117
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "ac60",
+   "persist20": 0.5187
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "trend_frac",
+   "persist20": 0.3296
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "chop_frac",
+   "persist20": 0.3767
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "niti_ma",
+   "persist20": 0.3463
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "er",
+   "persist20": 0.3242
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "vol_ratio",
+   "persist20": 0.6365
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "adx",
+   "persist20": 0.4218
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "ac60",
+   "persist20": 0.5528
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "trend_frac",
+   "persist20": 0.3475
+  },
+  {
+   "kind": "스윙",
+   "scope": "전체",
+   "ind": "chop_frac",
+   "persist20": 0.4052
+  }
+ ],
+ "walkForward": [
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "niti_ma",
+   "out": "D2",
+   "most_chosen": "n60/w250",
+   "gain": -0.0081,
+   "period_gain": [
+    -0.0156,
+    -0.0258,
+    -0.0068,
+    0.0054
+   ],
+   "better": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "niti_ma",
+   "out": "D3",
+   "most_chosen": "n10/w250",
+   "gain": 0.0064,
+   "period_gain": [
+    -0.0158,
+    0.0307,
+    0.0011,
+    0.0005
+   ],
+   "better": true
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "er",
+   "out": "D1",
+   "most_chosen": "n20/w500",
+   "gain": -0.0009,
+   "period_gain": [
+    -0.0018,
+    -0.0054,
+    -0.0003,
+    0.0019
+   ],
+   "better": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "er",
+   "out": "D2",
+   "most_chosen": "n20/w500",
+   "gain": 0.0005,
+   "period_gain": [
+    -0.0003,
+    0.0048,
+    -0.0012,
+    -0.0007
+   ],
+   "better": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "er",
+   "out": "D3",
+   "most_chosen": "n20/w250",
+   "gain": 0.0012,
+   "period_gain": [
+    0.0023,
+    0.0045,
+    0.0,
+    -0.0003
+   ],
+   "better": false
+  },
+  {
+   "kind": "데이",
+   "scope": "국내",
+   "ind": "trend_frac",
+   "out": "D3",
+   "most_chosen": "n20/w250",
+   "gain": -0.006,
+   "period_gain": [
+    0.0,
+    0.0088,
+    -0.0059,
+    -0.0184
+   ],
+   "better": false
+  },
+  {
+   "kind": "데이",
+   "scope": "미국",
+   "ind": "niti_ma",
+   "out": "D2",
+   "most_chosen": "n20/w250",
+   "gain": -0.0104,
+   "period_gain": [
+    0.006,
+    -0.0113,
+    -0.0249,
+    0.0
+   ],
+   "better": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "adx",
+   "out": "S1",
+   "most_chosen": "n10/w500",
+   "gain": 0.001,
+   "period_gain": [
+    0.1644,
+    -0.0495,
+    -0.0731,
+    0.0645
+   ],
+   "better": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "주가지수",
+   "ind": "adx",
+   "out": "S2",
+   "most_chosen": "n20/w500",
+   "gain": -0.0003,
+   "period_gain": [
+    0.0047,
+    0.01,
+    -0.0136,
+    0.0043
+   ],
+   "better": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "vol_ratio",
+   "out": "S2",
+   "most_chosen": "n10/w500",
+   "gain": 0.0159,
+   "period_gain": [
+    0.0284,
+    0.0198,
+    -0.0219,
+    0.049
+   ],
+   "better": true
+  },
+  {
+   "kind": "스윙",
+   "scope": "금속",
+   "ind": "adx",
+   "out": "S2",
+   "most_chosen": "n10/w500",
+   "gain": -0.0102,
+   "period_gain": [
+    0.0221,
+    -0.0504,
+    -0.0038,
+    0.0029
+   ],
+   "better": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "adx",
+   "out": "S2",
+   "most_chosen": "n20/w250",
+   "gain": -0.0017,
+   "period_gain": [
+    0.0457,
+    0.0083,
+    -0.0141,
+    -0.0031
+   ],
+   "better": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "축산",
+   "ind": "chop_frac",
+   "out": "S1",
+   "most_chosen": "n60/w500",
+   "gain": -0.3099,
+   "period_gain": [
+    0.3479,
+    -0.4309,
+    -0.4268,
+    -0.2006
+   ],
+   "better": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "niti_ma",
+   "out": "S1",
+   "most_chosen": "n10/w500",
+   "gain": -0.4219,
+   "period_gain": [
+    -0.6156,
+    -1.9493,
+    0.1109,
+    -0.0095
+   ],
+   "better": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "niti_ma",
+   "out": "S2",
+   "most_chosen": "n40/w250",
+   "gain": 0.0035,
+   "period_gain": [
+    -0.0685,
+    -0.037,
+    0.0575,
+    0.0014
+   ],
+   "better": false
+  },
+  {
+   "kind": "스윙",
+   "scope": "코인",
+   "ind": "trend_frac",
+   "out": "S1",
+   "most_chosen": "n20/w250",
+   "gain": -0.3049,
+   "period_gain": [
+    -0.5635,
+    -1.1505,
+    0.3066,
+    -0.2762
+   ],
+   "better": false
+  }
+ ],
+ "baseline": {
+  "데이": {
+   "국내": {
+    "D1": 0.0666,
+    "D2": 0.0293,
+    "D3": 0.2404
+   },
+   "미국": {
+    "D1": 0.0784,
+    "D2": 0.0336,
+    "D3": 0.2639
+   }
+  },
+  "스윙": {
+   "농산": {
+    "S1": 0.1087,
+    "S2": 0.2299
+   },
+   "코인": {
+    "S1": 1.2512,
+    "S2": 0.2743
+   },
+   "축산": {
+    "S1": 0.2225,
+    "S2": 0.2272
+   },
+   "금리": {
+    "S1": 0.287,
+    "S2": 0.2329
+   },
+   "에너지": {
+    "S1": -0.0478,
+    "S2": 0.2289
+   },
+   "금속": {
+    "S1": 0.2865,
+    "S2": 0.2362
+   },
+   "주가지수": {
+    "S1": 0.1798,
+    "S2": 0.2356
+   },
+   "통화": {
+    "S1": 0.157,
+    "S2": 0.2303
+   }
+  }
+ },
+ "agreement": [
+  {
+   "pair": "코스피200↔IDX-KS200",
+   "days": 6405,
+   "rates": [
+    76,
+    89,
+    91,
+    88,
+    71,
+    65,
+    55
+   ]
+  },
+  {
+   "pair": "ES↔IDX-SPX",
+   "days": 6526,
+   "rates": [
+    75,
+    82,
+    92,
+    76,
+    71,
+    58,
+    54
+   ]
+  },
+  {
+   "pair": "NQ↔IDX-NDX",
+   "days": 6527,
+   "rates": [
+    66,
+    84,
+    90,
+    77,
+    69,
+    50,
+    49
+   ]
+  },
+  {
+   "pair": "YM↔IDX-DJI",
+   "days": 6214,
+   "rates": [
+    73,
+    84,
+    92,
+    81,
+    72,
+    58,
+    57
+   ]
+  }
+ ],
+ "rows": {
+  "day": 26030,
+  "swing": 180228
+ }
+}
