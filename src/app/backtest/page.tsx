@@ -20,13 +20,13 @@ type Result = {
   move5DiffT: number;
   persistence: number;
 };
-// 기본 응답에는 몸통·추세일 몸통·갭 포함 몸통만 있고, extra=1로 받으면 나머지 4가지도 들어 있습니다.
+// 기본 응답에는 기본 몸통·추세일 몸통·갭 포함 몸통만 있고, extra=1로 받으면 나머지 4가지도 들어 있습니다.
 type Both = Partial<Record<NitiBasis, Result>> & { analysis: Analysis; bases?: NitiBasis[]; source: string; failedYears: number[] };
 type Cell = { status: "wait" | "ok" | "err"; r?: Both; err?: string };
 
 const GROUPS: Group[] = ["국내 선물", "해외 선물", "지수", "코인"];
-// 기본은 몸통만 보여 줍니다. 범위 기준 몸통·갭 포함 몸통은 추가 옵션(같은 요청에서 함께 계산되므로 켜도 다시 받지 않음).
-// 2020-01~2026-12 36종목 결과: 범위 기준 몸통은 몸통과 거의 같고, 갭 포함 몸통은 추세 지속 신호가 더 약했습니다.
+// 기본은 기본 몸통만 보여 줍니다. 범위 기준 몸통·갭 포함 몸통은 추가 옵션(같은 요청에서 함께 계산되므로 켜도 다시 받지 않음).
+// 2020-01~2026-12 36종목 결과: 범위 기준 몸통은 기본 몸통과 거의 같고, 갭 포함 몸통은 추세 지속 신호가 더 약했습니다.
 const ALL_VARIANTS = [
   { key: "original", label: "기본 몸통" },
   { key: "trendday", label: "추세일 몸통" },
@@ -130,7 +130,7 @@ function OldAnalysis() {
       <div className="space-y-6">
         <header className="bg-secondary/40 border rounded-xl p-4 md:p-5 space-y-3">
           <div>
-            <p className="text-sm text-muted-foreground">몸통 추세 시기·효율비·20일 모멘텀 규칙을 앱 종목으로 실시간 계산합니다. 새 분석 전의 규칙이라 위 결과와 다를 수 있습니다(특히 20일 모멘텀은 2020년 뒤에만 강했습니다).</p>
+            <p className="text-sm text-muted-foreground">몸통 크기 추세 시기·효율비·20일 모멘텀 규칙을 앱 종목으로 실시간 계산합니다. 새 분석 전의 규칙이라 위 결과와 다를 수 있습니다(특히 20일 모멘텀은 2020년 뒤에만 강했습니다).</p>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <label className="inline-flex items-center gap-2">
@@ -156,12 +156,12 @@ function OldAnalysis() {
                 날입니다. 그날까지의 자료만 쓰므로 미래를 미리 보지 않습니다.
               </p>
               <ul className="list-disc pl-5 text-muted-foreground space-y-1">
-                <li><b>지속성</b>: 오늘 몸통과 내일 몸통의 상관. 클수록 강한 날 다음에 강한 날이 옵니다.</li>
+                <li><b>지속성</b>: 오늘과 내일 하루 몸통의 상관. 클수록 강한 날 다음에 강한 날이 옵니다.</li>
                 <li><b>다음 날 몸통</b>: 추세 시기와 횡보 시기 각각의 다음 날 평균 몸통, 차이의 t값.</li>
                 <li><b>따라감</b>: 오늘 방향대로 다음 날도 움직인 크기(ATR 단위, +면 이어짐 · -면 되돌림)와 이어진 날의 비율.</li>
                 <li><b>5일 이동</b>: 5거래일 뒤까지 종가가 움직인 거리(ATR 단위).</li>
                 <li>t값이 <span className="text-green-700 font-semibold">2 이상</span>이거나 <span className="text-red-600 font-semibold">-2 이하</span>면 우연으로 보기 어려운 차이입니다. 수수료·슬리피지는 넣지 않았고, 매매 권유가 아닙니다.</li>
-                <li>계산 방식: 기본은 <b>몸통</b> (종가−시가)÷ATR입니다. 추가 옵션: <b>범위 기준 몸통</b> (종가−시가)÷평균(고가−저가), 갭을 분자·분모 모두에서 뺌 · <b>갭 포함 몸통</b> (종가−전날 종가)÷ATR · 꼬리(휩쏘)를 반영하는 대안 <b>몸통 비율</b> (종가−시가)÷(고가−저가) · <b>깔끔한 몸통</b> 몸통 × 몸통 비율 · <b>꼬리 뺀 몸통</b> (몸통−윗꼬리−아랫꼬리)÷ATR, 0 아래는 0 · <b>추세일 몸통</b> 시가가 범위 하위 20%·종가가 상위 20%(하락은 반대)인 날만 몸통 값, 나머지 0. 다음 날 움직임은 갭 포함 몸통만 종가→종가, 나머지는 시가→종가로 잽니다. 단위(ATR)는 몸통 비율·꼬리 반영 대안 모두 몸통의 ATR입니다.</li>
+                <li>계산 방식: 기본은 <b>기본 몸통</b> (종가−시가)÷ATR입니다. 추가 옵션: <b>범위 기준 몸통</b> (종가−시가)÷평균(고가−저가), 갭을 분자·분모 모두에서 뺌 · <b>갭 포함 몸통</b> (종가−전날 종가)÷ATR · 꼬리(휩쏘)를 반영하는 대안 <b>몸통 비율</b> (종가−시가)÷(고가−저가) · <b>깔끔한 몸통</b> 몸통 × 몸통 비율 · <b>꼬리 뺀 몸통</b> (몸통−윗꼬리−아랫꼬리)÷ATR, 0 아래는 0 · <b>추세일 몸통</b> 시가가 범위 하위 20%·종가가 상위 20%(하락은 반대)인 날만 몸통 값, 나머지 0. 다음 날 움직임은 갭 포함 몸통만 종가→종가, 나머지는 시가→종가로 잽니다. 단위(ATR)는 몸통 비율·꼬리 반영 대안 모두 몸통의 ATR입니다.</li>
               </ul>
             </div>
           </details>
@@ -312,7 +312,7 @@ export default function BacktestPage() {
         </header>
         <RegimeResults />
         <details className="bg-background border rounded-xl" onToggle={(e) => setOld((e.target as HTMLDetailsElement).open)}>
-          <summary className="cursor-pointer p-4 text-sm font-semibold">이전 분석 (새 분석 전 규칙: 몸통 추세 시기·효율비·20일 모멘텀, 37종목 실시간 계산) — 열면 계산을 시작합니다</summary>
+          <summary className="cursor-pointer p-4 text-sm font-semibold">이전 분석 (새 분석 전 규칙: 몸통 크기 추세 시기·효율비·20일 모멘텀, 37종목 실시간 계산) — 열면 계산을 시작합니다</summary>
           <div className="p-4 pt-0">{old && <OldAnalysis />}</div>
         </details>
       </div>

@@ -225,7 +225,7 @@ export default function RegimeResults() {
             const vv = v("스윙", "주가지수", "adx", "S1");
             return (
               <Card tone={rc?.helps ? "good" : "warn"} title="스윙(주가지수) · ADX 상위 1/3이면 비중 줄이기" value={rc ? `샤프 ${rc.base.toFixed(2)} → ${rc.tilt.toFixed(2)}` : fmtDiff("S1", vv.diff)} sub={rc ? `기울이기 규칙 · 네 시기 중 ${rc.periodsBetter}번 좋아짐 · 그 뒤 20일 채널 돌파 차이 ${fmtDiff("S1", vv.diff)}` : ""}>
-                이미 추세가 강할 때(ADX 상위) 그 뒤 5일 채널 돌파 손익가 낮았고, 이 차이로 비중을 조절하면(상위 0.5 · 하위 1.5) 수익 대비 변동이 네 시기 모두 나아졌습니다. 가장 쓸 만한 결과입니다.
+                이미 추세가 강할 때(ADX 상위) 그 뒤 5일 채널 돌파 손익이 낮았고, 이 차이로 비중을 조절하면(상위 0.5 · 하위 1.5) 수익 대비 변동이 네 시기 모두 나아졌습니다. 가장 쓸 만한 결과입니다.
               </Card>
             );
           })()}
@@ -241,7 +241,7 @@ export default function RegimeResults() {
             const rc = ruleCheck("데이", "국내");
             return (
               <Card tone={rc?.helps ? "good" : "warn"} title="데이(국내 선물) · 효율비 상위 1/3 → 그 뒤 20일 추세일" value={fmtDiff("D3", v("데이", "국내", "er", "D3").diff)} sub={`평균 ${fmtLevel("D3", dayBase?.D3)} · 비중 규칙 샤프 ${rc ? `${rc.base.toFixed(2)} → ${Math.max(rc.tilt, rc.reduce).toFixed(2)}` : "–"}`}>
-                효율비·몸통 크기가 높은 시기에는 추세일과 장중 돌파 손익가 조금 늘었지만, 손익의 흔들림도 함께 커져서 비중을 늘리고 줄이는 규칙으로 바꾸면 샤프가 오히려 낮아졌습니다. 시장 성격을 아는 참고로만 쓰세요.
+                효율비·몸통 크기가 높은 시기에는 추세일과 장중 돌파 손익이 조금 늘었지만, 손익의 흔들림도 함께 커져서 비중을 늘리고 줄이는 규칙으로 바꾸면 샤프가 오히려 낮아졌습니다. 시장 성격을 아는 참고로만 쓰세요.
               </Card>
             );
           })()}
@@ -255,7 +255,7 @@ export default function RegimeResults() {
           })()}
         </div>
         <div className="mt-3 rounded-lg border border-l-4 border-l-slate-400 bg-background p-3 text-xs leading-relaxed">
-          <b>주의점</b>: 효율비·몸통·추세일 비율로 본 국면이 20일 뒤에도 같은 3분위일 확률은 {pct(pers("스윙", "주가지수", "er"))}(효율비, 주가지수)로 우연(33%)과 비슷합니다. 국면 판단은 며칠마다 다시 확인해야 합니다(변동성 수준은 {pct(pers("스윙", "주가지수", "vol_ratio"))}로 오래 갑니다).
+          <b>주의점</b>: 효율비·몸통 크기·추세일 비율로 본 국면이 20일 뒤에도 같은 3분위일 확률은 {pct(pers("스윙", "주가지수", "er"))}(효율비, 주가지수)로 우연(33%)과 비슷합니다. 국면 판단은 며칠마다 다시 확인해야 합니다(변동성 수준은 {pct(pers("스윙", "주가지수", "vol_ratio"))}로 오래 갑니다).
           {RESULTS.stage4?.null && (
             <>
               {" "}우연 점검: 지표와 날짜의 짝을 무작위로 끊고 같은 판정을 {RESULTS.stage4.null["스윙"].n}번 다시 내 보니, 통과하는 판정이 데이 평균 {RESULTS.stage4.null["데이"].mean.toFixed(1)}개(실제 {RESULTS.stage4.null["데이"].actual}개),

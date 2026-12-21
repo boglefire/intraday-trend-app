@@ -53,6 +53,12 @@ export const OUT_NOTE: Record<Verdict["out"], string> = {
   S1: "다음 20일 동안 5일 고가·저가 돌파로 뒤집는 매매의 손익 합, ATR 단위",
   S2: "다음 20일 효율비(|20일 이동| ÷ 날마다 이동의 합, 0~1)",
 };
+// 받침이 있으면 '이', 없으면 '가' (마지막 글자가 한글이 아니면 '이(가)')
+export function iGa(word: string): string {
+  const c = word.trim().slice(-1).charCodeAt(0);
+  if (c < 0xac00 || c > 0xd7a3) return `${word}이(가)`;
+  return (c - 0xac00) % 28 ? `${word}이` : `${word}가`;
+}
 export function fmtDiff(out: Verdict["out"], v: number | null): string {
   if (v === null || !Number.isFinite(v)) return "–";
   const s = v >= 0 ? "+" : "−";
@@ -148,7 +154,7 @@ function line(v: Verdict, t: Terciles, p: Profile): Line {
   if (x === 1) return { text: `${name} 가운데 → ${OUT_LABEL[v.out]}에 뚜렷한 차이 없던 구간`, tone: "flat", flags };
   const d = x === 2 ? Math.sign(v.diff) : -Math.sign(v.diff);
   return {
-    text: `${name} ${TER[x]} → 그 뒤 20일 ${OUT_LABEL[v.out]}가 ${d > 0 ? "높았던" : "낮았던"} 구간 (상위−하위 ${fmtDiff(v.out, v.diff)})`,
+    text: `${name} ${TER[x]} → 그 뒤 20일 ${iGa(OUT_LABEL[v.out])} ${d > 0 ? "높았던" : "낮았던"} 구간 (상위−하위 ${fmtDiff(v.out, v.diff)})`,
     tone: d > 0 ? "up" : "down",
     flags,
   };

@@ -39,3 +39,14 @@ test("day signals: high efficiency ratio on domestic futures means more trend da
   assert.ok(daySignals(p, t) > 0);
   assert.equal(daySignals(profileFor("MCL"), t), 0);
 });
+
+test("sentences use the right Korean particle after each outcome name", async () => {
+  const { iGa, OUT_LABEL } = await import("../src/lib/regimeRules");
+  assert.equal(iGa("5일 채널 돌파 손익"), "5일 채널 돌파 손익이");
+  assert.equal(iGa("추세 지속도"), "추세 지속도가");
+  assert.equal(iGa("추세일 비율"), "추세일 비율이");
+  const lines = readToday(profileFor("MES"), { niti: 1, er: 1, volRatio: 1, adx: 0, trendFrac: 1, chopFrac: 1 });
+  assert.ok(lines.swing.some((l) => l.text.includes("5일 채널 돌파 손익이 높았던")), JSON.stringify(lines.swing));
+  assert.ok(!lines.swing.some((l) => /손익가|비율가|지속도이 /.test(l.text)));
+  assert.ok(Object.values(OUT_LABEL).length === 5);
+});
