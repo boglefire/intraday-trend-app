@@ -5,7 +5,7 @@ export interface PresetChart {
   asset: string;
   maPeriod?: number;
   nitiMode?: NitiMode;
-  basis?: "original" | "intraday" | "gap"; // 일일 NITI 막대의 계산 방식(niti.ts 참고)
+  basis?: "original" | "intraday" | "gap"; // 하루 몸통 막대의 계산 방식(niti.ts 참고)
 }
 export type PresetGroup = "데이 트레이딩" | "스윙 트레이딩" | "비교·참고";
 export interface Preset {

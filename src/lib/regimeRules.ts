@@ -39,11 +39,11 @@ export type Results = {
 export const RESULTS = results as unknown as Results;
 
 export const IND_LABEL: Record<string, string> = {
-  niti_ma: "NITI MA", er: "효율비", vol_ratio: "변동성 비율", adx: "ADX", ac60: "자기상관(60일)",
-  trend_frac: "추세일 비율(20일)", chop_frac: "흔드는 날 비율(20일)",
+  niti_ma: "몸통 크기", er: "효율비", vol_ratio: "변동성 수준", adx: "ADX", ac60: "수익률 자기상관(60일)",
+  trend_frac: "추세일 비율(20일)", chop_frac: "휩쏘 날 비율(20일)",
 };
 export const OUT_LABEL: Record<Verdict["out"], string> = {
-  D1: "장중 돌파 성과", D2: "흔드는 날 비율", D3: "추세일 비율", S1: "5일 채널 돌파 성과", S2: "추세 지속도",
+  D1: "장중 돌파 손익", D2: "휩쏘 날 비율", D3: "추세일 비율", S1: "5일 채널 돌파 손익", S2: "추세 지속도",
 };
 export const OUT_NOTE: Record<Verdict["out"], string> = {
   D1: "다음 20일 하루 평균, ATR 단위, 수수료 0.03 ATR 뺌",
@@ -124,7 +124,7 @@ export function swingSide(p: Profile, d: { rg: { t: Terciles } | null }): -1 | 0
   const s = swingScore(p, d.rg.t);
   return s > 0 ? 1 : s < 0 ? -1 : 0;
 }
-// 데이: 추세일 비율·장중 돌파 성과 판정의 합(+면 추세일이 조금 많았던 쪽)
+// 데이: 추세일 비율·장중 돌파 손익 판정의 합(+면 추세일이 조금 많았던 쪽)
 export const daySignals = (p: Profile, t: Terciles) => p.dayRules.filter((v) => v.out === "D1" || v.out === "D3").reduce((s, v) => s + dirOf(v, t), 0);
 
 export type Line = { text: string; tone: "up" | "down" | "flat" | "na"; flags: string[] };

@@ -1,4 +1,4 @@
-// 파일: src/lib/krx.ts — 종목 하나의 NITI 시계열을 만듭니다 (이름은 예전 API 경로 /api/krx 때문에 그대로).
+// 파일: src/lib/krx.ts — 종목 하나의 몸통 시계열을 만듭니다 (이름은 예전 API 경로 /api/krx 때문에 그대로).
 import { add, parse } from "date-fns";
 import type { Bar } from "./bars";
 import { computeNiti, windowFrom, MAIN_BASES, NITI_BASES, type NitiBasis, type NitiPoint } from "./niti";
@@ -138,7 +138,7 @@ async function getBars(
 
   const start = parse(startDateStr, "yyyy-MM-dd", new Date());
   const end = parse(endDateStr, "yyyy-MM-dd", new Date());
-  // ATR(20일)과 NITI MA가 시작일부터 채워지도록 그만큼의 영업일을 앞에서 더 받습니다(달력일 1.5배 + 15일).
+  // ATR(20일)과 몸통 크기가 시작일부터 채워지도록 그만큼의 영업일을 앞에서 더 받습니다(달력일 1.5배 + 15일).
   const warmupDays = Math.ceil((ATR_PERIOD + maPeriod + (opts.extraTradingDays ?? 0)) * 1.5) + 15;
   const fetchStart = add(start, { days: -warmupDays });
 

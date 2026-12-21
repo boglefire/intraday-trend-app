@@ -12,19 +12,19 @@ import type { NitiBasis } from "@/lib/niti";
 import { profileFor, readToday, daySignals, persistFor, swingSide, ruleCheck, IND_LABEL, type RuleCheck } from "@/lib/regimeRules";
 
 const BASIS_LABEL: Record<NitiBasis, string> = {
-  original: "NITI",
-  intraday: "장중 NITI",
-  gap: "갭 포함 NITI",
-  body: "몸통비 NITI",
-  clean: "깔끔 NITI",
-  wick: "꼬리 차감 NITI",
-  trendday: "추세일 NITI",
+  original: "기본 몸통(÷ATR)",
+  intraday: "범위 기준 몸통",
+  gap: "갭 포함 몸통",
+  body: "몸통 비율",
+  clean: "깔끔한 몸통",
+  wick: "꼬리 뺀 몸통",
+  trendday: "추세일 몸통",
 };
-// 장중 NITI·갭 포함 NITI는 추가 옵션입니다. 2020-01~2026-12 36종목 백테스트(/backtest)에서 장중 NITI는 NITI와 거의 같고
-// 갭 포함 NITI는 추세 지속 신호가 더 약해, 기본 화면은 NITI만 보여 줍니다. 켜 두면 차트마다 계산 방식을 고를 수 있습니다.
+// 범위 기준 몸통·갭 포함 몸통은 추가 옵션입니다. 2020-01~2026-12 36종목 백테스트(/backtest)에서 범위 기준 몸통은 몸통과 거의 같고
+// 갭 포함 몸통은 추세 지속 신호가 더 약해, 기본 화면은 몸통만 보여 줍니다. 켜 두면 차트마다 계산 방식을 고를 수 있습니다.
 const SHOW_BASIS_KEY = "intraday.showBasis.v1";
 const SHOW_BARS_KEY = "intraday.showBars.v1";
-// 계산 방식은 일일 NITI 막대에만 적용됩니다(국면 판단은 언제나 분석과 같은 NITI). 장중·깔끔·몸통비·꼬리 차감 NITI는 '더 보기'.
+// 계산 방식은 하루 몸통 막대에만 적용됩니다(국면 판단은 언제나 분석과 같은 몸통). 장중·깔끔·몸통비·꼬리 뺀 몸통은 '더 보기'.
 const MAIN_BASES: NitiBasis[] = ["original", "trendday", "gap"];
 const MORE_BASES: NitiBasis[] = ["intraday", "clean", "body", "wick"];
 import dynamic from "next/dynamic";
@@ -291,7 +291,7 @@ export default function Home() {
     setShowBasis(on);
     try { localStorage.setItem(SHOW_BASIS_KEY, on ? "1" : "0"); } catch {}
   };
-  // 일일 NITI 막대: 다음 날 방향을 맞히지 못해(검증 48~50%) 기본으로 숨깁니다. 켜면 차트 아래 패널에 그립니다.
+  // 하루 몸통 막대: 다음 날 방향을 맞히지 못해(검증 48~50%) 기본으로 숨깁니다. 켜면 차트 아래 패널에 그립니다.
   const [showBars, setShowBars] = useState(false);
   useEffect(() => {
     try { setShowBars(localStorage.getItem(SHOW_BARS_KEY) === "1"); } catch {}
@@ -469,7 +469,7 @@ export default function Home() {
             지표 검증 보기 (백테스트·추가 분석) →
           </a>
           <p className="text-muted-foreground mt-2 text-sm">
-            국내·해외 선물, 지수, 코인의 시장 국면을 섹터마다 검증을 통과한 지표(ADX·효율비·NITI MA 등)로 봅니다. 데이 트레이딩과 스윙 트레이딩을 따로 판단합니다.
+            국내·해외 선물, 지수, 코인의 시장 국면을 섹터마다 검증을 통과한 지표(ADX·효율비·몸통 크기 등)로 봅니다. 데이 트레이딩과 스윙 트레이딩을 따로 판단합니다.
           </p>
         </div>
 
@@ -562,12 +562,12 @@ export default function Home() {
             <div className="mt-2 space-y-2">
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input type="checkbox" checked={showBars} onChange={(e) => toggleShowBars(e.target.checked)} />
-                일일 NITI 막대 보기 (다음 날 방향 48~50%로 맞히지 못함)
+                하루 몸통 막대 보기 (다음 날 방향 48~50%로 맞히지 못함)
               </label>
               {showBars && (
                 <div className="flex items-center gap-2 pl-5">
                   <span className="text-muted-foreground">막대</span>
-                  <div className="flex rounded-md border overflow-hidden" role="group" aria-label="NITI 막대 보기">
+                  <div className="flex rounded-md border overflow-hidden" role="group" aria-label="몸통 막대 보기">
                     {([["signed", "상승·하락"], ["abs", "크기만"]] as const).map(([m, label]) => (
                       <button
                         key={m}
@@ -665,13 +665,14 @@ export default function Home() {
           <details className="mt-2 group">
             <summary className="cursor-pointer select-none text-primary">지표 설명과 검증 결과 보기</summary>
             <ul className="mt-2 space-y-1.5 text-muted-foreground leading-relaxed">
+              <li><strong className="text-foreground">지표 이름</strong>: <b>몸통 크기</b>(예전 이름 NITI) = 최근 20일 동안 하루 몸통 |종가−시가|를 ATR로 나눈 값의 평균. <b>효율비</b> = |20일 종가 변화| ÷ 날마다 종가 변화의 합(0~1). <b>ADX</b> = 14일 방향성 추세 지수. <b>변동성 수준</b> = ATR 20일 ÷ ATR 250일. <b>추세일 비율</b>·<b>휩쏘 날 비율</b> = 최근 20일 중 추세일, 시가 위아래로 0.5 ATR 넘게 흔든 날의 비율.</li>
               <li><strong className="text-foreground">기준</strong>: 시장 국면 분석(2026-12-21)에서 2001년부터(코인은 2014년부터) 네 시기 중 세 시기 이상 같은 방향이고 99% 구간이 0을 넘은 지표만, 그 종목이 속한 섹터에 한해 씁니다. 분석 전에 설정(20일, 250거래일)을 고정했고 결과를 보고 고르지 않았습니다.</li>
-              <li><strong className="text-foreground">배경색(스윙)</strong>: 주가지수·금속·축산은 ADX가 상위 1/3이면 주황입니다. 이미 추세가 강할 때 그 뒤 20일 5일 채널 돌파 성과와 추세 지속도가 오히려 낮았습니다(주가지수 상위−하위 −0.56 ATR, 네 시기 모두 같은 방향). 하위 1/3이면 초록입니다. 금속은 변동성 비율, 축산은 흔드는 날 비율, 코인은 NITI MA·추세일 비율도 함께 봅니다. 에너지·농산·통화·금리는 통과한 지표가 없어 칠하지 않습니다. 이 판단으로 스윙 비중을 조절하는 규칙(불리 0.5 · 유리 1.5)을 백테스트하면 주가지수·축산은 네 시기 모두 샤프가 좋아졌고, 금속은 차이가 거의 없었으며, 코인은 2020년 뒤에 오히려 나빠졌습니다.</li>
-              <li><strong className="text-foreground">데이 판단</strong>: 국내 선물(코스피200·코스닥150·미국달러·10년국채)과 나스닥100 지수(미국 정규장)에만 냅니다. 효율비·NITI MA·추세일 비율이 상위 1/3이면 그 뒤 20일 추세일이 조금 많았습니다(평균 24%에서 상위−하위 약 2~3%p). 다만 손익의 흔들림도 함께 커져, 이 판단으로 비중을 조절하는 규칙은 샤프를 오히려 낮췄습니다. 시장 성격을 아는 참고로만 쓰세요. 미국은 24시간 선물과 정규장 지수의 판정이 50~60%만 일치해, MES·MNQ 차트 대신 나스닥100 지수 차트로 판단합니다.</li>
+              <li><strong className="text-foreground">배경색(스윙)</strong>: 주가지수·금속·축산은 ADX가 상위 1/3이면 주황입니다. 이미 추세가 강할 때 그 뒤 20일 5일 채널 돌파 손익와 추세 지속도가 오히려 낮았습니다(주가지수 상위−하위 −0.56 ATR, 네 시기 모두 같은 방향). 하위 1/3이면 초록입니다. 금속은 변동성 수준, 축산은 휩쏘 날 비율, 코인은 몸통 크기·추세일 비율도 함께 봅니다. 에너지·농산·통화·금리는 통과한 지표가 없어 칠하지 않습니다. 이 판단으로 스윙 비중을 조절하는 규칙(불리 0.5 · 유리 1.5)을 백테스트하면 주가지수·축산은 네 시기 모두 샤프가 좋아졌고, 금속은 차이가 거의 없었으며, 코인은 2020년 뒤에 오히려 나빠졌습니다.</li>
+              <li><strong className="text-foreground">데이 판단</strong>: 국내 선물(코스피200·코스닥150·미국달러·10년국채)과 나스닥100 지수(미국 정규장)에만 냅니다. 효율비·몸통 크기·추세일 비율이 상위 1/3이면 그 뒤 20일 추세일이 조금 많았습니다(평균 24%에서 상위−하위 약 2~3%p). 다만 손익의 흔들림도 함께 커져, 이 판단으로 비중을 조절하는 규칙은 샤프를 오히려 낮췄습니다. 시장 성격을 아는 참고로만 쓰세요. 미국은 24시간 선물과 정규장 지수의 판정이 50~60%만 일치해, MES·MNQ 차트 대신 나스닥100 지수 차트로 판단합니다.</li>
               <li><strong className="text-foreground">추세일(▲▼)</strong>: 몸통(종가−시가)이 하루 범위의 60% 이상이고 범위가 전날 ATR(20)의 0.8배 이상인 날입니다. 몸통 방향으로 표시합니다.</li>
               <li><strong className="text-foreground">아래 패널</strong>: 판단에 쓰는 지표를 그날을 포함한 최근 250거래일 안의 백분위(0~1)로 그립니다. 점선 위가 상위 1/3, 아래가 하위 1/3입니다. 해외 연속 선물은 만기 교체 갭(전날 ATR의 2배 넘는 시가 갭)을 비율로 보정해 계산합니다.</li>
-              <li><strong className="text-foreground">국면이 오래 가지 않습니다</strong>: 효율비·NITI·추세일 비율의 3분위는 20일 뒤에도 같을 확률이 33~36%로 우연과 비슷합니다. 변동성 비율은 약 64%로 오래 갑니다. 몇 주짜리 판단에는 수시로 다시 확인해야 합니다.</li>
-              <li><strong className="text-foreground">일일 NITI(막대, 기본 숨김)</strong>: (종가−시가) ÷ ATR. 다음 날 방향을 맞히지 못했습니다(48~50%). 왼쪽 &apos;고급 옵션&apos;에서 켤 수 있고, 계산 방식 옵션은 이 막대에만 적용됩니다.</li>
+              <li><strong className="text-foreground">국면이 오래 가지 않습니다</strong>: 효율비·몸통·추세일 비율의 3분위는 20일 뒤에도 같을 확률이 33~36%로 우연과 비슷합니다. 변동성 수준은 약 64%로 오래 갑니다. 몇 주짜리 판단에는 수시로 다시 확인해야 합니다.</li>
+              <li><strong className="text-foreground">하루 몸통(막대, 기본 숨김)</strong>: (종가−시가) ÷ ATR. 다음 날 방향을 맞히지 못했습니다(48~50%). 왼쪽 &apos;고급 옵션&apos;에서 켤 수 있고, 계산 방식 옵션은 이 막대에만 적용됩니다.</li>
               <li><strong className="text-foreground">차트 아래 한 줄</strong>: 보이는 기간에서 이 종목에도 결과가 맞았는지 봅니다. 그날 뒤 20일을 쓰므로 최근 20일은 빠지고, 날짜가 겹치게 세므로 날 수가 적으면 우연일 수 있습니다.</li>
               <li>판단 값은 모두 그날까지의 자료로만 계산합니다(차트 아래 한 줄만 예외). 과거 통계이며 매매 권유가 아닙니다. 자세한 검증은 <a href="/backtest" className="text-primary underline underline-offset-2">지표 검증</a>에 있습니다.</li>
             </ul>
@@ -689,7 +690,7 @@ export default function Home() {
                   </h3>
                   <div className="flex shrink-0 gap-2">
                   {showBars && (showBasis || chart.basis !== "original") && <select
-                    aria-label="NITI 막대 계산 방식"
+                    aria-label="몸통 막대 계산 방식"
                     value={chart.basis}
                     onChange={(e) => setBasis(chart, e.target.value as NitiBasis)}
                     className="h-7 text-xs"

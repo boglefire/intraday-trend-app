@@ -3,7 +3,7 @@
 //   위: 종가 + 스윙 국면 배경(초록 = 그 섹터에서 그 뒤 20일 추세 추종이 잘 됐던 쪽, 주황 = 안 됐던 쪽, 시장 국면 분석 2026-12-21)
 //       + 추세일(분석 정의: 몸통 ≥ 범위의 60%, 범위 ≥ 전날 ATR의 0.8배. 빨간 ▲ 상승 / 파란 ▼ 하락)
 //   아래: 판단에 쓰는 지표의 백분위(그날을 포함한 최근 250거래일 안, 0~1)와 3분위 경계(1/3, 2/3).
-//         일일 NITI 막대는 다음 날 방향을 맞히지 못해 기본으로 숨기고, 켜면 아래 패널에 그립니다.
+//         하루 몸통 막대는 다음 날 방향을 맞히지 못해 기본으로 숨기고, 켜면 아래 패널에 그립니다.
 
 "use client";
 
@@ -61,7 +61,7 @@ const DayTooltip = ({ active, payload, label, keys, profile }: any) => {
         <p className="text-muted-foreground">국면 지표 없음(자료 부족이거나 주말 봉)</p>
       )}
       {d.rg?.td ? <p>추세일 {d.rg.td > 0 ? <span className="text-red-500 font-semibold">▲ 상승</span> : <span className="text-blue-500 font-semibold">▼ 하락</span>}</p> : null}
-      {d.signed !== null && <p className="text-muted-foreground">일일 NITI {fmt(d.signed)}</p>}
+      {d.signed !== null && <p className="text-muted-foreground">하루 몸통 {fmt(d.signed)}</p>}
       {(profile as Profile).swing.length > 0 && (
         <p className="pt-1 border-t mt-1">
           스윙 국면: <b className={d.side === 1 ? "text-emerald-700" : d.side === -1 ? "text-amber-700" : ""}>{d.side === null ? "판단 전" : SIDE_TEXT[String(d.side)]}</b>
@@ -147,7 +147,7 @@ const NitiChart: React.FC<{ data: NitiData[]; asset: string; mode?: "signed" | "
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground px-2 mt-2 mb-1">
         {keys.length > 0 && <span className="font-medium text-foreground">국면 지표 백분위(최근 250거래일, 점선 = 1/3·2/3 경계)</span>}
         {keys.map((k) => chip(k, <>{swLine(KEY_COLOR[k])}{keyLabel(k)}</>))}
-        {showBars && chip("bars", <><span className="inline-block w-2 h-3 rounded-sm" style={{ background: abs ? FLAT : UP }} />일일 NITI</>)}
+        {showBars && chip("bars", <><span className="inline-block w-2 h-3 rounded-sm" style={{ background: abs ? FLAT : UP }} />하루 몸통</>)}
       </div>
       <ResponsiveContainer width="100%" height={150}>
         <ComposedChart data={rows} syncId={syncId} margin={{ top: 4, right: 44, left: 4, bottom: 0 }}>

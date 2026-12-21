@@ -184,8 +184,8 @@ function Robustness() {
         </table>
       </div>
       <p className="text-xs text-muted-foreground">
-        변동성을 같게 맞춰도, 5·10·20·40일 어디서 봐도 방향이 모두 그대로였습니다. 코인 추세일 비율만 변동성을 맞추면 크기가 절반 아래로 줄었고, 축산 흔드는 날 비율은 5등분에서 꾸준하지 않았습니다. 주가지수 ADX의 차이는 대부분 매도 쪽(강한 추세 뒤 매도로 뒤집는 신호)에서 나왔습니다. 빨강은 원래 차이와 방향이 반대인 칸입니다. 5등분의 (n/4)는 이웃한 칸 네 번 중 판정 방향으로 움직인 횟수입니다. 매수·매도 쪽은 5일 채널 돌파 손익을 전날 포지션 방향으로 나눈 값입니다.
-        {pairs.length > 0 && <> 지표 겹침: 순위 상관이 0.4 넘는 짝은 {pairs.join(", ")}입니다. 특히 NITI MA와 추세일 비율은 0.7 안팎으로 거의 같은 정보이고, 효율비와 ADX도 0.4~0.5로 꽤 겹칩니다.</>}
+        변동성을 같게 맞춰도, 5·10·20·40일 어디서 봐도 방향이 모두 그대로였습니다. 코인 추세일 비율만 변동성을 맞추면 크기가 절반 아래로 줄었고, 축산 휩쏘 날 비율은 5등분에서 꾸준하지 않았습니다. 주가지수 ADX의 차이는 대부분 매도 쪽(강한 추세 뒤 매도로 뒤집는 신호)에서 나왔습니다. 빨강은 원래 차이와 방향이 반대인 칸입니다. 5등분의 (n/4)는 이웃한 칸 네 번 중 판정 방향으로 움직인 횟수입니다. 매수·매도 쪽은 5일 채널 돌파 손익을 전날 포지션 방향으로 나눈 값입니다.
+        {pairs.length > 0 && <> 지표 겹침: 순위 상관이 0.4 넘는 짝은 {pairs.join(", ")}입니다. 특히 몸통 크기와 추세일 비율은 0.7 안팎으로 거의 같은 정보이고, 효율비와 ADX도 0.4~0.5로 꽤 겹칩니다.</>}
       </p>
     </section>
   );
@@ -214,7 +214,7 @@ export default function RegimeResults() {
             const vv = v("스윙", "주가지수", "adx", "S1");
             return (
               <Card tone={rc?.helps ? "good" : "warn"} title="스윙(주가지수) · ADX 상위 1/3이면 비중 줄이기" value={rc ? `샤프 ${rc.base.toFixed(2)} → ${rc.tilt.toFixed(2)}` : fmtDiff("S1", vv.diff)} sub={rc ? `기울이기 규칙 · 네 시기 중 ${rc.periodsBetter}번 좋아짐 · 그 뒤 20일 채널 돌파 차이 ${fmtDiff("S1", vv.diff)}` : ""}>
-                이미 추세가 강할 때(ADX 상위) 그 뒤 5일 채널 돌파 성과가 낮았고, 이 차이로 비중을 조절하면(상위 0.5 · 하위 1.5) 수익 대비 변동이 네 시기 모두 나아졌습니다. 가장 쓸 만한 결과입니다.
+                이미 추세가 강할 때(ADX 상위) 그 뒤 5일 채널 돌파 손익가 낮았고, 이 차이로 비중을 조절하면(상위 0.5 · 하위 1.5) 수익 대비 변동이 네 시기 모두 나아졌습니다. 가장 쓸 만한 결과입니다.
               </Card>
             );
           })()}
@@ -230,21 +230,21 @@ export default function RegimeResults() {
             const rc = ruleCheck("데이", "국내");
             return (
               <Card tone={rc?.helps ? "good" : "warn"} title="데이(국내 선물) · 효율비 상위 1/3 → 그 뒤 20일 추세일" value={fmtDiff("D3", v("데이", "국내", "er", "D3").diff)} sub={`평균 ${fmtLevel("D3", dayBase?.D3)} · 비중 규칙 샤프 ${rc ? `${rc.base.toFixed(2)} → ${Math.max(rc.tilt, rc.reduce).toFixed(2)}` : "–"}`}>
-                효율비·NITI MA가 높은 시기에는 추세일과 장중 돌파 성과가 조금 늘었지만, 손익의 흔들림도 함께 커져서 비중을 늘리고 줄이는 규칙으로 바꾸면 샤프가 오히려 낮아졌습니다. 시장 성격을 아는 참고로만 쓰세요.
+                효율비·몸통 크기가 높은 시기에는 추세일과 장중 돌파 손익가 조금 늘었지만, 손익의 흔들림도 함께 커져서 비중을 늘리고 줄이는 규칙으로 바꾸면 샤프가 오히려 낮아졌습니다. 시장 성격을 아는 참고로만 쓰세요.
               </Card>
             );
           })()}
           {(() => {
             const rc = ruleCheck("스윙", "코인");
             return (
-              <Card tone={rc?.helps ? "good" : "warn"} title="스윙(코인) · NITI MA 상위 1/3 → 그 뒤 20일 채널 돌파" value={fmtDiff("S1", v("스윙", "코인", "niti_ma", "S1").diff)} sub={`비중 규칙 샤프 ${rc ? `${rc.base.toFixed(2)} → ${Math.max(rc.tilt, rc.reduce).toFixed(2)}, 네 시기 중 ${rc.periodsBetter}번` : "–"} · 기간 짧음`}>
+              <Card tone={rc?.helps ? "good" : "warn"} title="스윙(코인) · 몸통 크기 상위 1/3 → 그 뒤 20일 채널 돌파" value={fmtDiff("S1", v("스윙", "코인", "niti_ma", "S1").diff)} sub={`비중 규칙 샤프 ${rc ? `${rc.base.toFixed(2)} → ${Math.max(rc.tilt, rc.reduce).toFixed(2)}, 네 시기 중 ${rc.periodsBetter}번` : "–"} · 기간 짧음`}>
                 차이는 컸지만(Binance 자료로도 같은 방향), 규칙으로 바꾸면 앞 두 시기만 조금 나아지고 2020년 뒤 두 시기는 오히려 나빠졌습니다. 낙폭 대비 수익도 낮아졌습니다. 참고로만 쓰세요.
               </Card>
             );
           })()}
         </div>
         <div className="mt-3 rounded-lg border border-l-4 border-l-slate-400 bg-background p-3 text-xs leading-relaxed">
-          <b>주의점</b>: 효율비·NITI·추세일 비율로 본 국면이 20일 뒤에도 같은 3분위일 확률은 {pct(pers("스윙", "주가지수", "er"))}(효율비, 주가지수)로 우연(33%)과 비슷합니다. 국면 판단은 며칠마다 다시 확인해야 합니다(변동성 비율은 {pct(pers("스윙", "주가지수", "vol_ratio"))}로 오래 갑니다).
+          <b>주의점</b>: 효율비·몸통·추세일 비율로 본 국면이 20일 뒤에도 같은 3분위일 확률은 {pct(pers("스윙", "주가지수", "er"))}(효율비, 주가지수)로 우연(33%)과 비슷합니다. 국면 판단은 며칠마다 다시 확인해야 합니다(변동성 수준은 {pct(pers("스윙", "주가지수", "vol_ratio"))}로 오래 갑니다).
           {RESULTS.stage4?.null && (
             <>
               {" "}우연 점검: 지표와 날짜의 짝을 무작위로 끊고 같은 판정을 {RESULTS.stage4.null["스윙"].n}번 다시 내 보니, 통과하는 판정이 데이 평균 {RESULTS.stage4.null["데이"].mean.toFixed(1)}개(실제 {RESULTS.stage4.null["데이"].actual}개),
@@ -300,7 +300,7 @@ export default function RegimeResults() {
 
         <section className="bg-background border rounded-xl p-4 space-y-2">
           <h2 className="text-lg font-semibold">1단계: 선물과 지수의 판정 일치도</h2>
-          <p className="text-xs text-muted-foreground">같은 날 같은 지표의 3분위가 선물과 지수에서 같았던 비율(2001년부터). 미국은 24시간 선물과 정규장 지수의 추세일·흔드는 날 판정이 50~60%만 일치해, 미국 데이 판단은 나스닥100 지수로 합니다.</p>
+          <p className="text-xs text-muted-foreground">같은 날 같은 지표의 3분위가 선물과 지수에서 같았던 비율(2001년부터). 미국은 24시간 선물과 정규장 지수의 추세일·휩쏘 날 판정이 50~60%만 일치해, 미국 데이 판단은 나스닥100 지수로 합니다.</p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead className="bg-muted/60 text-muted-foreground">
@@ -349,6 +349,7 @@ export default function RegimeResults() {
       <details className="bg-background border rounded-xl p-4 text-sm">
         <summary className="cursor-pointer select-none font-semibold">검증 방법과 한계</summary>
         <ul className="mt-2 list-disc pl-5 space-y-1 text-muted-foreground text-xs leading-relaxed">
+          <li><b>지표 이름</b>: 몸통 크기(예전 이름 NITI, 20일 평균 |종가−시가|÷ATR), 효율비(20일), 변동성 수준(ATR 20일÷250일), ADX(14일), 수익률 자기상관(60일), 추세일 비율·휩쏘 날 비율(최근 20일). 결과는 장중 돌파 손익, 휩쏘 날 비율, 추세일 비율, 5일 채널 돌파 손익, 추세 지속도(그 뒤 20일 효율비)입니다.</li>
           <li><b>목적</b>: 매매 신호가 아니라 &apos;지금 시장이 어떤 국면인가&apos;를 데이 트레이딩과 스윙 트레이딩으로 나눠 읽는 것입니다.</li>
           <li><b>과최적화 방지</b>: 국면 지표 7개와 설정(20일, 백분위 창 250거래일)을 분석 전에 문서로 고정하고, 2001년부터 전체를 한 번만 쟀습니다. 결과를 보고 설정을 바꾸지 않았습니다.</li>
           <li><b>판정</b>: 날짜 60일 묶음 부트스트랩 99% 구간이 0을 넘고, 네 시기(2001–07, 2008–12, 2013–19, 2020–26) 중 세 시기 이상 같은 방향이며, 95% 수준에서 반대로 뚜렷한 시기가 없을 때만 &apos;쓸모 있음&apos;입니다.</li>

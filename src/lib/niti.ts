@@ -2,7 +2,7 @@ import type { Bar } from "./bars";
 
 // value: |종가-시가| ÷ ATR (방향 없는 강도), signed: (종가-시가) ÷ ATR (상승 +, 하락 -)
 // 계산 방식(basis):
-//   original: (종가-시가) ÷ ATR            분자는 갭 빠짐, 분모(ATR)는 갭 포함 — 원래 NITI
+//   original: (종가-시가) ÷ ATR            분자는 갭 빠짐, 분모(ATR)는 갭 포함 — 원래 몸통
 //   intraday: (종가-시가) ÷ 평균(고가-저가)  분자·분모 모두 갭 빠짐 — 장중만
 //   gap:      (종가-전날 종가) ÷ ATR        분자·분모 모두 갭 포함
 // 분모는 모두 같은 Wilder 평활(20일)입니다.
@@ -106,7 +106,7 @@ export function computeNiti(
   return points;
 }
 
-// 화면에 보일 기간만 남기고, 평균선은 그 기간의 일일 NITI로 구합니다.
+// 화면에 보일 기간만 남기고, 평균선은 그 기간의 하루 몸통로 구합니다.
 export function windowFrom<T extends NitiPoint>(
   points: T[],
   start: string
