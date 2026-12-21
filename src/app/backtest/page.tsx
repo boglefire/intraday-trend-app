@@ -131,7 +131,7 @@ export default function BacktestPage() {
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div>
               <h1 className="text-2xl font-bold tracking-tight">지표 검증</h1>
-              <p className="text-sm text-muted-foreground">NITI·효율비·추세일이 실제로 쓸모 있었는지, 2020-01부터 오늘까지 37종목으로 확인합니다.</p>
+              <p className="text-sm text-muted-foreground">NITI·효율비·추세일이 실제로 쓸모 있었는지, 2001년부터 오늘까지 37종목으로 확인합니다(자료가 늦게 시작하는 종목은 그 해부터).</p>
             </div>
             <a href="/" className="text-sm text-primary hover:underline underline-offset-2">← 차트로</a>
           </div>
@@ -154,7 +154,7 @@ export default function BacktestPage() {
             <summary className="cursor-pointer select-none text-primary">검증 방법과 읽는 법</summary>
             <div className="mt-2 space-y-2">
           <p>
-                2020-01-02(자료가 있는 가장 이른 날)부터 오늘까지, 종목마다 날짜별로 <b>추세 시기</b>와 <b>횡보 시기</b>를 나누고
+                2001년(자료가 늦게 시작하는 종목은 그 해)부터 오늘까지, 종목마다 날짜별로 <b>추세 시기</b>와 <b>횡보 시기</b>를 나누고
                 그 뒤에 무슨 일이 있었는지 비교합니다. 추세 시기는 그날 NITI MA가 <b>그 전 250거래일</b> NITI MA의 중앙값 이상인
                 날입니다. 그날까지의 자료만 쓰므로 미래를 미리 보지 않습니다.
               </p>
@@ -171,25 +171,27 @@ export default function BacktestPage() {
         </header>
 
         <section>
-          <h2 className="text-sm font-semibold text-muted-foreground mb-2">핵심 결론 · 2020-01~2026-12, 36종목, MA 20, 기간 전체 기울기를 뺀 초과 이동(ATR 단위)</h2>
+          <h2 className="text-sm font-semibold text-muted-foreground mb-2">핵심 결론 · 2001-03~2026-12, 36종목, MA 20, 기간별 기울기를 뺀 초과 이동(ATR 단위)</h2>
           <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
-            <Finding tone="good" title="추세 시기 + 효율비 상위" value="+0.44 ATR" sub="20일 모멘텀 · 두 기간 모두 유지(+0.53 / +0.36)">
-              NITI MA가 높은 '추세 시기'에 효율비까지 높으면 20일 모멘텀이 가장 잘 맞았습니다(아래 3·5).
+            <Finding tone="warn" title="추세 시기 + 효율비 상위 (20일)" value="+0.18 ATR" sub="2020~ +0.49 (t 4.5) · 2001~2019 −0.12 (t −1.3)">
+              20일 모멘텀이 가장 잘 맞던 조합이지만 2020년 뒤에만 강했고, 그 전 19년에는 통하지 않았습니다. 이 규칙은 2020년 뒤 자료를 보며 골랐습니다.
             </Finding>
-            <Finding tone="good" title="추세일 뒤 20일" value="+0.22 ATR" sub="시가·종가가 하루 범위 양 끝인 날">
-              추세일 방향으로 5~20일 이어지는 경향이 두 기간 모두 있었습니다(아래 2).
+            <Finding tone="good" title="추세 시기 뒤 5일" value="+0.07 ATR" sub="두 기간 모두 플러스 · +0.05 (t 2.8) / +0.09 (t 4.0)">
+              NITI MA가 높은 '추세 시기'에 5일 모멘텀이 맞는 경향만 두 기간 모두 남았습니다. 크기는 ATR의 5~9%로 작습니다.
             </Finding>
             <Finding tone="bad" title="다음 날 방향" value="48~50%" sub="어떤 계산 방식이든 동전 던지기 수준">
               그래서 다음 날 지표는 맨 아래에 접어 두었습니다.
             </Finding>
-            <Finding tone="warn" title="기간 전체의 상승 기울기" value="+0.52 ATR" sub="아무 날이나 20일 들고 있었을 때">
-              2020~2026은 대부분 올라 '오른다' 쪽 신호가 좋아 보이므로, 아래 값은 이 기울기를 뺐습니다.
+            <Finding tone="warn" title="기간 전체의 상승 기울기" value="+0.41 ATR" sub="아무 날이나 20일 · 2001~2019 +0.33 / 2020~ +0.50">
+              대부분 올라 '오른다' 쪽 신호가 좋아 보이므로, 위아래 값은 기간마다 이 기울기를 뺐습니다.
             </Finding>
           </div>
           <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
-            <b className="text-foreground">미래 자료 점검(2026-12-21)</b>: 추세 시기·효율비 높음·몸통 비율 단계의 기준값은 모두 그날까지의 250거래일로만 정합니다(그 전에는 효율비·몸통 비율 기준을 종목 전체 기간으로 정해 미래가 섞였고, 고친 뒤 조합 값은 +0.37에서 +0.44로 오히려 조금 올랐습니다).
-            신호 다음 날 종가에 들어가도 결과가 비슷했고(조합 +0.45), 추세일만 +0.25에서 +0.18로 줄었습니다. 빼는 '기울기'는 평가 기준이라 그 기간 전체 평균을 씁니다(빼지 않으면 조합 +0.56).
-            남은 한계: 종목 목록을 지금 정했고(살아남은 종목 위주), 계산 방식과 필터를 이 자료를 보며 골랐으므로 완전한 표본 밖 검증은 아닙니다.
+            <b className="text-foreground">장기 검증(2026-12-21)</b>: 2001~2019년은 규칙을 고를 때 보지 않은 기간입니다. 이 기간에는 효율비 상위·추세일·두 조건의 조합 모두 20일 초과 이동이 0 근처이거나 음수였고(조합 −0.12, 추세일 −0.03), 2010~2019만 보면 20일 모멘텀 자체가 −0.15(t −2.2)로 되돌림 쪽이었습니다.
+            그래서 20일 신호는 '2020년 뒤 시장에서 강했던 현상'으로 보고, 다른 시기에도 맞는다고 기대하지 않는 것이 맞습니다. 백테스트는 2001년부터의 자료만 씁니다(그 전 국내 시장은 거래 구조가 많이 달라서).
+            <br />
+            <b className="text-foreground">미래 자료 점검</b>: 추세 시기·효율비 높음·몸통 비율 단계의 기준값은 모두 그날까지의 250거래일로만 정합니다. 신호 다음 날 종가에 들어가도 결과가 비슷했습니다(조합 +0.20, 추세 시기 5일 +0.05). 빼는 '기울기'는 평가 기준이라 기간별 평균을 씁니다(빼지 않으면 조합 +0.25).
+            남은 한계: 종목 목록을 지금 정했고(살아남은 종목 위주), 해외 선물은 Yahoo 연속물(비공식)이라 2014년 전 일부 날의 고가·저가가 시가·종가와 맞지 않습니다(48일).
           </p>
         </section>
 

@@ -185,6 +185,7 @@ export default function AnalysisSection({ items, maPeriod, extraLoaded, onNeedEx
               </ul>
             </details>
           </li>
+          <li><b>2001년부터의 장기 검증</b>(36종목, 2001~2019는 규칙을 고를 때 보지 않은 기간): 위 20일 신호들은 2020년 뒤에만 강했고 2001~2019에는 0 근처이거나 음수였습니다(추세 시기 + 효율비 상위 −0.12, 2020~ +0.49). 두 기간 모두 남은 것은 추세 시기 뒤 5일 모멘텀(+0.05 / +0.09)뿐입니다.</li>
           <li>자세한 수치와 재현 방법: 저장소 <code>docs/analysis/2026-12-21-niti-alternatives.md</code></li>
         </ul>
       </div>
