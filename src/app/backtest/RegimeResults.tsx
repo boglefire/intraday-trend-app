@@ -1,6 +1,7 @@
 "use client";
 // 시장 국면 분석(2026-12-21) 결과. 숫자는 src/data/regime-results.json(분석 코드가 만든 집계값)에서 읽습니다.
 import { useState } from "react";
+import { SharpeBars, EquityGrid, ChanceHist, QuintileGrid, PersistBars } from "./Charts";
 import { RESULTS, IND_LABEL, OUT_LABEL, OUT_NOTE, fmtDiff, fmtLevel, ruleCheck, type Verdict } from "@/lib/regimeRules";
 
 const IND_ORDER = ["niti_ma", "er", "vol_ratio", "adx", "ac60", "trend_frac", "chop_frac"];
@@ -64,7 +65,7 @@ function VerdictTable({ kind, scopes, outs }: { kind: "데이" | "스윙"; scope
           )}
           {outs.map((out) => (
             <tr key={"base" + out} className="bg-muted/30 text-muted-foreground">
-              <td className="p-2">평균(비교 기준)</td>
+              <td className="p-2 whitespace-nowrap">평균(비교 기준)</td>
               <td className="p-1 whitespace-nowrap">{OUT_LABEL[out]}</td>
               {scopes.map((s) => <td key={s} className="p-1 text-center tabular-nums">{fmtLevel(out, RESULTS.baseline[kind]?.[s]?.[out])}</td>)}
             </tr>
@@ -103,7 +104,11 @@ function RuleBacktest() {
         차트의 판단과 같은 점수로 그날 종가에 다음 날 비중을 정했습니다. &apos;줄이기&apos;는 불리한 쪽이면 0.5, &apos;기울이기&apos;는 불리 0.5 · 유리 1.5, 나머지는 1입니다. 비중을 바꾼 만큼 0.03 ATR을 비용으로 뺐습니다.
         손익은 데이는 장중 돌파, 스윙은 5일 채널 돌파의 날마다 값이고 종목마다 같은 비중으로 섞었습니다. 샤프는 비중 크기와 상관없는 비교입니다. 데이 미국은 쓸 판정(추세일·돌파)이 없어 뺐습니다.
       </p>
-      <div className="overflow-x-auto">
+      <SharpeBars />
+      <EquityGrid />
+      <details className="text-xs">
+        <summary className="cursor-pointer select-none text-primary">숫자 표 보기 (시기별 샤프·연 손익·낙폭)</summary>
+      <div className="overflow-x-auto mt-2">
         <table className="w-full text-xs">
           <thead className="bg-muted/60 text-muted-foreground">
             <tr>
@@ -137,8 +142,9 @@ function RuleBacktest() {
           </tbody>
         </table>
       </div>
+      </details>
       <p className="text-xs text-muted-foreground">
-        초록은 그대로보다 샤프가 높은 칸, 빨강은 낮은 칸입니다. 코인은 주말도 거래해 연 손익을 252일로 환산한 값이 실제보다 작게 나옵니다(비교에는 영향 없음). 일봉으로 흉내 낸 장중 돌파는 장중 순서를 모르는 탓에 실제보다 좋게 나오는 경향이 있어, 데이의 절대 수준은 믿지 말고 규칙 간 비교만 보세요.
+        표의 초록은 그대로보다 샤프가 높은 칸, 빨강은 낮은 칸입니다. 코인은 주말도 거래해 연 손익을 252일로 환산한 값이 실제보다 작게 나옵니다(비교에는 영향 없음). 일봉으로 흉내 낸 장중 돌파는 장중 순서를 모르는 탓에 실제보다 좋게 나오는 경향이 있어, 데이의 절대 수준은 믿지 말고 규칙 간 비교만 보세요.
       </p>
     </section>
   );
@@ -152,9 +158,13 @@ function Robustness() {
     <section className="bg-background border rounded-xl p-4 space-y-2">
       <h2 className="text-lg font-semibold">결론이 버티는지 (통과한 판정마다)</h2>
       <p className="text-xs text-muted-foreground">
-        변동성이 같은 날끼리만 비교해도 차이가 남는지, 5등분해도 위로 갈수록 꾸준히 움직이는지, 그 뒤 5·10·20·40일 어디서 보든 같은 방향인지, 스윙 손익을 매수·매도로 나눠도 같은지 봅니다. 숫자는 상위 1/3 − 하위 1/3 차이입니다.
+        우연 점검, 변동성이 같은 날끼리만 비교해도 차이가 남는지, 5등분해도 위로 갈수록 꾸준히 움직이는지, 그 뒤 5·10·20·40일 어디서 보든 같은 방향인지, 스윙 손익을 매수·매도로 나눠도 같은지 봅니다. 숫자는 상위 1/3 − 하위 1/3 차이입니다.
       </p>
-      <div className="overflow-x-auto">
+      <ChanceHist />
+      <QuintileGrid />
+      <details className="text-xs">
+        <summary className="cursor-pointer select-none text-primary">숫자 표 보기 (변동성 통제·5등분·기간·매수/매도)</summary>
+      <div className="overflow-x-auto mt-2">
         <table className="w-full text-xs">
           <thead className="bg-muted/60 text-muted-foreground">
             <tr>
@@ -183,6 +193,7 @@ function Robustness() {
           </tbody>
         </table>
       </div>
+      </details>
       <p className="text-xs text-muted-foreground">
         변동성을 같게 맞춰도, 5·10·20·40일 어디서 봐도 방향이 모두 그대로였습니다. 코인 추세일 비율만 변동성을 맞추면 크기가 절반 아래로 줄었고, 축산 휩쏘 날 비율은 5등분에서 꾸준하지 않았습니다. 주가지수 ADX의 차이는 대부분 매도 쪽(강한 추세 뒤 매도로 뒤집는 신호)에서 나왔습니다. 빨강은 원래 차이와 방향이 반대인 칸입니다. 5등분의 (n/4)는 이웃한 칸 네 번 중 판정 방향으로 움직인 횟수입니다. 매수·매도 쪽은 5일 채널 돌파 손익을 전날 포지션 방향으로 나눈 값입니다.
         {pairs.length > 0 && <> 지표 겹침: 순위 상관이 0.4 넘는 짝은 {pairs.join(", ")}입니다. 특히 몸통 크기와 추세일 비율은 0.7 안팎으로 거의 같은 정보이고, 효율비와 ADX도 0.4~0.5로 꽤 겹칩니다.</>}
@@ -278,6 +289,7 @@ export default function RegimeResults() {
         <section className="bg-background border rounded-xl p-4 space-y-2">
           <h2 className="text-lg font-semibold">국면이 얼마나 오래 가나</h2>
           <p className="text-xs text-muted-foreground">오늘 3분위와 20거래일 뒤 3분위가 같을 확률. 아무 관계가 없으면 약 33%입니다.</p>
+          <PersistBars />
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead className="bg-muted/60 text-muted-foreground">

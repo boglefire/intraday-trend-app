@@ -33,7 +33,8 @@ export type Results = {
     overlay?: { kind: string; scope: string; mode: "그대로" | "줄이기" | "기울이기"; period: string; sharpe: number; per_year: number; maxdd: number; avg_w: number; low_share: number }[];
     robust?: { kind: string; scope: string; ind: string; out: Verdict["out"]; diff: number; vol_ctrl: number | null; quint: number[]; quint_steps: number; h5: number; h10: number; h20: number; h40: number; long: number | null; short: number | null }[];
     corr?: { scope: string; a: string; b: string; rho: number }[];
-    null?: Record<"데이" | "스윙", { actual: number; mean: number; p95: number; max: number; p: number; n: number }>;
+    null?: Record<"데이" | "스윙", { actual: number; mean: number; p95: number; max: number; p: number; n: number; hist?: number[] }>;
+    curves?: { kind: string; scope: string; ym: string[]; base: number[]; tilt: number[] }[];
   };
 };
 export const RESULTS = results as unknown as Results;
