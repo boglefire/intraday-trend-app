@@ -73,6 +73,11 @@ export async function getSeries(
 
 // 백테스트: 종목마다 쓸 수 있는 가장 이른 해(since)부터 오늘까지 한 종목, 계산 방식 세 가지를 한 번 받은 자료로. 날짜 목록은 뺍니다.
 type Summary = Omit<BacktestResult, "days">;
+// 백테스트·검증은 2001년부터의 자료만 씁니다(차트는 그 전 자료도 보여 줌).
+// 2000년 전후 국내 선물·지수는 시장 구조(거래 시간, 호가 단위, 참여자)가 지금과 많이 달라서 뺍니다.
+export const BACKTEST_FIRST_YEAR = 2001;
+export const backtestStartYear = (s: SymbolSpec): number => Math.max(firstYear(s), BACKTEST_FIRST_YEAR);
+
 export async function getBacktest(
   id: string,
   maPeriod: number,
@@ -80,7 +85,9 @@ export async function getBacktest(
   opts: { extra?: boolean } = {}
 ): Promise<Partial<Record<NitiBasis, Summary>> & { analysis: Analysis; bases: NitiBasis[]; source: string; failedYears: number[]; maPeriod: number }> {
   const s0 = findSymbol(id);
-  const { spec, bars, failedYears } = await getBars(id, `${s0 ? firstYear(s0) : 2020}-01-01`, today, maPeriod, {});
+  // floorYear: 지표 준비 기간(ATR·MA)도 2001년 전 자료로 채우지 않습니다.
+  const startYear = s0 ? backtestStartYear(s0) : 2020;
+  const { spec, bars, failedYears } = await getBars(id, `${startYear}-01-01`, today, maPeriod, { floorYear: startYear });
   const one = (basis: NitiBasis): Summary => {
     const { days: _days, ...r } = runBacktest(computeNiti(bars, ATR_PERIOD, maPeriod, { basis }), bars, { gap: basis === "gap" });
     return r;
@@ -96,7 +103,7 @@ async function getBars(
   startDateStr: string,
   endDateStr: string,
   maPeriod: number,
-  opts: { cache?: (fn: () => Promise<Bar[]>) => () => Promise<Bar[]>; loadYear?: (s: SymbolSpec, y: number) => Promise<Bar[]>; extraTradingDays?: number }
+  opts: { cache?: (fn: () => Promise<Bar[]>) => () => Promise<Bar[]>; loadYear?: (s: SymbolSpec, y: number) => Promise<Bar[]>; extraTradingDays?: number; floorYear?: number }
 ): Promise<{ spec: SymbolSpec; bars: Bar[]; failedYears: number[] }> {
   const spec = findSymbol(id);
   if (!spec) throw new SeriesError(400, `모르는 종목입니다: ${id}`);
@@ -113,7 +120,8 @@ async function getBars(
 
   const load = opts.loadYear ?? loadYearFor;
   // 쓸 수 있는 자료가 시작하는 해(symbols.ts의 since) 전은 받지 않습니다.
-  const from = fetchStart.getFullYear() < firstYear(spec) ? new Date(firstYear(spec), 0, 1) : fetchStart;
+  const floor = Math.max(firstYear(spec), opts.floorYear ?? 0);
+  const from = fetchStart.getFullYear() < floor ? new Date(floor, 0, 1) : fetchStart;
   const { bars, failedYears } = await loadRange(cacheKey(spec), from, end, (y) => load(spec, y), { cache: opts.cache });
   const yearsAsked = end.getFullYear() - from.getFullYear() + 1;
   if (failedYears.length === yearsAsked) {

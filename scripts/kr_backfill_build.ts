@@ -44,13 +44,24 @@ const parseCsv = (line: string): string[] => {
   cells.push(cur);
   return cells;
 };
+// 예스트레이더 원본이 깨져 YesWorkbench가 거부한 날(.rejected.csv)을 KRX 일별 시세 원본으로 채움.
+// 10년국채 2012-06-22: 원본 종가가 전날 값(111.25)이라 저가 111.37보다 낮아 거부됨.
+//   KRX fut_bydd_trd(basDd=20120622) 201209월물: 시 111.41 고 111.54 저 111.37 종 111.41, 거래량 74,105(예스와 같음).
+const PATCH: { id: string; bar: Bar }[] = [
+  { id: "10년국채", bar: { date: "2012-06-22", open: 111.41, high: 111.54, low: 111.37, close: 111.41 } },
+];
 for (const [id, { file, step }] of Object.entries(FUT)) {
   const lines = readFileSync(path.join(futDir, `${file}.csv`), "utf8").split(/\r?\n/).filter(Boolean);
   const head = parseCsv(lines[0]);
   const col = (n: string) => { const i = head.indexOf(n); if (i < 0) throw new Error(`${file}: no ${n}`); return i; };
   const [t, o, h, l, c] = ["Time", "Open", "High", "Low", "Close"].map(col);
   const fix = (v: string) => (step ? Math.round(Number(v) / step) * step : Number(v));
-  put(id, lines.slice(1).map(parseCsv).map((r) => ({ date: r[t].slice(0, 10), open: fix(r[o]), high: fix(r[h]), low: fix(r[l]), close: fix(r[c]) })));
+  const bars = lines.slice(1).map(parseCsv).map((r) => ({ date: r[t].slice(0, 10), open: fix(r[o]), high: fix(r[h]), low: fix(r[l]), close: fix(r[c]) }));
+  for (const p of PATCH.filter((x) => x.id === id)) {
+    if (bars.some((x) => x.date === p.bar.date)) throw new Error(`${id} ${p.bar.date}: 보정할 날이 이미 있음`);
+    bars.push(p.bar);
+  }
+  put(id, bars);
 }
 
 const buf = sealBackfill(out, key);

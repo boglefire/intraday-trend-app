@@ -1,4 +1,4 @@
-// 파일: src/app/api/backtest/route.ts — 한 종목의 NITI 백테스트(2020년부터 오늘까지)
+// 파일: src/app/api/backtest/route.ts — 한 종목의 NITI 백테스트(2001년부터, 늦게 시작하는 종목은 그 해부터 오늘까지)
 import { NextResponse } from "next/server";
 import { format } from "date-fns";
 import { getBacktest, SeriesError } from "@/lib/krx";
