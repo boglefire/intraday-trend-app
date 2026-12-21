@@ -29,6 +29,12 @@ export type Results = {
   baseline: Record<string, Record<string, Record<string, number>>>;
   agreement: { pair: string; days: number; rates: (number | null)[] }[];
   rows: { day: number; swing: number };
+  stage4?: {
+    overlay?: { kind: string; scope: string; mode: "그대로" | "줄이기" | "기울이기"; period: string; sharpe: number; per_year: number; maxdd: number; avg_w: number; low_share: number }[];
+    robust?: { kind: string; scope: string; ind: string; out: Verdict["out"]; diff: number; vol_ctrl: number | null; quint: number[]; quint_steps: number; h5: number; h10: number; h20: number; h40: number; long: number | null; short: number | null }[];
+    corr?: { scope: string; a: string; b: string; rho: number }[];
+    null?: Record<"데이" | "스윙", { actual: number; mean: number; p95: number; max: number; p: number; n: number }>;
+  };
 };
 export const RESULTS = results as unknown as Results;
 
@@ -157,4 +163,17 @@ export function keysFor(p: Profile): RegimeKey[] {
   const s = new Set<RegimeKey>();
   for (const v of [...p.dayRules, ...p.swing]) { const k = KEY_OF[v.ind]; if (k) s.add(k); }
   return Array.from(s);
+}
+
+// 4단계 운용 규칙 백테스트(비중 조절)로 그 범위의 샤프 비율이 좋아졌는지. helps: 전체와 네 시기 중 세 시기 이상에서 그대로보다 높음.
+export type RuleCheck = { base: number; reduce: number; tilt: number; best: "줄이기" | "기울이기"; periodsBetter: number; helps: boolean };
+export function ruleCheck(kind: string, scope: string | null): RuleCheck | null {
+  const o = RESULTS.stage4?.overlay?.filter((x) => x.kind === kind && x.scope === scope);
+  if (!o?.length) return null;
+  const sh = (mode: string, period: string) => o.find((x) => x.mode === mode && x.period === period)?.sharpe ?? NaN;
+  const per = ["시기1", "시기2", "시기3", "시기4"];
+  const cnt = (mode: string) => per.filter((p) => sh(mode, p) > sh("그대로", p)).length;
+  const best = sh("기울이기", "전체") >= sh("줄이기", "전체") ? "기울이기" : "줄이기";
+  const periodsBetter = cnt(best);
+  return { base: sh("그대로", "전체"), reduce: sh("줄이기", "전체"), tilt: sh("기울이기", "전체"), best, periodsBetter, helps: sh(best, "전체") > sh("그대로", "전체") && periodsBetter >= 3 };
 }

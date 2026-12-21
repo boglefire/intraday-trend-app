@@ -9,7 +9,7 @@ import type { NitiData, Series } from "@/lib/krx";
 import { SYMBOLS, findSymbol, firstYear, EARLIEST_YEAR, type Group } from "@/lib/symbols";
 import { PRESETS, PRESET_GROUPS, DEFAULT_PRESET, type NitiMode, type Preset } from "@/lib/presets";
 import type { NitiBasis } from "@/lib/niti";
-import { profileFor, readToday, daySignals, persistFor, swingSide, IND_LABEL } from "@/lib/regimeRules";
+import { profileFor, readToday, daySignals, persistFor, swingSide, ruleCheck, IND_LABEL, type RuleCheck } from "@/lib/regimeRules";
 
 const BASIS_LABEL: Record<NitiBasis, string> = {
   original: "NITI",
@@ -229,6 +229,10 @@ function RegimeStatus({ data, asset }: { data: NitiData[]; asset: string }) {
     ...p.swing.map((v) => [v.ind, persistFor("스윙", v.scope, v.ind)] as const),
     ...p.dayRules.map((v) => [v.ind, persistFor("데이", v.scope, v.ind)] as const),
   ].filter((x, i, a) => x[1] !== null && a.findIndex((y) => y[0] === x[0]) === i);
+  const checks = [
+    { k: "스윙", rc: p.swing.length ? ruleCheck("스윙", p.sector) : null },
+    { k: "데이", rc: p.dayRules.length ? ruleCheck("데이", p.day) : null },
+  ].filter((x): x is { k: string; rc: RuleCheck } => x.rc !== null);
   const toneCls = { up: "text-emerald-700", down: "text-amber-700", flat: "text-muted-foreground", na: "text-muted-foreground" };
   const Lines = ({ title, lines }: { title: string; lines: ReturnType<typeof readToday>["day"] }) =>
     lines.length ? (
@@ -257,6 +261,11 @@ function RegimeStatus({ data, asset }: { data: NitiData[]; asset: string }) {
         <div className="mt-1 space-y-1.5 pl-1">
           <Lines title="스윙(그 뒤 20일)" lines={read.swing} />
           <Lines title={`데이(${p.day === "미국" ? "나스닥100 정규장" : "국내 선물"}, 그 뒤 20일)`} lines={read.day} />
+          {checks.map(({ k, rc }) => (
+            <p key={k} className={rc.helps ? "text-emerald-700" : "text-muted-foreground"}>
+              {k} 비중 조절 규칙 백테스트(2001년부터): 샤프 {rc.base.toFixed(2)} → {(rc.best === "기울이기" ? rc.tilt : rc.reduce).toFixed(2)}, 네 시기 중 {rc.periodsBetter}번 좋아짐 — {rc.helps ? "규칙으로 써도 됨" : "규칙으로 바꾸면 나아지지 않음, 참고만"}
+            </p>
+          ))}
           {pers.length > 0 && (
             <p className="text-muted-foreground">
               20일 뒤에도 같은 3분위에 있을 확률: {pers.map(([ind, v]) => `${IND_LABEL[ind]} ${Math.round(v! * 100)}%`).join(" · ")} (33%면 우연 수준 — 국면이 몇 주 안에 자주 바뀝니다)
@@ -389,8 +398,6 @@ export default function Home() {
     setCharts((prev) => prev.map((c) => (c.id === chart.id ? updated : c)));
     fetchChartData(updated, startDate, endDate);
   };
-  const setNitiMode = (id: number, nitiMode: NitiMode) =>
-    setCharts((prev) => prev.map((c) => (c.id === id ? { ...c, nitiMode } : c)));
   const removeChart = (id: number) => {
     inFlight.current.get(id)?.abort();
     inFlight.current.delete(id);
@@ -456,7 +463,7 @@ export default function Home() {
       <aside className="w-full md:w-[380px] flex-shrink-0 border-b md:border-b-0 md:border-r border-border bg-background p-6 flex flex-col gap-8">
         <div>
           <h1 className="text-2xl font-bold tracking-tighter text-primary">
-            추세 국면 분석
+            시장 국면 판독
           </h1>
           <a href="/backtest" className="text-xs text-primary underline underline-offset-2">
             지표 검증 보기 (백테스트·추가 분석) →
@@ -550,16 +557,42 @@ export default function Home() {
               ))}
             </select>
           </div>
-          <div className="text-xs">
-            <label className="flex items-center gap-2 cursor-pointer select-none font-medium">
-              <input type="checkbox" checked={showBasis} onChange={(e) => toggleShowBasis(e.target.checked)} />
-              추가 옵션: 일일 NITI 막대의 계산 방식 고르기
-            </label>
-            <details className="mt-1">
-              <summary className="cursor-pointer select-none text-muted-foreground">왜 이렇게 나눴나요?</summary>
-              <p className="mt-1 text-muted-foreground leading-snug">계산 방식은 일일 NITI 막대에만 적용됩니다. 국면 판단(배경색·판단 줄·아래 패널)은 언제나 분석과 같은 NITI((종가−시가)÷ATR)로 계산합니다. 2020~2026 검증에서 장중·깔끔·몸통비·꼬리 차감 NITI는 NITI와 같은 정보이거나 의미가 적어 &apos;더 보기&apos;에 두었습니다.</p>
-            </details>
-          </div>
+          <details className="text-xs rounded-md border px-3 py-2">
+            <summary className="cursor-pointer select-none font-medium">고급 옵션 (검증에서 의미가 적었던 표시)</summary>
+            <div className="mt-2 space-y-2">
+              <label className="flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" checked={showBars} onChange={(e) => toggleShowBars(e.target.checked)} />
+                일일 NITI 막대 보기 (다음 날 방향 48~50%로 맞히지 못함)
+              </label>
+              {showBars && (
+                <div className="flex items-center gap-2 pl-5">
+                  <span className="text-muted-foreground">막대</span>
+                  <div className="flex rounded-md border overflow-hidden" role="group" aria-label="NITI 막대 보기">
+                    {([["signed", "상승·하락"], ["abs", "크기만"]] as const).map(([m, label]) => (
+                      <button
+                        key={m}
+                        type="button"
+                        aria-pressed={charts.every((c) => c.nitiMode === m)}
+                        onClick={() => setCharts((prev) => prev.map((c) => ({ ...c, nitiMode: m })))}
+                        className={`px-2.5 py-1 ${charts.every((c) => c.nitiMode === m) ? "bg-primary text-primary-foreground" : "bg-background hover:bg-muted"}`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {showBars && (
+                <label className="flex items-center gap-2 cursor-pointer select-none pl-5">
+                  <input type="checkbox" checked={showBasis} onChange={(e) => toggleShowBasis(e.target.checked)} />
+                  차트마다 막대의 계산 방식 고르기
+                </label>
+              )}
+              <p className="text-muted-foreground leading-snug">
+                국면 판단(판단 줄·배경색·아래 패널)은 이 옵션과 상관없이 분석과 같은 계산(20일, 최근 250거래일)으로 고정되어 있습니다. 그래서 차트마다 있던 &apos;MA 주기&apos; 입력칸도 없앴습니다.
+              </p>
+            </div>
+          </details>
           <div className="space-y-4">
             {charts.map((chart) => (
               <div key={chart.id} className="p-3 border rounded-lg bg-muted/50">
@@ -591,25 +624,6 @@ export default function Home() {
                         </optgroup>
                       ))}
                     </select>
-                  </div>
-                  <div className="w-20">
-                    <label
-                      htmlFor={`ma-${chart.id}`}
-                      className="text-xs font-medium text-muted-foreground"
-                    >
-                      MA 주기
-                    </label>
-                    <input
-                      id={`ma-${chart.id}`}
-                      type="number"
-                      value={chart.maPeriod}
-                      onChange={(e) =>
-                        handleChartConfigChange(chart.id, {
-                          maPeriod: parseInt(e.target.value, 10) || 1,
-                        })
-                      }
-                      className="h-9 w-full mt-1 text-center text-sm"
-                    />
                   </div>
                   <div className="self-end">
                     <button
@@ -652,12 +666,12 @@ export default function Home() {
             <summary className="cursor-pointer select-none text-primary">지표 설명과 검증 결과 보기</summary>
             <ul className="mt-2 space-y-1.5 text-muted-foreground leading-relaxed">
               <li><strong className="text-foreground">기준</strong>: 시장 국면 분석(2026-12-21)에서 2001년부터(코인은 2014년부터) 네 시기 중 세 시기 이상 같은 방향이고 99% 구간이 0을 넘은 지표만, 그 종목이 속한 섹터에 한해 씁니다. 분석 전에 설정(20일, 250거래일)을 고정했고 결과를 보고 고르지 않았습니다.</li>
-              <li><strong className="text-foreground">배경색(스윙)</strong>: 주가지수·금속·축산은 ADX가 상위 1/3이면 주황입니다. 이미 추세가 강할 때 그 뒤 20일 5일 채널 돌파 성과와 추세 지속도가 오히려 낮았습니다(주가지수 상위−하위 −0.56 ATR, 네 시기 모두 같은 방향). 하위 1/3이면 초록입니다. 금속은 변동성 비율, 축산은 흔드는 날 비율, 코인은 NITI MA·추세일 비율도 함께 봅니다. 에너지·농산·통화·금리는 통과한 지표가 없어 칠하지 않습니다.</li>
-              <li><strong className="text-foreground">데이 판단</strong>: 국내 선물(코스피200·코스닥150·미국달러·10년국채)과 나스닥100 지수(미국 정규장)에만 냅니다. 효율비·NITI MA·추세일 비율이 상위 1/3이면 그 뒤 20일 추세일이 조금 많았습니다(평균 24%에서 상위−하위 약 2~3%p). 효과가 작아 켜고 끄기보다 비중을 조금 조절하는 정도의 근거입니다. 미국은 24시간 선물과 정규장 지수의 판정이 50~60%만 일치해, MES·MNQ 차트 대신 나스닥100 지수 차트로 판단합니다.</li>
+              <li><strong className="text-foreground">배경색(스윙)</strong>: 주가지수·금속·축산은 ADX가 상위 1/3이면 주황입니다. 이미 추세가 강할 때 그 뒤 20일 5일 채널 돌파 성과와 추세 지속도가 오히려 낮았습니다(주가지수 상위−하위 −0.56 ATR, 네 시기 모두 같은 방향). 하위 1/3이면 초록입니다. 금속은 변동성 비율, 축산은 흔드는 날 비율, 코인은 NITI MA·추세일 비율도 함께 봅니다. 에너지·농산·통화·금리는 통과한 지표가 없어 칠하지 않습니다. 이 판단으로 스윙 비중을 조절하는 규칙(불리 0.5 · 유리 1.5)을 백테스트하면 주가지수·축산은 네 시기 모두 샤프가 좋아졌고, 금속은 차이가 거의 없었으며, 코인은 2020년 뒤에 오히려 나빠졌습니다.</li>
+              <li><strong className="text-foreground">데이 판단</strong>: 국내 선물(코스피200·코스닥150·미국달러·10년국채)과 나스닥100 지수(미국 정규장)에만 냅니다. 효율비·NITI MA·추세일 비율이 상위 1/3이면 그 뒤 20일 추세일이 조금 많았습니다(평균 24%에서 상위−하위 약 2~3%p). 다만 손익의 흔들림도 함께 커져, 이 판단으로 비중을 조절하는 규칙은 샤프를 오히려 낮췄습니다. 시장 성격을 아는 참고로만 쓰세요. 미국은 24시간 선물과 정규장 지수의 판정이 50~60%만 일치해, MES·MNQ 차트 대신 나스닥100 지수 차트로 판단합니다.</li>
               <li><strong className="text-foreground">추세일(▲▼)</strong>: 몸통(종가−시가)이 하루 범위의 60% 이상이고 범위가 전날 ATR(20)의 0.8배 이상인 날입니다. 몸통 방향으로 표시합니다.</li>
               <li><strong className="text-foreground">아래 패널</strong>: 판단에 쓰는 지표를 그날을 포함한 최근 250거래일 안의 백분위(0~1)로 그립니다. 점선 위가 상위 1/3, 아래가 하위 1/3입니다. 해외 연속 선물은 만기 교체 갭(전날 ATR의 2배 넘는 시가 갭)을 비율로 보정해 계산합니다.</li>
               <li><strong className="text-foreground">국면이 오래 가지 않습니다</strong>: 효율비·NITI·추세일 비율의 3분위는 20일 뒤에도 같을 확률이 33~36%로 우연과 비슷합니다. 변동성 비율은 약 64%로 오래 갑니다. 몇 주짜리 판단에는 수시로 다시 확인해야 합니다.</li>
-              <li><strong className="text-foreground">일일 NITI(막대, 기본 숨김)</strong>: (종가−시가) ÷ ATR. 다음 날 방향을 맞히지 못했습니다(48~50%). &apos;일일 NITI 막대&apos; 버튼으로 켤 수 있고, NITI 계산 방식 옵션은 이 막대에만 적용됩니다.</li>
+              <li><strong className="text-foreground">일일 NITI(막대, 기본 숨김)</strong>: (종가−시가) ÷ ATR. 다음 날 방향을 맞히지 못했습니다(48~50%). 왼쪽 &apos;고급 옵션&apos;에서 켤 수 있고, 계산 방식 옵션은 이 막대에만 적용됩니다.</li>
               <li><strong className="text-foreground">차트 아래 한 줄</strong>: 보이는 기간에서 이 종목에도 결과가 맞았는지 봅니다. 그날 뒤 20일을 쓰므로 최근 20일은 빠지고, 날짜가 겹치게 세므로 날 수가 적으면 우연일 수 있습니다.</li>
               <li>판단 값은 모두 그날까지의 자료로만 계산합니다(차트 아래 한 줄만 예외). 과거 통계이며 매매 권유가 아닙니다. 자세한 검증은 <a href="/backtest" className="text-primary underline underline-offset-2">지표 검증</a>에 있습니다.</li>
             </ul>
@@ -671,11 +685,11 @@ export default function Home() {
                 <div className="flex items-start justify-between gap-3 mb-1">
                   <h3 className="text-xl font-semibold">
                     {findSymbol(chart.asset)?.label ?? chart.asset}
-                    {chart.basis !== "original" && <span className="ml-2 text-sm font-normal text-muted-foreground">{BASIS_LABEL[chart.basis]}</span>}
+                    {showBars && chart.basis !== "original" && <span className="ml-2 text-sm font-normal text-muted-foreground">막대: {BASIS_LABEL[chart.basis]}</span>}
                   </h3>
                   <div className="flex shrink-0 gap-2">
-                  {(showBasis || chart.basis !== "original") && <select
-                    aria-label="NITI 계산 방식"
+                  {showBars && (showBasis || chart.basis !== "original") && <select
+                    aria-label="NITI 막대 계산 방식"
                     value={chart.basis}
                     onChange={(e) => setBasis(chart, e.target.value as NitiBasis)}
                     className="h-7 text-xs"
@@ -689,28 +703,6 @@ export default function Home() {
                       ))}
                     </optgroup>
                   </select>}
-                  <button
-                    type="button"
-                    aria-pressed={showBars}
-                    onClick={() => toggleShowBars(!showBars)}
-                    className={`h-7 px-2.5 rounded-md border text-xs ${showBars ? "bg-primary text-primary-foreground" : "bg-background hover:bg-muted text-muted-foreground"}`}
-                    title="일일 NITI 막대는 다음 날 방향을 맞히지 못해 기본으로 숨깁니다"
-                  >
-                    일일 NITI 막대
-                  </button>
-                  {showBars && <div className="flex shrink-0 rounded-md border text-xs overflow-hidden" role="group" aria-label="NITI 막대 보기">
-                    {([["signed", "상승·하락"], ["abs", "크기만"]] as const).map(([m, label]) => (
-                      <button
-                        key={m}
-                        type="button"
-                        aria-pressed={chart.nitiMode === m}
-                        onClick={() => setNitiMode(chart.id, m)}
-                        className={`px-2.5 py-1 ${chart.nitiMode === m ? "bg-primary text-primary-foreground" : "bg-background hover:bg-muted"}`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>}
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground mb-3">

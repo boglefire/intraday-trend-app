@@ -1,4 +1,2341 @@
 {
+ "stage4": {
+  "overlay": [
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "mode": "그대로",
+    "period": "전체",
+    "sharpe": 4.3378,
+    "per_year": 17.3878,
+    "maxdd": 1.9253,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "mode": "그대로",
+    "period": "시기1",
+    "sharpe": 4.0405,
+    "per_year": 20.1647,
+    "maxdd": 1.5967,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "mode": "그대로",
+    "period": "시기2",
+    "sharpe": 4.4953,
+    "per_year": 18.939,
+    "maxdd": 1.228,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "mode": "그대로",
+    "period": "시기3",
+    "sharpe": 5.0857,
+    "per_year": 17.5567,
+    "maxdd": 1.7041,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "mode": "그대로",
+    "period": "시기4",
+    "sharpe": 4.198,
+    "per_year": 13.2813,
+    "maxdd": 1.9253,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "mode": "줄이기",
+    "period": "전체",
+    "sharpe": 3.8973,
+    "per_year": 13.8486,
+    "maxdd": 1.5625,
+    "avg_w": 0.8083,
+    "low_share": 0.2141
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "mode": "줄이기",
+    "period": "시기1",
+    "sharpe": 3.5489,
+    "per_year": 16.2355,
+    "maxdd": 1.2686,
+    "avg_w": 0.8137,
+    "low_share": 0.1668
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "mode": "줄이기",
+    "period": "시기2",
+    "sharpe": 4.2275,
+    "per_year": 15.4293,
+    "maxdd": 1.1143,
+    "avg_w": 0.8085,
+    "low_share": 0.2236
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "mode": "줄이기",
+    "period": "시기3",
+    "sharpe": 4.5872,
+    "per_year": 13.646,
+    "maxdd": 1.5625,
+    "avg_w": 0.8145,
+    "low_share": 0.2426
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "mode": "줄이기",
+    "period": "시기4",
+    "sharpe": 3.835,
+    "per_year": 10.4879,
+    "maxdd": 1.3201,
+    "avg_w": 0.7966,
+    "low_share": 0.2263
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "mode": "기울이기",
+    "period": "전체",
+    "sharpe": 3.7218,
+    "per_year": 16.707,
+    "maxdd": 1.918,
+    "avg_w": 0.9952,
+    "low_share": 0.1532
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "mode": "기울이기",
+    "period": "시기1",
+    "sharpe": 3.5435,
+    "per_year": 19.6975,
+    "maxdd": 1.918,
+    "avg_w": 1.0068,
+    "low_share": 0.1668
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "mode": "기울이기",
+    "period": "시기2",
+    "sharpe": 3.9315,
+    "per_year": 18.4669,
+    "maxdd": 1.5642,
+    "avg_w": 0.9823,
+    "low_share": 0.1827
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "mode": "기울이기",
+    "period": "시기3",
+    "sharpe": 4.2021,
+    "per_year": 16.1843,
+    "maxdd": 1.9081,
+    "avg_w": 1.0094,
+    "low_share": 0.1402
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "mode": "기울이기",
+    "period": "시기4",
+    "sharpe": 3.5615,
+    "per_year": 12.9277,
+    "maxdd": 1.6392,
+    "avg_w": 0.9787,
+    "low_share": 0.131
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "mode": "그대로",
+    "period": "전체",
+    "sharpe": 0.462,
+    "per_year": 3.4521,
+    "maxdd": 20.8733,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "mode": "그대로",
+    "period": "시기1",
+    "sharpe": 1.0142,
+    "per_year": 7.8917,
+    "maxdd": 10.7497,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "mode": "그대로",
+    "period": "시기2",
+    "sharpe": 0.1508,
+    "per_year": 1.1028,
+    "maxdd": 13.8425,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "mode": "그대로",
+    "period": "시기3",
+    "sharpe": 0.1899,
+    "per_year": 1.3547,
+    "maxdd": 20.8733,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "mode": "그대로",
+    "period": "시기4",
+    "sharpe": 0.5807,
+    "per_year": 4.482,
+    "maxdd": 10.7351,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "mode": "줄이기",
+    "period": "전체",
+    "sharpe": 0.454,
+    "per_year": 2.8403,
+    "maxdd": 18.4981,
+    "avg_w": 0.8466,
+    "low_share": 0.2763
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "mode": "줄이기",
+    "period": "시기1",
+    "sharpe": 0.959,
+    "per_year": 6.3372,
+    "maxdd": 9.352,
+    "avg_w": 0.8815,
+    "low_share": 0.2184
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "mode": "줄이기",
+    "period": "시기2",
+    "sharpe": 0.1522,
+    "per_year": 0.9298,
+    "maxdd": 11.3183,
+    "avg_w": 0.8471,
+    "low_share": 0.2663
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "mode": "줄이기",
+    "period": "시기3",
+    "sharpe": 0.23,
+    "per_year": 1.4046,
+    "maxdd": 18.4981,
+    "avg_w": 0.8392,
+    "low_share": 0.3114
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "mode": "줄이기",
+    "period": "시기4",
+    "sharpe": 0.5535,
+    "per_year": 3.4774,
+    "maxdd": 8.7793,
+    "avg_w": 0.8321,
+    "low_share": 0.284
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "mode": "기울이기",
+    "period": "전체",
+    "sharpe": 0.4708,
+    "per_year": 3.6537,
+    "maxdd": 21.5498,
+    "avg_w": 1.0344,
+    "low_share": 0.2173
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "mode": "기울이기",
+    "period": "시기1",
+    "sharpe": 1.0123,
+    "per_year": 7.9046,
+    "maxdd": 10.1199,
+    "avg_w": 1.0505,
+    "low_share": 0.1871
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "mode": "기울이기",
+    "period": "시기2",
+    "sharpe": 0.1412,
+    "per_year": 1.0824,
+    "maxdd": 13.9589,
+    "avg_w": 1.0388,
+    "low_share": 0.2228
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "mode": "기울이기",
+    "period": "시기3",
+    "sharpe": 0.2875,
+    "per_year": 2.2068,
+    "maxdd": 21.5498,
+    "avg_w": 1.0271,
+    "low_share": 0.2094
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "mode": "기울이기",
+    "period": "시기4",
+    "sharpe": 0.5465,
+    "per_year": 4.3071,
+    "maxdd": 11.4064,
+    "avg_w": 1.0288,
+    "low_share": 0.2401
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "mode": "그대로",
+    "period": "전체",
+    "sharpe": 0.3843,
+    "per_year": 2.2977,
+    "maxdd": 12.6047,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "mode": "그대로",
+    "period": "시기1",
+    "sharpe": 0.3207,
+    "per_year": 1.9609,
+    "maxdd": 11.9574,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "mode": "그대로",
+    "period": "시기2",
+    "sharpe": 0.1392,
+    "per_year": 0.9086,
+    "maxdd": 11.0788,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "mode": "그대로",
+    "period": "시기3",
+    "sharpe": 0.4093,
+    "per_year": 2.3797,
+    "maxdd": 12.6047,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "mode": "그대로",
+    "period": "시기4",
+    "sharpe": 0.6357,
+    "per_year": 3.5498,
+    "maxdd": 6.2241,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "mode": "줄이기",
+    "period": "전체",
+    "sharpe": 0.5257,
+    "per_year": 2.6052,
+    "maxdd": 10.7083,
+    "avg_w": 0.837,
+    "low_share": 0.2112
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "mode": "줄이기",
+    "period": "시기1",
+    "sharpe": 0.3974,
+    "per_year": 2.0256,
+    "maxdd": 8.9604,
+    "avg_w": 0.8378,
+    "low_share": 0.1718
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "mode": "줄이기",
+    "period": "시기2",
+    "sharpe": 0.4503,
+    "per_year": 2.464,
+    "maxdd": 7.9357,
+    "avg_w": 0.8433,
+    "low_share": 0.2207
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "mode": "줄이기",
+    "period": "시기3",
+    "sharpe": 0.4824,
+    "per_year": 2.3173,
+    "maxdd": 10.7083,
+    "avg_w": 0.8344,
+    "low_share": 0.2234
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "mode": "줄이기",
+    "period": "시기4",
+    "sharpe": 0.7842,
+    "per_year": 3.5766,
+    "maxdd": 4.818,
+    "avg_w": 0.8345,
+    "low_share": 0.2316
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "mode": "기울이기",
+    "period": "전체",
+    "sharpe": 0.5844,
+    "per_year": 3.5145,
+    "maxdd": 11.5901,
+    "avg_w": 1.0078,
+    "low_share": 0.1159
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "mode": "기울이기",
+    "period": "시기1",
+    "sharpe": 0.4806,
+    "per_year": 2.9573,
+    "maxdd": 9.8759,
+    "avg_w": 1.0028,
+    "low_share": 0.084
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "mode": "기울이기",
+    "period": "시기2",
+    "sharpe": 0.5576,
+    "per_year": 3.7521,
+    "maxdd": 8.6583,
+    "avg_w": 1.0195,
+    "low_share": 0.1571
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "mode": "기울이기",
+    "period": "시기3",
+    "sharpe": 0.5463,
+    "per_year": 3.1605,
+    "maxdd": 11.5901,
+    "avg_w": 1.0016,
+    "low_share": 0.1188
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "mode": "기울이기",
+    "period": "시기4",
+    "sharpe": 0.7685,
+    "per_year": 4.2578,
+    "maxdd": 6.5361,
+    "avg_w": 1.0104,
+    "low_share": 0.1155
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "mode": "그대로",
+    "period": "전체",
+    "sharpe": 0.3813,
+    "per_year": 2.7863,
+    "maxdd": 21.1295,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "mode": "그대로",
+    "period": "시기1",
+    "sharpe": 0.4549,
+    "per_year": 3.6127,
+    "maxdd": 9.5307,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "mode": "그대로",
+    "period": "시기2",
+    "sharpe": -0.0209,
+    "per_year": -0.1408,
+    "maxdd": 13.0791,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "mode": "그대로",
+    "period": "시기3",
+    "sharpe": 0.4027,
+    "per_year": 2.8997,
+    "maxdd": 21.1295,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "mode": "그대로",
+    "period": "시기4",
+    "sharpe": 0.5889,
+    "per_year": 4.4333,
+    "maxdd": 10.7163,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "mode": "줄이기",
+    "period": "전체",
+    "sharpe": 0.4531,
+    "per_year": 2.8808,
+    "maxdd": 18.1698,
+    "avg_w": 0.8456,
+    "low_share": 0.2454
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "mode": "줄이기",
+    "period": "시기1",
+    "sharpe": 0.4962,
+    "per_year": 3.704,
+    "maxdd": 10.0434,
+    "avg_w": 0.9218,
+    "low_share": 0.083
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "mode": "줄이기",
+    "period": "시기2",
+    "sharpe": 0.0575,
+    "per_year": 0.3342,
+    "maxdd": 9.834,
+    "avg_w": 0.829,
+    "low_share": 0.2791
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "mode": "줄이기",
+    "period": "시기3",
+    "sharpe": 0.4887,
+    "per_year": 3.0015,
+    "maxdd": 18.1698,
+    "avg_w": 0.8318,
+    "low_share": 0.2787
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "mode": "줄이기",
+    "period": "시기4",
+    "sharpe": 0.6591,
+    "per_year": 4.2478,
+    "maxdd": 7.8965,
+    "avg_w": 0.8396,
+    "low_share": 0.2559
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "mode": "기울이기",
+    "period": "전체",
+    "sharpe": 0.4637,
+    "per_year": 3.4314,
+    "maxdd": 22.1051,
+    "avg_w": 0.9729,
+    "low_share": 0.1648
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "mode": "기울이기",
+    "period": "시기1",
+    "sharpe": 0.471,
+    "per_year": 3.8397,
+    "maxdd": 10.5412,
+    "avg_w": 1.0061,
+    "low_share": 0.0585
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "mode": "기울이기",
+    "period": "시기2",
+    "sharpe": 0.0013,
+    "per_year": 0.0088,
+    "maxdd": 13.7461,
+    "avg_w": 0.973,
+    "low_share": 0.2014
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "mode": "기울이기",
+    "period": "시기3",
+    "sharpe": 0.4799,
+    "per_year": 3.4151,
+    "maxdd": 22.1051,
+    "avg_w": 0.9586,
+    "low_share": 0.193
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "mode": "기울이기",
+    "period": "시기4",
+    "sharpe": 0.7501,
+    "per_year": 5.7411,
+    "maxdd": 8.1155,
+    "avg_w": 0.9733,
+    "low_share": 0.1548
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "mode": "그대로",
+    "period": "전체",
+    "sharpe": 1.863,
+    "per_year": 20.6834,
+    "maxdd": 10.0917,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "mode": "그대로",
+    "period": "시기1",
+    "sharpe": 2.3045,
+    "per_year": 35.6276,
+    "maxdd": 10.0917,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "mode": "그대로",
+    "period": "시기2",
+    "sharpe": 2.4889,
+    "per_year": 25.1564,
+    "maxdd": 6.2011,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "mode": "그대로",
+    "period": "시기3",
+    "sharpe": 1.6757,
+    "per_year": 15.5707,
+    "maxdd": 7.2203,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "mode": "그대로",
+    "period": "시기4",
+    "sharpe": 1.2413,
+    "per_year": 10.114,
+    "maxdd": 8.7825,
+    "avg_w": 1.0,
+    "low_share": 0.0
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "mode": "줄이기",
+    "period": "전체",
+    "sharpe": 1.9187,
+    "per_year": 16.6274,
+    "maxdd": 8.8615,
+    "avg_w": 0.8097,
+    "low_share": 0.3237
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "mode": "줄이기",
+    "period": "시기1",
+    "sharpe": 2.4343,
+    "per_year": 29.1448,
+    "maxdd": 8.8615,
+    "avg_w": 0.831,
+    "low_share": 0.3291
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "mode": "줄이기",
+    "period": "시기2",
+    "sharpe": 2.5301,
+    "per_year": 21.2734,
+    "maxdd": 3.6194,
+    "avg_w": 0.8394,
+    "low_share": 0.2096
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "mode": "줄이기",
+    "period": "시기3",
+    "sharpe": 1.6913,
+    "per_year": 11.7975,
+    "maxdd": 4.3243,
+    "avg_w": 0.8022,
+    "low_share": 0.3805
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "mode": "줄이기",
+    "period": "시기4",
+    "sharpe": 1.2095,
+    "per_year": 7.7351,
+    "maxdd": 7.0793,
+    "avg_w": 0.783,
+    "low_share": 0.3338
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "mode": "기울이기",
+    "period": "전체",
+    "sharpe": 1.9377,
+    "per_year": 20.8114,
+    "maxdd": 11.3649,
+    "avg_w": 0.9927,
+    "low_share": 0.2891
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "mode": "기울이기",
+    "period": "시기1",
+    "sharpe": 2.4995,
+    "per_year": 36.4094,
+    "maxdd": 11.3649,
+    "avg_w": 0.9748,
+    "low_share": 0.3291
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "mode": "기울이기",
+    "period": "시기2",
+    "sharpe": 2.5544,
+    "per_year": 27.1944,
+    "maxdd": 4.6994,
+    "avg_w": 1.0592,
+    "low_share": 0.2096
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "mode": "기울이기",
+    "period": "시기3",
+    "sharpe": 1.6698,
+    "per_year": 14.2088,
+    "maxdd": 5.4786,
+    "avg_w": 0.98,
+    "low_share": 0.3038
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "mode": "기울이기",
+    "period": "시기4",
+    "sharpe": 1.1916,
+    "per_year": 9.8734,
+    "maxdd": 7.5344,
+    "avg_w": 0.9832,
+    "low_share": 0.2855
+   }
+  ],
+  "robust": [
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "ind": "niti_ma",
+    "out": "D2",
+    "diff": 0.007,
+    "vol_ctrl": 0.0042,
+    "quint": [
+     0.0276,
+     0.0279,
+     0.031,
+     0.0321,
+     0.0363
+    ],
+    "quint_steps": 4,
+    "h5": 0.0181,
+    "h10": 0.0131,
+    "h20": 0.007,
+    "h40": 0.0041,
+    "long": null,
+    "short": null
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "ind": "niti_ma",
+    "out": "D3",
+    "diff": 0.0203,
+    "vol_ctrl": 0.0242,
+    "quint": [
+     0.2356,
+     0.2426,
+     0.2459,
+     0.2498,
+     0.2633
+    ],
+    "quint_steps": 4,
+    "h5": 0.0362,
+    "h10": 0.029,
+    "h20": 0.0203,
+    "h40": 0.0067,
+    "long": null,
+    "short": null
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "ind": "er",
+    "out": "D1",
+    "diff": 0.0114,
+    "vol_ctrl": 0.0108,
+    "quint": [
+     0.0608,
+     0.0666,
+     0.0615,
+     0.0675,
+     0.0775
+    ],
+    "quint_steps": 3,
+    "h5": 0.0248,
+    "h10": 0.0203,
+    "h20": 0.0114,
+    "h40": 0.0038,
+    "long": null,
+    "short": null
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "ind": "er",
+    "out": "D2",
+    "diff": 0.0112,
+    "vol_ctrl": 0.0123,
+    "quint": [
+     0.0276,
+     0.0266,
+     0.0281,
+     0.0306,
+     0.042
+    ],
+    "quint_steps": 3,
+    "h5": 0.0187,
+    "h10": 0.0172,
+    "h20": 0.0112,
+    "h40": 0.0048,
+    "long": null,
+    "short": null
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "ind": "er",
+    "out": "D3",
+    "diff": 0.0285,
+    "vol_ctrl": 0.0247,
+    "quint": [
+     0.2339,
+     0.2415,
+     0.2395,
+     0.2527,
+     0.2687
+    ],
+    "quint_steps": 3,
+    "h5": 0.0549,
+    "h10": 0.0454,
+    "h20": 0.0285,
+    "h40": 0.0131,
+    "long": null,
+    "short": null
+   },
+   {
+    "kind": "데이",
+    "scope": "국내",
+    "ind": "trend_frac",
+    "out": "D3",
+    "diff": 0.0199,
+    "vol_ctrl": 0.0198,
+    "quint": [
+     0.2356,
+     0.243,
+     0.2462,
+     0.2471,
+     0.2647
+    ],
+    "quint_steps": 4,
+    "h5": 0.0337,
+    "h10": 0.0281,
+    "h20": 0.0199,
+    "h40": 0.008,
+    "long": null,
+    "short": null
+   },
+   {
+    "kind": "데이",
+    "scope": "미국",
+    "ind": "niti_ma",
+    "out": "D2",
+    "diff": 0.0143,
+    "vol_ctrl": 0.0155,
+    "quint": [
+     0.0254,
+     0.0291,
+     0.0334,
+     0.0362,
+     0.044
+    ],
+    "quint_steps": 4,
+    "h5": 0.0244,
+    "h10": 0.0193,
+    "h20": 0.0143,
+    "h40": 0.0093,
+    "long": null,
+    "short": null
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "ind": "adx",
+    "out": "S1",
+    "diff": -0.5619,
+    "vol_ctrl": -0.5998,
+    "quint": [
+     0.5545,
+     0.4847,
+     0.2425,
+     0.0526,
+     -0.061
+    ],
+    "quint_steps": 4,
+    "h5": -0.1796,
+    "h10": -0.3275,
+    "h20": -0.5619,
+    "h40": -0.6535,
+    "long": -0.0854,
+    "short": -0.4765
+   },
+   {
+    "kind": "스윙",
+    "scope": "주가지수",
+    "ind": "adx",
+    "out": "S2",
+    "diff": -0.0242,
+    "vol_ctrl": -0.0263,
+    "quint": [
+     0.2464,
+     0.2473,
+     0.2356,
+     0.2309,
+     0.2192
+    ],
+    "quint_steps": 3,
+    "h5": -0.0324,
+    "h10": -0.0342,
+    "h20": -0.0242,
+    "h40": -0.0136,
+    "long": null,
+    "short": null
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "ind": "vol_ratio",
+    "out": "S2",
+    "diff": -0.0357,
+    "vol_ctrl": null,
+    "quint": [
+     0.2522,
+     0.2534,
+     0.242,
+     0.2232,
+     0.2138
+    ],
+    "quint_steps": 3,
+    "h5": -0.0344,
+    "h10": -0.0374,
+    "h20": -0.0357,
+    "h40": -0.018,
+    "long": null,
+    "short": null
+   },
+   {
+    "kind": "스윙",
+    "scope": "금속",
+    "ind": "adx",
+    "out": "S2",
+    "diff": -0.0238,
+    "vol_ctrl": -0.0213,
+    "quint": [
+     0.2573,
+     0.2324,
+     0.2355,
+     0.2349,
+     0.2184
+    ],
+    "quint_steps": 3,
+    "h5": -0.0343,
+    "h10": -0.0231,
+    "h20": -0.0238,
+    "h40": -0.0095,
+    "long": null,
+    "short": null
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "ind": "adx",
+    "out": "S2",
+    "diff": -0.0252,
+    "vol_ctrl": -0.0307,
+    "quint": [
+     0.2415,
+     0.2333,
+     0.2296,
+     0.2276,
+     0.2046
+    ],
+    "quint_steps": 4,
+    "h5": -0.0239,
+    "h10": -0.0232,
+    "h20": -0.0252,
+    "h40": -0.0092,
+    "long": null,
+    "short": null
+   },
+   {
+    "kind": "스윙",
+    "scope": "축산",
+    "ind": "chop_frac",
+    "out": "S1",
+    "diff": 0.5347,
+    "vol_ctrl": 0.5394,
+    "quint": [
+     0.1419,
+     0.0543,
+     0.5137,
+     0.1668,
+     0.5084
+    ],
+    "quint_steps": 2,
+    "h5": 0.107,
+    "h10": 0.2497,
+    "h20": 0.5347,
+    "h40": 0.7275,
+    "long": 0.2114,
+    "short": 0.3233
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "ind": "niti_ma",
+    "out": "S1",
+    "diff": -1.1813,
+    "vol_ctrl": -1.097,
+    "quint": [
+     2.0135,
+     1.2691,
+     1.0678,
+     0.9853,
+     0.4399
+    ],
+    "quint_steps": 4,
+    "h5": -0.1954,
+    "h10": -0.552,
+    "h20": -1.1813,
+    "h40": -1.8222,
+    "long": -0.5296,
+    "short": -0.6517
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "ind": "niti_ma",
+    "out": "S2",
+    "diff": -0.0554,
+    "vol_ctrl": -0.0434,
+    "quint": [
+     0.3077,
+     0.273,
+     0.2676,
+     0.2735,
+     0.2238
+    ],
+    "quint_steps": 3,
+    "h5": -0.0672,
+    "h10": -0.0665,
+    "h20": -0.0554,
+    "h40": -0.0403,
+    "long": null,
+    "short": null
+   },
+   {
+    "kind": "스윙",
+    "scope": "코인",
+    "ind": "trend_frac",
+    "out": "S1",
+    "diff": -0.6453,
+    "vol_ctrl": -0.2728,
+    "quint": [
+     1.4914,
+     1.149,
+     1.2106,
+     1.1371,
+     0.7613
+    ],
+    "quint_steps": 3,
+    "h5": -0.0985,
+    "h10": -0.3303,
+    "h20": -0.6453,
+    "h40": -1.1756,
+    "long": -0.355,
+    "short": -0.2903
+   }
+  ],
+  "corr": [
+   {
+    "scope": "스윙 주가지수",
+    "a": "niti_ma",
+    "b": "er",
+    "rho": -0.0999
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "niti_ma",
+    "b": "vol_ratio",
+    "rho": 0.4414
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "niti_ma",
+    "b": "adx",
+    "rho": 0.2861
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "niti_ma",
+    "b": "ac60",
+    "rho": 0.0491
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "niti_ma",
+    "b": "trend_frac",
+    "rho": 0.776
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "niti_ma",
+    "b": "chop_frac",
+    "rho": 0.3755
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "er",
+    "b": "vol_ratio",
+    "rho": -0.0906
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "er",
+    "b": "adx",
+    "rho": 0.3718
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "er",
+    "b": "ac60",
+    "rho": 0.0474
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "er",
+    "b": "trend_frac",
+    "rho": -0.0881
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "er",
+    "b": "chop_frac",
+    "rho": -0.0025
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "vol_ratio",
+    "b": "adx",
+    "rho": 0.2158
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "vol_ratio",
+    "b": "ac60",
+    "rho": 0.0039
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "vol_ratio",
+    "b": "trend_frac",
+    "rho": 0.3151
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "vol_ratio",
+    "b": "chop_frac",
+    "rho": 0.2523
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "adx",
+    "b": "ac60",
+    "rho": 0.0568
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "adx",
+    "b": "trend_frac",
+    "rho": 0.1885
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "adx",
+    "b": "chop_frac",
+    "rho": 0.2298
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "ac60",
+    "b": "trend_frac",
+    "rho": 0.0235
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "ac60",
+    "b": "chop_frac",
+    "rho": 0.0417
+   },
+   {
+    "scope": "스윙 주가지수",
+    "a": "trend_frac",
+    "b": "chop_frac",
+    "rho": 0.1884
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "niti_ma",
+    "b": "er",
+    "rho": -0.039
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "niti_ma",
+    "b": "vol_ratio",
+    "rho": 0.3852
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "niti_ma",
+    "b": "adx",
+    "rho": 0.2399
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "niti_ma",
+    "b": "ac60",
+    "rho": 0.0279
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "niti_ma",
+    "b": "trend_frac",
+    "rho": 0.7233
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "niti_ma",
+    "b": "chop_frac",
+    "rho": 0.2735
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "er",
+    "b": "vol_ratio",
+    "rho": 0.0061
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "er",
+    "b": "adx",
+    "rho": 0.4608
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "er",
+    "b": "ac60",
+    "rho": -0.0038
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "er",
+    "b": "trend_frac",
+    "rho": -0.0607
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "er",
+    "b": "chop_frac",
+    "rho": 0.0318
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "vol_ratio",
+    "b": "adx",
+    "rho": 0.2118
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "vol_ratio",
+    "b": "ac60",
+    "rho": -0.0669
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "vol_ratio",
+    "b": "trend_frac",
+    "rho": 0.2486
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "vol_ratio",
+    "b": "chop_frac",
+    "rho": 0.1981
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "adx",
+    "b": "ac60",
+    "rho": -0.0798
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "adx",
+    "b": "trend_frac",
+    "rho": 0.0909
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "adx",
+    "b": "chop_frac",
+    "rho": 0.195
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "ac60",
+    "b": "trend_frac",
+    "rho": 0.0105
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "ac60",
+    "b": "chop_frac",
+    "rho": -0.0013
+   },
+   {
+    "scope": "스윙 에너지",
+    "a": "trend_frac",
+    "b": "chop_frac",
+    "rho": 0.0598
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "niti_ma",
+    "b": "er",
+    "rho": 0.0346
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "niti_ma",
+    "b": "vol_ratio",
+    "rho": 0.3932
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "niti_ma",
+    "b": "adx",
+    "rho": 0.3304
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "niti_ma",
+    "b": "ac60",
+    "rho": -0.0401
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "niti_ma",
+    "b": "trend_frac",
+    "rho": 0.6883
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "niti_ma",
+    "b": "chop_frac",
+    "rho": 0.3278
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "er",
+    "b": "vol_ratio",
+    "rho": -0.028
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "er",
+    "b": "adx",
+    "rho": 0.4541
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "er",
+    "b": "ac60",
+    "rho": 0.1008
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "er",
+    "b": "trend_frac",
+    "rho": -0.0147
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "er",
+    "b": "chop_frac",
+    "rho": 0.075
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "vol_ratio",
+    "b": "adx",
+    "rho": 0.2015
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "vol_ratio",
+    "b": "ac60",
+    "rho": -0.0273
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "vol_ratio",
+    "b": "trend_frac",
+    "rho": 0.2134
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "vol_ratio",
+    "b": "chop_frac",
+    "rho": 0.2285
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "adx",
+    "b": "ac60",
+    "rho": 0.0161
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "adx",
+    "b": "trend_frac",
+    "rho": 0.1419
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "adx",
+    "b": "chop_frac",
+    "rho": 0.2418
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "ac60",
+    "b": "trend_frac",
+    "rho": -0.1077
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "ac60",
+    "b": "chop_frac",
+    "rho": 0.057
+   },
+   {
+    "scope": "스윙 금속",
+    "a": "trend_frac",
+    "b": "chop_frac",
+    "rho": 0.0998
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "niti_ma",
+    "b": "er",
+    "rho": 0.0199
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "niti_ma",
+    "b": "vol_ratio",
+    "rho": 0.3405
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "niti_ma",
+    "b": "adx",
+    "rho": 0.2491
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "niti_ma",
+    "b": "ac60",
+    "rho": 0.0793
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "niti_ma",
+    "b": "trend_frac",
+    "rho": 0.7505
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "niti_ma",
+    "b": "chop_frac",
+    "rho": 0.2183
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "er",
+    "b": "vol_ratio",
+    "rho": 0.0605
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "er",
+    "b": "adx",
+    "rho": 0.4056
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "er",
+    "b": "ac60",
+    "rho": 0.0714
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "er",
+    "b": "trend_frac",
+    "rho": -0.0103
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "er",
+    "b": "chop_frac",
+    "rho": 0.0601
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "vol_ratio",
+    "b": "adx",
+    "rho": 0.2703
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "vol_ratio",
+    "b": "ac60",
+    "rho": 0.2292
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "vol_ratio",
+    "b": "trend_frac",
+    "rho": 0.2279
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "vol_ratio",
+    "b": "chop_frac",
+    "rho": 0.2595
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "adx",
+    "b": "ac60",
+    "rho": 0.037
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "adx",
+    "b": "trend_frac",
+    "rho": 0.1688
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "adx",
+    "b": "chop_frac",
+    "rho": 0.2226
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "ac60",
+    "b": "trend_frac",
+    "rho": 0.0643
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "ac60",
+    "b": "chop_frac",
+    "rho": 0.0974
+   },
+   {
+    "scope": "스윙 축산",
+    "a": "trend_frac",
+    "b": "chop_frac",
+    "rho": 0.0735
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "niti_ma",
+    "b": "er",
+    "rho": 0.0048
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "niti_ma",
+    "b": "vol_ratio",
+    "rho": 0.4036
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "niti_ma",
+    "b": "adx",
+    "rho": 0.276
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "niti_ma",
+    "b": "ac60",
+    "rho": 0.0075
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "niti_ma",
+    "b": "trend_frac",
+    "rho": 0.746
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "niti_ma",
+    "b": "chop_frac",
+    "rho": 0.246
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "er",
+    "b": "vol_ratio",
+    "rho": 0.0328
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "er",
+    "b": "adx",
+    "rho": 0.4496
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "er",
+    "b": "ac60",
+    "rho": 0.0629
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "er",
+    "b": "trend_frac",
+    "rho": 0.0019
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "er",
+    "b": "chop_frac",
+    "rho": 0.0278
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "vol_ratio",
+    "b": "adx",
+    "rho": 0.2445
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "vol_ratio",
+    "b": "ac60",
+    "rho": 0.0585
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "vol_ratio",
+    "b": "trend_frac",
+    "rho": 0.2718
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "vol_ratio",
+    "b": "chop_frac",
+    "rho": 0.2173
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "adx",
+    "b": "ac60",
+    "rho": -0.0105
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "adx",
+    "b": "trend_frac",
+    "rho": 0.1705
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "adx",
+    "b": "chop_frac",
+    "rho": 0.1766
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "ac60",
+    "b": "trend_frac",
+    "rho": -0.002
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "ac60",
+    "b": "chop_frac",
+    "rho": 0.0538
+   },
+   {
+    "scope": "스윙 농산",
+    "a": "trend_frac",
+    "b": "chop_frac",
+    "rho": 0.0869
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "niti_ma",
+    "b": "er",
+    "rho": 0.0362
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "niti_ma",
+    "b": "vol_ratio",
+    "rho": 0.3811
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "niti_ma",
+    "b": "adx",
+    "rho": 0.3525
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "niti_ma",
+    "b": "ac60",
+    "rho": 0.0598
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "niti_ma",
+    "b": "trend_frac",
+    "rho": 0.7352
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "niti_ma",
+    "b": "chop_frac",
+    "rho": 0.2796
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "er",
+    "b": "vol_ratio",
+    "rho": -0.0046
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "er",
+    "b": "adx",
+    "rho": 0.4146
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "er",
+    "b": "ac60",
+    "rho": 0.1122
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "er",
+    "b": "trend_frac",
+    "rho": 0.0216
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "er",
+    "b": "chop_frac",
+    "rho": 0.0708
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "vol_ratio",
+    "b": "adx",
+    "rho": 0.2921
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "vol_ratio",
+    "b": "ac60",
+    "rho": 0.0446
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "vol_ratio",
+    "b": "trend_frac",
+    "rho": 0.284
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "vol_ratio",
+    "b": "chop_frac",
+    "rho": 0.135
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "adx",
+    "b": "ac60",
+    "rho": 0.0875
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "adx",
+    "b": "trend_frac",
+    "rho": 0.2705
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "adx",
+    "b": "chop_frac",
+    "rho": 0.2277
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "ac60",
+    "b": "trend_frac",
+    "rho": 0.0045
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "ac60",
+    "b": "chop_frac",
+    "rho": 0.0701
+   },
+   {
+    "scope": "스윙 통화",
+    "a": "trend_frac",
+    "b": "chop_frac",
+    "rho": 0.14
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "niti_ma",
+    "b": "er",
+    "rho": 0.1612
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "niti_ma",
+    "b": "vol_ratio",
+    "rho": 0.4204
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "niti_ma",
+    "b": "adx",
+    "rho": 0.345
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "niti_ma",
+    "b": "ac60",
+    "rho": 0.0324
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "niti_ma",
+    "b": "trend_frac",
+    "rho": 0.7437
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "niti_ma",
+    "b": "chop_frac",
+    "rho": 0.3787
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "er",
+    "b": "vol_ratio",
+    "rho": 0.0456
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "er",
+    "b": "adx",
+    "rho": 0.4778
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "er",
+    "b": "ac60",
+    "rho": 0.0393
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "er",
+    "b": "trend_frac",
+    "rho": 0.1513
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "er",
+    "b": "chop_frac",
+    "rho": 0.1275
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "vol_ratio",
+    "b": "adx",
+    "rho": 0.1829
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "vol_ratio",
+    "b": "ac60",
+    "rho": 0.0355
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "vol_ratio",
+    "b": "trend_frac",
+    "rho": 0.2751
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "vol_ratio",
+    "b": "chop_frac",
+    "rho": 0.2401
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "adx",
+    "b": "ac60",
+    "rho": 0.0214
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "adx",
+    "b": "trend_frac",
+    "rho": 0.2461
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "adx",
+    "b": "chop_frac",
+    "rho": 0.2056
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "ac60",
+    "b": "trend_frac",
+    "rho": 0.068
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "ac60",
+    "b": "chop_frac",
+    "rho": 0.0343
+   },
+   {
+    "scope": "스윙 금리",
+    "a": "trend_frac",
+    "b": "chop_frac",
+    "rho": 0.1639
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "niti_ma",
+    "b": "er",
+    "rho": 0.2443
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "niti_ma",
+    "b": "vol_ratio",
+    "rho": 0.4118
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "niti_ma",
+    "b": "adx",
+    "rho": 0.4398
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "niti_ma",
+    "b": "ac60",
+    "rho": 0.1336
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "niti_ma",
+    "b": "trend_frac",
+    "rho": 0.6908
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "niti_ma",
+    "b": "chop_frac",
+    "rho": 0.4949
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "er",
+    "b": "vol_ratio",
+    "rho": 0.1125
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "er",
+    "b": "adx",
+    "rho": 0.4541
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "er",
+    "b": "ac60",
+    "rho": 0.0685
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "er",
+    "b": "trend_frac",
+    "rho": 0.1146
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "er",
+    "b": "chop_frac",
+    "rho": 0.1824
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "vol_ratio",
+    "b": "adx",
+    "rho": 0.3596
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "vol_ratio",
+    "b": "ac60",
+    "rho": 0.0727
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "vol_ratio",
+    "b": "trend_frac",
+    "rho": 0.2918
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "vol_ratio",
+    "b": "chop_frac",
+    "rho": 0.3553
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "adx",
+    "b": "ac60",
+    "rho": 0.024
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "adx",
+    "b": "trend_frac",
+    "rho": 0.2553
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "adx",
+    "b": "chop_frac",
+    "rho": 0.3589
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "ac60",
+    "b": "trend_frac",
+    "rho": -0.0077
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "ac60",
+    "b": "chop_frac",
+    "rho": 0.0619
+   },
+   {
+    "scope": "스윙 코인",
+    "a": "trend_frac",
+    "b": "chop_frac",
+    "rho": 0.2711
+   },
+   {
+    "scope": "데이 국내",
+    "a": "niti_ma",
+    "b": "er",
+    "rho": 0.0363
+   },
+   {
+    "scope": "데이 국내",
+    "a": "niti_ma",
+    "b": "vol_ratio",
+    "rho": 0.4069
+   },
+   {
+    "scope": "데이 국내",
+    "a": "niti_ma",
+    "b": "adx",
+    "rho": 0.3352
+   },
+   {
+    "scope": "데이 국내",
+    "a": "niti_ma",
+    "b": "ac60",
+    "rho": 0.0991
+   },
+   {
+    "scope": "데이 국내",
+    "a": "niti_ma",
+    "b": "trend_frac",
+    "rho": 0.7844
+   },
+   {
+    "scope": "데이 국내",
+    "a": "niti_ma",
+    "b": "chop_frac",
+    "rho": 0.3312
+   },
+   {
+    "scope": "데이 국내",
+    "a": "er",
+    "b": "vol_ratio",
+    "rho": -0.0161
+   },
+   {
+    "scope": "데이 국내",
+    "a": "er",
+    "b": "adx",
+    "rho": 0.4272
+   },
+   {
+    "scope": "데이 국내",
+    "a": "er",
+    "b": "ac60",
+    "rho": 0.045
+   },
+   {
+    "scope": "데이 국내",
+    "a": "er",
+    "b": "trend_frac",
+    "rho": 0.0191
+   },
+   {
+    "scope": "데이 국내",
+    "a": "er",
+    "b": "chop_frac",
+    "rho": 0.0594
+   },
+   {
+    "scope": "데이 국내",
+    "a": "vol_ratio",
+    "b": "adx",
+    "rho": 0.2289
+   },
+   {
+    "scope": "데이 국내",
+    "a": "vol_ratio",
+    "b": "ac60",
+    "rho": 0.0507
+   },
+   {
+    "scope": "데이 국내",
+    "a": "vol_ratio",
+    "b": "trend_frac",
+    "rho": 0.2904
+   },
+   {
+    "scope": "데이 국내",
+    "a": "vol_ratio",
+    "b": "chop_frac",
+    "rho": 0.2296
+   },
+   {
+    "scope": "데이 국내",
+    "a": "adx",
+    "b": "ac60",
+    "rho": 0.0392
+   },
+   {
+    "scope": "데이 국내",
+    "a": "adx",
+    "b": "trend_frac",
+    "rho": 0.2467
+   },
+   {
+    "scope": "데이 국내",
+    "a": "adx",
+    "b": "chop_frac",
+    "rho": 0.2036
+   },
+   {
+    "scope": "데이 국내",
+    "a": "ac60",
+    "b": "trend_frac",
+    "rho": 0.0731
+   },
+   {
+    "scope": "데이 국내",
+    "a": "ac60",
+    "b": "chop_frac",
+    "rho": 0.1353
+   },
+   {
+    "scope": "데이 국내",
+    "a": "trend_frac",
+    "b": "chop_frac",
+    "rho": 0.1787
+   }
+  ],
+  "null": {
+   "데이": {
+    "actual": 14,
+    "mean": 1.44,
+    "p95": 5.0,
+    "max": 9,
+    "p": 0.0,
+    "n": 100
+   },
+   "스윙": {
+    "actual": 13,
+    "mean": 2.3,
+    "p95": 6.0,
+    "max": 8,
+    "p": 0.0,
+    "n": 100
+   }
+  }
+ },
  "generated": "2026-12-21",
  "periods": [
   "2001–2007",
@@ -5312,33 +7649,33 @@
    }
   },
   "스윙": {
+   "에너지": {
+    "S1": -0.0478,
+    "S2": 0.2289
+   },
    "농산": {
     "S1": 0.1087,
     "S2": 0.2299
    },
-   "코인": {
-    "S1": 1.2512,
-    "S2": 0.2743
-   },
-   "축산": {
-    "S1": 0.2225,
-    "S2": 0.2272
+   "주가지수": {
+    "S1": 0.1798,
+    "S2": 0.2356
    },
    "금리": {
     "S1": 0.287,
     "S2": 0.2329
    },
-   "에너지": {
-    "S1": -0.0478,
-    "S2": 0.2289
+   "축산": {
+    "S1": 0.2225,
+    "S2": 0.2272
    },
    "금속": {
     "S1": 0.2865,
     "S2": 0.2362
    },
-   "주가지수": {
-    "S1": 0.1798,
-    "S2": 0.2356
+   "코인": {
+    "S1": 1.2512,
+    "S2": 0.2743
    },
    "통화": {
     "S1": 0.157,

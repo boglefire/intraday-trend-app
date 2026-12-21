@@ -1,5 +1,7 @@
+"use client";
 // 시장 국면 분석(2026-12-21) 결과. 숫자는 src/data/regime-results.json(분석 코드가 만든 집계값)에서 읽습니다.
-import { RESULTS, IND_LABEL, OUT_LABEL, OUT_NOTE, fmtDiff, fmtLevel, type Verdict } from "@/lib/regimeRules";
+import { useState } from "react";
+import { RESULTS, IND_LABEL, OUT_LABEL, OUT_NOTE, fmtDiff, fmtLevel, ruleCheck, type Verdict } from "@/lib/regimeRules";
 
 const IND_ORDER = ["niti_ma", "er", "vol_ratio", "adx", "ac60", "trend_frac", "chop_frac"];
 const SECTORS = ["주가지수", "에너지", "금속", "축산", "농산", "통화", "금리", "코인"];
@@ -25,11 +27,21 @@ function VCell({ v }: { v?: Verdict }) {
       {v.useful && v.broad && <sup className="ml-0.5">널리</sup>}
       {v.seen_only && <sup className="ml-0.5">†</sup>}
       {v.small_sample && <sup className="ml-0.5">‡</sup>}
+      {v.useful && (
+        <div className="text-[10px] font-normal tracking-wider" aria-label="시기별 방향">
+          {v.period_diffs.map((d, i) => (
+            <span key={i} className={d === null ? "opacity-40" : Math.sign(d) === Math.sign(v.diff) ? "" : "text-rose-600"}>{d === null ? "·" : d > 0 ? "▲" : "▼"}</span>
+          ))}
+        </div>
+      )}
     </td>
   );
 }
 function VerdictTable({ kind, scopes, outs }: { kind: "데이" | "스윙"; scopes: string[]; outs: Verdict["out"][] }) {
-  const inds = IND_ORDER.filter((i) => RESULTS.verdicts.some((v) => v.kind === kind && v.ind === i));
+  const [all, setAll] = useState(false);
+  const hit = (ind: string, out: string) => scopes.some((s) => find(kind, s, ind, out)?.useful);
+  const inds = IND_ORDER.filter((i) => RESULTS.verdicts.some((v) => v.kind === kind && v.ind === i) && (all || outs.some((o) => hit(i, o))));
+  const outsFor = (ind: string) => (all ? outs : outs.filter((o) => hit(ind, o)));
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-xs">
@@ -42,21 +54,32 @@ function VerdictTable({ kind, scopes, outs }: { kind: "데이" | "스윙"; scope
         </thead>
         <tbody>
           {inds.map((ind) =>
-            outs.map((out, k) => (
-              <tr key={ind + out} className={k === outs.length - 1 ? "border-b" : ""}>
-                {k === 0 && <td className="p-2 align-top font-medium" rowSpan={outs.length}>{IND_LABEL[ind]}</td>}
+            outsFor(ind).map((out, k, arr) => (
+              <tr key={ind + out} className={k === arr.length - 1 ? "border-b" : ""}>
+                {k === 0 && <td className="p-2 align-top font-medium" rowSpan={arr.length}>{IND_LABEL[ind]}</td>}
                 <td className="p-1 text-muted-foreground whitespace-nowrap" title={OUT_NOTE[out]}>{OUT_LABEL[out]}</td>
                 {scopes.map((s) => <VCell key={s} v={find(kind, s, ind, out)} />)}
               </tr>
             ))
           )}
+          {outs.map((out) => (
+            <tr key={"base" + out} className="bg-muted/30 text-muted-foreground">
+              <td className="p-2">평균(비교 기준)</td>
+              <td className="p-1 whitespace-nowrap">{OUT_LABEL[out]}</td>
+              {scopes.map((s) => <td key={s} className="p-1 text-center tabular-nums">{fmtLevel(out, RESULTS.baseline[kind]?.[s]?.[out])}</td>)}
+            </tr>
+          ))}
         </tbody>
       </table>
+      <button type="button" onClick={() => setAll(!all)} className="mt-2 text-xs text-primary underline underline-offset-2">
+        {all ? "통과한 줄만 보기" : "통과하지 못한 지표까지 전부 보기"}
+      </button>
     </div>
   );
 }
-function Card({ tone, title, value, sub, children }: { tone: "good" | "bad" | "warn"; title: string; value: string; sub: string; children: React.ReactNode }) {
-  const color = tone === "good" ? "border-l-emerald-500" : tone === "bad" ? "border-l-rose-400" : "border-l-amber-400";
+// 카드 색: 초록 = 운용 규칙으로 바꿔도 성과가 좋아짐, 주황 = 차이는 있으나 규칙으로 바꾸면 나아지지 않음, 회색 = 주의점
+function Card({ tone, title, value, sub, children }: { tone: "good" | "warn" | "note"; title: string; value: string; sub: string; children: React.ReactNode }) {
+  const color = tone === "good" ? "border-l-emerald-500" : tone === "warn" ? "border-l-amber-400" : "border-l-slate-400";
   return (
     <div className={`bg-background border border-l-4 ${color} rounded-lg p-4`}>
       <div className="text-xs text-muted-foreground">{title}</div>
@@ -64,6 +87,107 @@ function Card({ tone, title, value, sub, children }: { tone: "good" | "bad" | "w
       <div className="text-xs text-muted-foreground">{sub}</div>
       <p className="text-xs mt-2 leading-relaxed">{children}</p>
     </div>
+  );
+}
+
+const SCOPE_ORDER: [string, string][] = [["데이", "국내"], ["스윙", "주가지수"], ["스윙", "금속"], ["스윙", "축산"], ["스윙", "코인"]];
+function RuleBacktest() {
+  const o = RESULTS.stage4?.overlay;
+  if (!o?.length) return null;
+  const get = (k: string, s: string, m: string, p: string) => o.find((x) => x.kind === k && x.scope === s && x.mode === m && x.period === p);
+  const per = ["시기1", "시기2", "시기3", "시기4"];
+  return (
+    <section className="bg-background border rounded-xl p-4 space-y-2">
+      <h2 className="text-lg font-semibold">운용 규칙으로 바꿨을 때 (비중 조절 백테스트)</h2>
+      <p className="text-xs text-muted-foreground">
+        차트의 판단과 같은 점수로 그날 종가에 다음 날 비중을 정했습니다. &apos;줄이기&apos;는 불리한 쪽이면 0.5, &apos;기울이기&apos;는 불리 0.5 · 유리 1.5, 나머지는 1입니다. 비중을 바꾼 만큼 0.03 ATR을 비용으로 뺐습니다.
+        손익은 데이는 장중 돌파, 스윙은 5일 채널 돌파의 날마다 값이고 종목마다 같은 비중으로 섞었습니다. 샤프는 비중 크기와 상관없는 비교입니다. 데이 미국은 쓸 판정(추세일·돌파)이 없어 뺐습니다.
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead className="bg-muted/60 text-muted-foreground">
+            <tr>
+              <th className="text-left p-2">범위</th><th className="text-left p-2">규칙</th><th className="p-2">샤프(전체)</th>
+              {RESULTS.periods.map((p) => <th key={p} className="p-2">{p}</th>)}
+              <th className="p-2">연 손익(ATR)</th><th className="p-2">최대 낙폭(ATR)</th><th className="p-2">비중 0.5인 날</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SCOPE_ORDER.map(([k, s]) =>
+              (["그대로", "줄이기", "기울이기"] as const).map((m, i) => {
+                const all = get(k, s, m, "전체");
+                const base = (p: string) => get(k, s, "그대로", p)?.sharpe ?? NaN;
+                if (!all) return null;
+                return (
+                  <tr key={k + s + m} className={i === 2 ? "border-b" : ""}>
+                    {i === 0 && <td className="p-2 align-top font-medium whitespace-nowrap" rowSpan={3}>{k} · {s}</td>}
+                    <td className="p-1 whitespace-nowrap">{m}</td>
+                    <td className={`p-1 text-center tabular-nums ${m !== "그대로" && all.sharpe > base("전체") ? "text-emerald-700 font-semibold" : m !== "그대로" ? "text-rose-600" : ""}`}>{all.sharpe.toFixed(2)}</td>
+                    {per.map((p) => {
+                      const x = get(k, s, m, p)?.sharpe ?? NaN;
+                      return <td key={p} className={`p-1 text-center tabular-nums ${m === "그대로" ? "text-muted-foreground" : x > base(p) ? "text-emerald-700" : "text-rose-600"}`}>{Number.isFinite(x) ? x.toFixed(2) : "–"}</td>;
+                    })}
+                    <td className="p-1 text-center tabular-nums">{all.per_year.toFixed(1)}</td>
+                    <td className="p-1 text-center tabular-nums">{all.maxdd.toFixed(1)}</td>
+                    <td className="p-1 text-center tabular-nums text-muted-foreground">{m === "그대로" ? "–" : pct(all.low_share)}</td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        초록은 그대로보다 샤프가 높은 칸, 빨강은 낮은 칸입니다. 코인은 주말도 거래해 연 손익을 252일로 환산한 값이 실제보다 작게 나옵니다(비교에는 영향 없음). 일봉으로 흉내 낸 장중 돌파는 장중 순서를 모르는 탓에 실제보다 좋게 나오는 경향이 있어, 데이의 절대 수준은 믿지 말고 규칙 간 비교만 보세요.
+      </p>
+    </section>
+  );
+}
+function Robustness() {
+  const r = RESULTS.stage4?.robust;
+  if (!r?.length) return null;
+  const corr = (RESULTS.stage4?.corr ?? []).filter((c) => Math.abs(c.rho) >= 0.4);
+  const pairs = Array.from(new Set(corr.map((c) => `${IND_LABEL[c.a]}–${IND_LABEL[c.b]}`)));
+  return (
+    <section className="bg-background border rounded-xl p-4 space-y-2">
+      <h2 className="text-lg font-semibold">결론이 버티는지 (통과한 판정마다)</h2>
+      <p className="text-xs text-muted-foreground">
+        변동성이 같은 날끼리만 비교해도 차이가 남는지, 5등분해도 위로 갈수록 꾸준히 움직이는지, 그 뒤 5·10·20·40일 어디서 보든 같은 방향인지, 스윙 손익을 매수·매도로 나눠도 같은지 봅니다. 숫자는 상위 1/3 − 하위 1/3 차이입니다.
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead className="bg-muted/60 text-muted-foreground">
+            <tr>
+              <th className="text-left p-2">범위</th><th className="text-left p-2">지표 → 결과</th><th className="p-2">차이</th><th className="p-2">변동성 같을 때</th>
+              <th className="p-2">5등분 (낮음 → 높음)</th><th className="p-2">5일</th><th className="p-2">10일</th><th className="p-2">20일</th><th className="p-2">40일</th><th className="p-2">매수 쪽</th><th className="p-2">매도 쪽</th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.map((x) => {
+              const same = (d: number | null | undefined) => (d === null || d === undefined || !Number.isFinite(d) ? "text-muted-foreground" : Math.sign(d) === Math.sign(x.diff) ? "" : "text-rose-600 font-semibold");
+              return (
+                <tr key={x.kind + x.scope + x.ind + x.out} className="border-b">
+                  <td className="p-2 whitespace-nowrap">{x.kind} · {x.scope}</td>
+                  <td className="p-2 whitespace-nowrap">{IND_LABEL[x.ind]} → {OUT_LABEL[x.out]}</td>
+                  <td className="p-1 text-center tabular-nums font-semibold">{fmtDiff(x.out, x.diff)}</td>
+                  <td className={`p-1 text-center tabular-nums ${same(x.vol_ctrl)}`}>{x.vol_ctrl === null ? "(자신)" : fmtDiff(x.out, x.vol_ctrl)}</td>
+                  <td className="p-1 text-center tabular-nums whitespace-nowrap" title={x.quint.map((q) => fmtLevel(x.out, q)).join(" → ")}>
+                    {x.quint.map((q) => fmtLevel(x.out, q)).join(" · ")} <span className={x.quint_steps >= 3 ? "text-emerald-700" : "text-rose-600"}>({x.quint_steps}/4)</span>
+                  </td>
+                  {[x.h5, x.h10, x.h20, x.h40].map((d, i) => <td key={i} className={`p-1 text-center tabular-nums ${same(d)}`}>{fmtDiff(x.out, d)}</td>)}
+                  <td className={`p-1 text-center tabular-nums ${same(x.long)}`}>{x.long === null ? "–" : fmtDiff("S1", x.long)}</td>
+                  <td className={`p-1 text-center tabular-nums ${same(x.short)}`}>{x.short === null ? "–" : fmtDiff("S1", x.short)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        변동성을 같게 맞춰도, 5·10·20·40일 어디서 봐도 방향이 모두 그대로였습니다. 코인 추세일 비율만 변동성을 맞추면 크기가 절반 아래로 줄었고, 축산 흔드는 날 비율은 5등분에서 꾸준하지 않았습니다. 주가지수 ADX의 차이는 대부분 매도 쪽(강한 추세 뒤 매도로 뒤집는 신호)에서 나왔습니다. 빨강은 원래 차이와 방향이 반대인 칸입니다. 5등분의 (n/4)는 이웃한 칸 네 번 중 판정 방향으로 움직인 횟수입니다. 매수·매도 쪽은 5일 채널 돌파 손익을 전날 포지션 방향으로 나눈 값입니다.
+        {pairs.length > 0 && <> 지표 겹침: 순위 상관이 0.4 넘는 짝은 {pairs.join(", ")}입니다. 특히 NITI MA와 추세일 비율은 0.7 안팎으로 거의 같은 정보이고, 효율비와 ADX도 0.4~0.5로 꽤 겹칩니다.</>}
+      </p>
+    </section>
   );
 }
 
@@ -75,24 +199,63 @@ export default function RegimeResults() {
   return (
     <div className="space-y-6">
       <section>
-        <h2 className="text-sm font-semibold text-muted-foreground mb-2">
+        <h2 className="text-sm font-semibold text-muted-foreground mb-1">
           핵심 결론 · 시장 국면 분석 {RESULTS.generated} · 2001년부터(코인 2014년부터) · 네 시기 중 세 시기 이상 같은 방향 + 99% 구간이 0을 넘을 때만 &apos;쓸모 있음&apos;
         </h2>
+        <p className="text-xs text-muted-foreground mb-2 flex flex-wrap gap-x-4">
+          <span>카드 색:</span>
+          <span><span className="inline-block w-2 h-3 align-middle bg-emerald-500 mr-1" />비중 조절 규칙으로 바꿔도 성과가 좋아짐(써도 됨)</span>
+          <span><span className="inline-block w-2 h-3 align-middle bg-amber-400 mr-1" />차이는 있었지만 규칙으로 바꾸면 나아지지 않음(참고만)</span>
+          <span><span className="inline-block w-2 h-3 align-middle bg-slate-400 mr-1" />주의점</span>
+        </p>
         <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
-          <Card tone="good" title="데이(국내 선물) · 효율비 상위 1/3 → 그 뒤 20일 추세일" value={fmtDiff("D3", v("데이", "국내", "er", "D3").diff)} sub={`평균 ${fmtLevel("D3", dayBase?.D3)} · 네 시기 ${v("데이", "국내", "er", "D3").same_dir_periods}/4 같은 방향`}>
-            효율비·NITI MA·추세일 비율이 높으면 그 뒤 한 달쯤 추세일이 조금 더 많고 장중 돌파 성과도 조금 낫습니다(효율비 {fmtDiff("D1", v("데이", "국내", "er", "D1").diff)}/일). 효과가 작아 비중을 조금 조절하는 정도의 근거입니다.
-          </Card>
-          <Card tone="warn" title="스윙(주가지수) · ADX 상위 1/3 → 그 뒤 20일 5일 채널 돌파" value={fmtDiff("S1", v("스윙", "주가지수", "adx", "S1").diff)} sub={`평균 ${fmtLevel("S1", RESULTS.baseline["스윙"]?.["주가지수"]?.S1)} · 네 시기 ${v("스윙", "주가지수", "adx", "S1").same_dir_periods}/4 같은 방향`}>
-            직관과 반대로, 이미 추세가 강할 때 그 뒤 채널 돌파 성과와 추세 지속도가 낮았습니다. 금속·축산에서도 ADX 상위 → 추세 지속도 낮음이 같은 방향으로 나와 &apos;널리&apos;로 표시됩니다.
-          </Card>
-          <Card tone="warn" title="스윙(코인) · NITI MA 상위 1/3 → 그 뒤 20일 5일 채널 돌파" value={fmtDiff("S1", v("스윙", "코인", "niti_ma", "S1").diff)} sub="Binance 자료로 다시 재도 같은 방향(−0.93) · 기간 짧음">
-            장중 움직임이 큰 날이 이어진 뒤에는 채널 돌파 성과가 크게 낮았습니다. 다만 2020–26만 따로 봐도 뚜렷했던 결과(†)이고 자료가 2014년부터라 다른 섹터보다 덜 믿을 만합니다.
-          </Card>
-          <Card tone="bad" title="국면이 20일 뒤에도 같은 3분위일 확률" value={`${pct(pers("스윙", "주가지수", "er"))} / ${pct(pers("스윙", "주가지수", "vol_ratio"))}`} sub="효율비 / 변동성 비율 (주가지수) · 우연이면 33%">
-            효율비·NITI·추세일 비율로 본 국면은 몇 주 안에 자주 바뀝니다. 변동성 비율과 자기상관은 오래 갑니다. 국면 판단은 수시로 다시 확인해야 합니다.
-          </Card>
+          {(() => {
+            const rc = ruleCheck("스윙", "주가지수");
+            const vv = v("스윙", "주가지수", "adx", "S1");
+            return (
+              <Card tone={rc?.helps ? "good" : "warn"} title="스윙(주가지수) · ADX 상위 1/3이면 비중 줄이기" value={rc ? `샤프 ${rc.base.toFixed(2)} → ${rc.tilt.toFixed(2)}` : fmtDiff("S1", vv.diff)} sub={rc ? `기울이기 규칙 · 네 시기 중 ${rc.periodsBetter}번 좋아짐 · 그 뒤 20일 채널 돌파 차이 ${fmtDiff("S1", vv.diff)}` : ""}>
+                이미 추세가 강할 때(ADX 상위) 그 뒤 5일 채널 돌파 성과가 낮았고, 이 차이로 비중을 조절하면(상위 0.5 · 하위 1.5) 수익 대비 변동이 네 시기 모두 나아졌습니다. 가장 쓸 만한 결과입니다.
+              </Card>
+            );
+          })()}
+          {(() => {
+            const a = ruleCheck("스윙", "축산"), m = ruleCheck("스윙", "금속");
+            return (
+              <Card tone={a?.helps ? "good" : "warn"} title="스윙(축산·금속) · ADX 상위면 추세 지속도 낮음" value={a ? `축산 샤프 ${a.base.toFixed(2)} → ${Math.max(a.tilt, a.reduce).toFixed(2)}` : "–"} sub={m ? `금속 ${m.base.toFixed(2)} → ${Math.max(m.tilt, m.reduce).toFixed(2)} (네 시기 중 ${m.periodsBetter}번)` : ""}>
+                두 섹터 모두 ADX가 높으면 그 뒤 추세 지속도가 낮았습니다(주가지수와 같은 방향, &apos;널리&apos;). 규칙으로 바꾸면 축산은 네 시기 중 {a?.periodsBetter}번 좋아졌고, 금속은 차이가 거의 없었습니다.
+              </Card>
+            );
+          })()}
+          {(() => {
+            const rc = ruleCheck("데이", "국내");
+            return (
+              <Card tone={rc?.helps ? "good" : "warn"} title="데이(국내 선물) · 효율비 상위 1/3 → 그 뒤 20일 추세일" value={fmtDiff("D3", v("데이", "국내", "er", "D3").diff)} sub={`평균 ${fmtLevel("D3", dayBase?.D3)} · 비중 규칙 샤프 ${rc ? `${rc.base.toFixed(2)} → ${Math.max(rc.tilt, rc.reduce).toFixed(2)}` : "–"}`}>
+                효율비·NITI MA가 높은 시기에는 추세일과 장중 돌파 성과가 조금 늘었지만, 손익의 흔들림도 함께 커져서 비중을 늘리고 줄이는 규칙으로 바꾸면 샤프가 오히려 낮아졌습니다. 시장 성격을 아는 참고로만 쓰세요.
+              </Card>
+            );
+          })()}
+          {(() => {
+            const rc = ruleCheck("스윙", "코인");
+            return (
+              <Card tone={rc?.helps ? "good" : "warn"} title="스윙(코인) · NITI MA 상위 1/3 → 그 뒤 20일 채널 돌파" value={fmtDiff("S1", v("스윙", "코인", "niti_ma", "S1").diff)} sub={`비중 규칙 샤프 ${rc ? `${rc.base.toFixed(2)} → ${Math.max(rc.tilt, rc.reduce).toFixed(2)}, 네 시기 중 ${rc.periodsBetter}번` : "–"} · 기간 짧음`}>
+                차이는 컸지만(Binance 자료로도 같은 방향), 규칙으로 바꾸면 앞 두 시기만 조금 나아지고 2020년 뒤 두 시기는 오히려 나빠졌습니다. 낙폭 대비 수익도 낮아졌습니다. 참고로만 쓰세요.
+              </Card>
+            );
+          })()}
+        </div>
+        <div className="mt-3 rounded-lg border border-l-4 border-l-slate-400 bg-background p-3 text-xs leading-relaxed">
+          <b>주의점</b>: 효율비·NITI·추세일 비율로 본 국면이 20일 뒤에도 같은 3분위일 확률은 {pct(pers("스윙", "주가지수", "er"))}(효율비, 주가지수)로 우연(33%)과 비슷합니다. 국면 판단은 며칠마다 다시 확인해야 합니다(변동성 비율은 {pct(pers("스윙", "주가지수", "vol_ratio"))}로 오래 갑니다).
+          {RESULTS.stage4?.null && (
+            <>
+              {" "}우연 점검: 지표와 날짜의 짝을 무작위로 끊고 같은 판정을 {RESULTS.stage4.null["스윙"].n}번 다시 내 보니, 통과하는 판정이 데이 평균 {RESULTS.stage4.null["데이"].mean.toFixed(1)}개(실제 {RESULTS.stage4.null["데이"].actual}개),
+              스윙 평균 {RESULTS.stage4.null["스윙"].mean.toFixed(1)}개(실제 {RESULTS.stage4.null["스윙"].actual}개)였습니다. 실제 통과 수만큼 나온 적은 데이 {pct(RESULTS.stage4.null["데이"].p)}, 스윙 {pct(RESULTS.stage4.null["스윙"].p)}로, 통과한 결과는 대체로 우연이 아닙니다. 다만 우연으로도 1~2개는 통과하므로 그중 한두 개는 운일 수 있습니다.
+            </>
+          )}
         </div>
       </section>
+
+      <RuleBacktest />
+      <Robustness />
 
       <section className="bg-background border rounded-xl p-4 space-y-3">
         <h2 className="text-lg font-semibold">데이 트레이딩 판정표</h2>

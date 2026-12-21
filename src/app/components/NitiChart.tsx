@@ -79,8 +79,8 @@ const Tri = ({ cx, cy, up }: { cx?: number; cy?: number; up: boolean }) =>
 const NitiChart: React.FC<{ data: NitiData[]; asset: string; mode?: "signed" | "abs"; showBars?: boolean; syncId?: string }> = ({ data, asset, mode = "signed", showBars = false, syncId }) => {
   const abs = mode === "abs";
   const profile = profileFor(asset);
-  // 판정이 있는 지표가 없으면(에너지·농산 등) 참고로 ADX·효율비를 그립니다.
-  const keys = keysFor(profile).length ? keysFor(profile) : (["adx", "er"] as RegimeKey[]);
+  // 판정이 있는 지표가 없는 섹터(에너지·농산·통화·금리)는 아래 패널에 선을 그리지 않습니다(의미 있는 것처럼 보이지 않게).
+  const keys = keysFor(profile);
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
   const toggle = (k: string) => setHidden((h) => ({ ...h, [k]: !h[k] }));
 
@@ -138,8 +138,14 @@ const NitiChart: React.FC<{ data: NitiData[]; asset: string; mode?: "signed" | "
         </ComposedChart>
       </ResponsiveContainer>
 
+      {!keys.length && (
+        <p className="text-[11px] text-muted-foreground px-2 mt-2">
+          {profile.sector ? `${profile.sector} 섹터는` : "이 종목은"} 2001년부터의 검증을 통과한 국면 지표가 없어 국면 패널을 그리지 않습니다. 가격과 추세일만 참고하세요.
+        </p>
+      )}
+      {(keys.length > 0 || showBars) && <>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground px-2 mt-2 mb-1">
-        <span className="font-medium text-foreground">국면 지표 백분위(최근 250거래일, 점선 = 1/3·2/3 경계)</span>
+        {keys.length > 0 && <span className="font-medium text-foreground">국면 지표 백분위(최근 250거래일, 점선 = 1/3·2/3 경계)</span>}
         {keys.map((k) => chip(k, <>{swLine(KEY_COLOR[k])}{keyLabel(k)}</>))}
         {showBars && chip("bars", <><span className="inline-block w-2 h-3 rounded-sm" style={{ background: abs ? FLAT : UP }} />일일 NITI</>)}
       </div>
@@ -155,13 +161,14 @@ const NitiChart: React.FC<{ data: NitiData[]; asset: string; mode?: "signed" | "
               {rows.map((d) => <Cell key={d.time} fill={abs ? FLAT : barColor(d.signed)} />)}
             </Bar>
           )}
-          <ReferenceLine yAxisId="r" y={1 / 3} stroke="#9ca3af" strokeDasharray="4 3" />
-          <ReferenceLine yAxisId="r" y={2 / 3} stroke="#9ca3af" strokeDasharray="4 3" />
+          {keys.length > 0 && <ReferenceLine yAxisId="r" y={1 / 3} stroke="#9ca3af" strokeDasharray="4 3" />}
+          {keys.length > 0 && <ReferenceLine yAxisId="r" y={2 / 3} stroke="#9ca3af" strokeDasharray="4 3" />}
           {keys.map((k) => (
             <Line key={k} hide={!!hidden[k]} yAxisId="r" type="monotone" dataKey={`r_${k}`} stroke={KEY_COLOR[k]} strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls={false} />
           ))}
         </ComposedChart>
       </ResponsiveContainer>
+      </>}
     </div>
   );
 };

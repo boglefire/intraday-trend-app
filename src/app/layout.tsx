@@ -9,9 +9,9 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  // 사이트 이름: 국내·해외 선물, 지수, 코인의 추세 국면(일중 추세 강도·효율비·모멘텀)을 보는 도구
-  title: { default: "추세 국면 분석", template: "%s · 추세 국면 분석" },
-  description: "국내·해외 선물, 지수, 코인의 일중 추세 강도(NITI)와 추세 국면을 차트로 보고 검증합니다.",
+  // 사이트 이름: 섹터마다 검증을 통과한 지표로 데이·스윙 트레이딩의 시장 국면을 읽는 도구(시장 국면 분석 2026-12-21)
+  title: { default: "시장 국면 판독", template: "%s · 시장 국면 판독" },
+  description: "국내·해외 선물, 지수, 코인의 시장 국면을 섹터마다 검증을 통과한 지표로 읽고, 데이·스윙 트레이딩 판단과 검증 결과를 보여 줍니다.",
 };
 
 export default function RootLayout({
