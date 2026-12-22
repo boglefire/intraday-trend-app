@@ -22,7 +22,7 @@ export async function loadRange(
   start: Date,
   end: Date,
   loadYear: (year: number) => Promise<Bar[]>,
-  opts: { now?: Date; cache?: (fn: Loader, keyParts: string[]) => Loader; deadlineMs?: number; stamp?: string; earlier?: string[]; freshMs?: number } = {}
+  opts: { now?: Date; cache?: (fn: Loader, keyParts: string[]) => Loader; deadlineMs?: number; stamp?: string; earlier?: string[]; freshMs?: number; stored?: (year: number) => Bar[] } = {}
 ): Promise<{ bars: Bar[]; failedYears: number[] }> {
   // 함수 실행 시간(60초) 안에 답하도록, 이 시간까지 못 받은 해는 기다리지 않고 '못 받은 해'로 돌립니다.
   const deadlineMs = opts.deadlineMs ?? 45_000;
@@ -70,7 +70,11 @@ export async function loadRange(
       for (const b of r.value) if (b.date >= from && b.date <= to) byDate.set(b.date, b);
     } else {
       console.error(`[bars] ${key} ${years[i]}:`, r.reason);
-      failedYears.push(years[i]);
+      // 파일에 저장된 날까지는 씁니다. 며칠 늦은 정도면 그대로 답하고, 많이 비면 못 받은 해로 알립니다.
+      const kept = opts.stored?.(years[i]) ?? [];
+      for (const b of kept) if (b.date >= from && b.date <= to) byDate.set(b.date, b);
+      const last = kept.at(-1)?.date;
+      if (!last || now.getTime() - Date.parse(last) > 10 * 86400_000) failedYears.push(years[i]);
     }
   });
   // 출처마다 순서가 다릅니다(data.go.kr는 최근부터, KIS는 월물별로). ATR·ADX는 앞날에서 이어 계산하므로 반드시 날짜순이어야 합니다.

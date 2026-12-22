@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SonbalError } from "../src/lib/sonbal";
 import { activeMonth, loadYahooMonths } from "../src/lib/sources/yahoo";
+import { loadRange } from "../src/lib/yearCache";
 import { joinAfter } from "../src/lib/krx";
 import { findSymbol, sourceLabel } from "../src/lib/symbols";
 
@@ -22,7 +23,7 @@ test("the active month moves on about a week before the delivery month starts", 
 });
 
 test("each day comes from that day's active month; an expired month is skipped", async () => {
-  const bars = await loadYahooMonths({ root: "SI", suffix: "CMX", months: "HKNUZ" }, 2026, new Date("2026-12-22T20:00:00Z"), (async (_n: string, a: any) => {
+  const bars = await loadYahooMonths({ root: "SI", suffix: "CMX", months: "HKNUZ" }, 2026, new Date("2026-12-22T20:00:00Z"), "", (async (_n: string, a: any) => {
     if (a.symbol === "SIZ26.CMX") return reply([["2026-11-24", 40], ["2026-12-21", 10]]);
     if (a.symbol === "SIH27.CMX") return reply([["2026-11-24", 41], ["2026-12-21", 42]]);
     if (a.symbol === "SIK27.CMX") return reply([["2026-12-21", 43]]);
@@ -32,12 +33,27 @@ test("each day comes from that day's active month; an expired month is skipped",
 });
 
 test("an error on a month that trades now is a failure, not missing data", async () => {
-  const run = (msg: string) => loadYahooMonths({ root: "SI", suffix: "CMX", months: "HKNUZ" }, 2026, new Date("2026-12-22T20:00:00Z"), (async (_n: string, a: any) => {
+  const run = (msg: string) => loadYahooMonths({ root: "SI", suffix: "CMX", months: "HKNUZ" }, 2026, new Date("2026-12-22T20:00:00Z"), "", (async (_n: string, a: any) => {
     if (a.symbol === "SIH27.CMX" || msg.includes("500")) throw new SonbalError("upstream_error", msg);
     return reply([["2026-12-21", 43]]);
   }) as any);
   await assert.rejects(run("HTTP 404 from yahoo"));
   await assert.rejects(run("HTTP 500 from yahoo"));
+});
+
+test("with stored days only the months since then are asked for", async () => {
+  const asked: string[] = [];
+  await loadYahooMonths({ root: "SI", suffix: "CMX", months: "HKNUZ" }, 2026, new Date("2026-12-22T20:00:00Z"), "2026-12-18", (async (_n: string, a: any) => { asked.push(a.symbol); return reply([["2026-12-21", 1]]); }) as any);
+  assert.deepEqual(asked, ["SIH27.CMX", "SIK27.CMX"]);
+});
+
+test("when the live source is down, stored days are still used; a long gap is reported", async () => {
+  const b = (date: string) => ({ date, open: 1, high: 1, low: 1, close: 1 });
+  const run = (now: string) => loadRange("k", new Date(2026, 0, 1), new Date(2026, 11, 31), async () => { throw new Error("down"); },
+    { now: new Date(now), cache: (fn) => fn, stored: () => [b("2026-12-17"), b("2026-12-18")] });
+  const soon = await run("2026-12-22T14:00:00Z"), later = await run("2027-01-05T14:00:00Z");
+  assert.deepEqual([soon.bars.length, soon.failedYears], [2, []]);
+  assert.deepEqual([later.bars.length, later.failedYears], [2, [2026]]);
 });
 
 test("stored bars win; only later days come from the live source", () => {

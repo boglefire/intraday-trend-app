@@ -66,9 +66,19 @@ async function loadRawYear(s: SymbolSpec, year: number, now: Date): Promise<Bar[
     // 파일이 해 중간까지만 담긴 종목(금·구리·은)은 그 뒤 날짜만 출처에서 받아 잇습니다.
     const kept = loadBackfillYear(s.id, year), end = kept.at(-1)?.date ?? "";
     if (year < now.getFullYear() - 1 || end >= `${year}-12-29` || !hasSonbal()) return kept;
-    return joinAfter(kept, await fetchYear(s, year, now));
+    return joinAfter(kept, await fetchYear(s, year, now, end));
   }
   return fetchYear(s, year, now);
+}
+
+// 파일에 일부라도 담긴 해의 봉(없으면 빈 배열). 최근 시세를 못 받을 때 씁니다.
+function storedYear(s: SymbolSpec, year: number): Bar[] {
+  try {
+    const last = backfillLastYear(s.id);
+    return last !== null && year <= last ? loadBackfillYear(s.id, year) : [];
+  } catch {
+    return []; // 파일을 열 수 없으면(키 없음 등) 저장분 없이 원래 실패를 그대로 알립니다
+  }
 }
 
 export function joinAfter(kept: Bar[], live: Bar[]): Bar[] {
@@ -76,11 +86,11 @@ export function joinAfter(kept: Bar[], live: Bar[]): Bar[] {
   return [...kept, ...live.filter((b) => b.date > end)];
 }
 
-function fetchYear(s: SymbolSpec, year: number, now: Date): Promise<Bar[]> {
+function fetchYear(s: SymbolSpec, year: number, now: Date, after = ""): Promise<Bar[]> {
   switch (s.source) {
     case "datagokr": return loadDatagokrYear(s, year);
     case "yahoo": return loadYahooYear(s, year);
-    case "yahoo_months": return loadYahooMonths(s, year, now);
+    case "yahoo_months": return loadYahooMonths(s, year, now, after);
     case "kis": return loadKisYear(s, year);
     case "vndirect": return loadVndirectYear(s, year);
     case "datagokr_index": return loadDatagokrIndexYear(s, year);
@@ -203,7 +213,7 @@ async function getBars(
   // 쓸 수 있는 자료가 시작하는 해(symbols.ts의 since) 전은 받지 않습니다.
   const floor = Math.max(firstYear(spec), opts.floorYear ?? 0);
   const from = fetchStart.getFullYear() < floor ? new Date(floor, 0, 1) : fetchStart;
-  const { bars, failedYears } = await loadRange(cacheKey(spec), from, end, (y) => load(spec, y), { cache: opts.cache, stamp: sessionStamp(spec), earlier: earlierStamps(spec) });
+  const { bars, failedYears } = await loadRange(cacheKey(spec), from, end, (y) => load(spec, y), { cache: opts.cache, stamp: sessionStamp(spec), earlier: earlierStamps(spec), stored: (y) => storedYear(spec, y) });
   const yearsAsked = end.getFullYear() - from.getFullYear() + 1;
   if (failedYears.length === yearsAsked) {
     if (!direct && !hasSonbal()) {

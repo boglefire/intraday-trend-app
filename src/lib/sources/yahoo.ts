@@ -36,19 +36,21 @@ export function activeMonth(root: string, months: string, date: string, ahead = 
 }
 
 // 월물별 일봉을 그날의 월물로 골라 잇습니다. 만기가 지난 월물은 Yahoo에서 사라지므로, 없으면 그다음 월물로 채웁니다.
-export async function loadYahooMonths(spec: { root: string; suffix: string; months: string }, year: number, now: Date = new Date(), call: CallTool = callToolRaw): Promise<Bar[]> {
+// after: 이 날까지는 저장돼 있어 그 뒤만 필요하다는 뜻. 그동안의 월물과 다음 월물만 받습니다.
+export async function loadYahooMonths(spec: { root: string; suffix: string; months: string }, year: number, now: Date = new Date(), after = "", call: CallTool = callToolRaw): Promise<Bar[]> {
   const today = now.toISOString().slice(0, 10), last = today < `${year}-12-31` ? today : `${year}-12-31`;
-  const live = [0, 1, 2].map((k) => activeMonth(spec.root, spec.months, today, k)); // 지금 살아 있는 월물
-  const near = [`${year}-01-01`, last].flatMap((d) => [activeMonth(spec.root, spec.months, d), activeMonth(spec.root, spec.months, d, 1)]);
-  const spot = activeMonth(spec.root, spec.months, new Date(now.getTime() - 35 * 86400_000).toISOString().slice(0, 10)); // 막 넘어온 앞 월물
-  const codes = Array.from(new Set([...live, spot, ...near]));
+  const live = activeMonth(spec.root, spec.months, today);
+  const codes = new Set<string>([live]);
+  const first = after > `${year}-01-01` ? after : `${year}-01-01`;
+  for (let t = Date.parse(first); t <= Date.parse(last); t += 5 * 86400_000) codes.add(activeMonth(spec.root, spec.months, new Date(t).toISOString().slice(0, 10)));
+  codes.add(activeMonth(spec.root, spec.months, last)).add(activeMonth(spec.root, spec.months, last, 1));
   const by = new Map<string, Map<string, Bar>>();
-  await Promise.all(codes.map(async (code) => {
+  await Promise.all(Array.from(codes, async (code) => {
     try {
       by.set(code, new Map((await loadYahooYear({ ticker: `${code}.${spec.suffix}` }, year, call)).map((b) => [b.date, b])));
     } catch (e) {
       // 만기가 지나 사라진 월물(404)만 자료 없음으로 봅니다. 지금 거래되는 월물의 오류는 실패입니다.
-      if (e instanceof SonbalError && /\b404\b/.test(e.message) && code !== live[0]) return;
+      if (e instanceof SonbalError && /\b404\b/.test(e.message) && code !== live) return;
       throw e;
     }
   }));

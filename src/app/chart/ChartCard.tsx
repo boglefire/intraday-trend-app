@@ -102,6 +102,7 @@ export default function ChartCard({ item, period, bars, pickBasis, first, onChan
 
   const mine = data && data.asset === item.asset ? data : null;
   const range = useMemo<[number, number]>(() => (mine ? indexRange(mine.t, period.from, period.to) : [0, 0]), [mine, period.from, period.to]);
+  const stale = !!mine && mine.failedYears.includes(new Date().getFullYear()); // 올해 자료가 빠지면 마지막 판단은 옛 판단입니다
   const label = findSymbol(item.asset)?.label ?? item.asset;
   return (
     <section ref={box} className="panel min-w-0 p-4 sm:p-5" aria-label={label}>
@@ -124,8 +125,8 @@ export default function ChartCard({ item, period, bars, pickBasis, first, onChan
       ) : !mine ? <div className="space-y-3" role="status" aria-label="불러오는 중"><div className="skeleton h-7 w-64" /><div className="skeleton h-[508px] sm:h-[588px]" /></div>
       : !mine.t.length ? <p className="p-10 text-center text-sm text-ink-2">이 기간에는 자료가 없습니다. 위에서 기간을 늘려 보세요.</p> : (
         <>
-          {mine.failedYears.length > 0 && <p role="alert" className="mb-2 rounded-lg bg-hot-soft px-3 py-2 text-[13px] text-hot">{mine.failedYears.join(", ")}년 시세를 받지 못해 그 기간이 비어 있습니다. <button type="button" className="font-semibold underline" onClick={() => setTries((n) => n + 1)}>다시 받기</button></p>}
-          <Status d={mine} />
+          {mine.failedYears.length > 0 && <p role="alert" className="mb-2 rounded-lg bg-hot-soft px-3 py-2 text-[13px] text-hot">{mine.failedYears.join(", ")}년 시세를 {stale ? "다 받지 못했습니다. 지금 판단은 낼 수 없고, 차트는 " + mine.t.at(-1) + "까지입니다. " : "받지 못해 그 기간이 비어 있습니다. "}<button type="button" className="font-semibold underline" onClick={() => setTries((n) => n + 1)}>다시 받기</button></p>}
+          {!stale && <Status d={mine} />}
           <div className="mt-3 border-t pt-2"><RegimeChart data={mine} range={range} bars={bars ? item.nitiMode : "off"} onVisible={(a, b) => setSeen([a, b])} /></div>
           <Check d={mine} seen={seen ?? range} />
         </>
