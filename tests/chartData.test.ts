@@ -29,6 +29,8 @@ test("every column lines up with the dates and the last day matches the status",
   assert.equal(d.rule, true);
   assert.equal(d.now!.side, d.side.at(-1));
   assert.equal(d.now!.date, d.t.at(-1));
+  assert.equal(d.w.length, n);
+  assert.equal(d.w.at(-1), Number(d.size!.w.toFixed(3))); // 차트 끝값 = 상태 줄의 비중
   assert.equal(d.s1.at(-1), null); // 뒤 20일이 아직 없음
 });
 
@@ -46,4 +48,12 @@ test("ADX thirds decide the side; the efficiency ratio only breaks the middle", 
 test("the whole-history span starts at the symbol's first year", async () => {
   const d = await buildChart("BTCUSDT", "all", "original", now, opts);
   assert.equal(d.t[0].slice(0, 4), "2019");
+});
+
+test("the volatility size is empty for sectors where it failed and never above 1 where only reducing passed", async () => {
+  const cl = await buildChart("MCL", "3y", "original", now, opts);
+  assert.deepEqual([cl.size, cl.sizeMode, cl.w], [null, null, []]);
+  const corn = await buildChart("ZC", "3y", "original", now, opts);
+  assert.equal(corn.sizeMode, "줄이기만");
+  assert.ok(corn.w.some((x) => x !== null) && corn.w.every((x) => x === null || x <= 1));
 });

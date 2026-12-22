@@ -7,7 +7,7 @@ import { computeRegime, rollAdjust, channelS1Forward, channelParts, tercile, REG
 import { profileFor, type Terciles } from "./regimeRules";
 import { runBacktest, type BacktestResult } from "./backtest";
 import { loadRange } from "./yearCache";
-import { volSize, type VolSize } from "./volsize";
+import { volSize, weeklySizes, type VolSize } from "./volsize";
 import { hasSonbal } from "./sonbal";
 import { earlierStamps, onlyFinished, sessionStamp } from "./session";
 import { findSymbol, firstYear, sourceLabel, JUDGE_INDEX, type SymbolSpec } from "./symbols";
@@ -29,8 +29,9 @@ export class SeriesError extends Error {
 
 // 시장 국면(분석과 같은 지표): 값, 최근 250거래일 안 백분위, 3분위, 추세일 방향. 자료가 모자라거나 주말 봉이면 null.
 // s1: 그날부터 다음 20일 5일 채널 돌파 손익 합(ATR) — 그날 뒤 자료로 만든 값이라 지난 기간 확인용으로만 씁니다.
+// w: 그날 장이 끝났을 때의 변동성 비중(매주 마지막 거래일에 바뀜).
 // sd: 그날 5일 채널 돌파 손익(ATR) — 그날까지의 자료로 만든 값이라 계좌 손익 곡선 흉내(전체 현황의 잔고 반영 참고)에 씁니다.
-export type RegimeView = { v: Record<RegimeKey, number | null>; r: Record<RegimeKey, number | null>; t: Terciles; td: number; s1: number | null; sd: number | null; sl: number | null; ss: number | null };
+export type RegimeView = { v: Record<RegimeKey, number | null>; r: Record<RegimeKey, number | null>; t: Terciles; td: number; s1: number | null; sd: number | null; sl: number | null; ss: number | null; w: number | null };
 export type SeriesPoint = NitiPoint & { rg: RegimeView | null };
 export interface Series {
   points: SeriesPoint[];
@@ -113,11 +114,14 @@ async function ownSeries(id: string, startDateStr: string, endDateStr: string, m
   const reg = computeRegime(rb, { weekends: prof.weekends });
   const s1 = new Map<string, number | null>();
   const sdaily = new Map<string, (number | null)[]>();
+  const wk = new Map<string, number | null>();
   let size: VolSize | null = null;
   {
     const kept = new Set(reg.map((r) => r.date));
     const seq = rb.filter((b) => kept.has(b.date));
     size = volSize(seq);
+    weeklySizes(seq).forEach((v, i) => wk.set(seq[i].date, v));
+    if (size && size.asOf === seq.at(-1)?.date) wk.set(size.asOf, size.w);
     channelS1Forward(seq).forEach((v, i) => s1.set(seq[i].date, v));
     const cp = channelParts(seq);
     seq.forEach((x, i) => sdaily.set(x.date, [cp.both[i], cp.long[i], cp.short[i]]));
@@ -128,7 +132,7 @@ async function ownSeries(id: string, startDateStr: string, endDateStr: string, m
     if (!r) return { ...p, rg: null };
     const v = Object.fromEntries(REGIME_KEYS.map((k) => [k, r[k]])) as Record<RegimeKey, number | null>;
     const t = Object.fromEntries(REGIME_KEYS.map((k) => [k, tercile(r.rank[k])])) as Terciles;
-    return { ...p, rg: { v, r: r.rank, t, td: r.td, s1: s1.get(p.time) ?? null, sd: sdaily.get(p.time)?.[0] ?? null, sl: sdaily.get(p.time)?.[1] ?? null, ss: sdaily.get(p.time)?.[2] ?? null } };
+    return { ...p, rg: { v, r: r.rank, t, td: r.td, s1: s1.get(p.time) ?? null, sd: sdaily.get(p.time)?.[0] ?? null, sl: sdaily.get(p.time)?.[1] ?? null, ss: sdaily.get(p.time)?.[2] ?? null, w: wk.get(p.time) ?? null } };
   });
   const { points, nitiMean } = windowFrom(all, startDateStr);
   return { points, nitiMean, failedYears, source: sourceLabel(spec), size };

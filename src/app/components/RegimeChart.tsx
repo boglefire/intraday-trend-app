@@ -2,7 +2,7 @@
 // 종가 위에 국면 배경을 깔고, 아래 칸에 판단에 쓰는 지표의 백분위를 그립니다. 끌면 이동, 두 손가락·단추로 확대합니다.
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  createChart, createSeriesMarkers, HistogramSeries, LineSeries, LineStyle, CrosshairMode, PriceScaleMode,
+  createChart, createSeriesMarkers, HistogramSeries, LineSeries, LineStyle, LineType, CrosshairMode, PriceScaleMode,
   type IChartApi, type ISeriesPrimitive, type IPrimitivePaneView, type Logical, type Time, type SeriesAttachedParameter, type SeriesMarker,
 } from "lightweight-charts";
 import type { ChartData } from "@/lib/chartData";
@@ -143,9 +143,20 @@ export default function RegimeChart({ data, range, bars, onVisible }: {
         lines.push({ s, strong: k.strong });
         if (!n) for (const [v, title] of [[200 / 3, "상위"], [100 / 3, "하위"]] as const) s.createPriceLine({ price: v, color: ink2, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title });
       }
-      const [a, b] = chart.panes();
-      a.setStretchFactor(2.6); b?.setStretchFactor(1);
     }
+    const paneOfSize = data.keys.length || bars !== "off" ? 2 : 1;
+    if (data.w.length) {
+      const s = chart.addSeries(LineSeries, {
+        color: c("var(--k-volRatio)"), lineWidth: 2, lineType: LineType.WithSteps, priceLineVisible: false, lastValueVisible: true, crosshairMarkerRadius: 3,
+        priceFormat: { type: "custom", formatter: (v: number) => `×${v.toFixed(2)}`, minMove: 0.01 },
+        // 1배 선이 늘 보이게 합니다.
+        autoscaleInfoProvider: (own: () => { priceRange: { minValue: number; maxValue: number } | null } | null) => { const r = own()?.priceRange; return r ? { priceRange: { minValue: Math.min(0.5, r.minValue), maxValue: Math.max(1.2, r.maxValue) } } : null; },
+      }, paneOfSize);
+      s.setData(data.t.map((time, i) => { const v = data.w[i]; return v == null ? { time } : { time, value: v }; }));
+      s.createPriceLine({ price: 1, color: ink2, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: "평소" });
+    }
+    const [top, ...rest] = chart.panes();
+    if (rest.length) { top.setStretchFactor(2.6); rest.forEach((p, n) => p.setStretchFactor(n + 1 === paneOfSize ? 0.6 : 1)); }
     const ts = chart.timeScale();
     let timer: ReturnType<typeof setTimeout> | undefined;
     ts.subscribeVisibleLogicalRangeChange((r) => {
@@ -181,6 +192,7 @@ export default function RegimeChart({ data, range, bars, onVisible }: {
             <span className={k.strong ? "font-semibold" : "text-ink-2"}>{k.label}</span> {data.v[k.key]?.[i] ?? "–"} <span className="text-ink-2">{TER(data.r[k.key]?.[i])}</span>
           </span>
         ))}
+        {data.w[i] != null && <span className="inline-flex items-center gap-1.5"><span className="inline-block w-3.5" style={{ borderTop: "2px solid var(--k-volRatio)" }} /><span className="text-ink-2">변동성 비중</span> ×{data.w[i]!.toFixed(2)}</span>}
         {data.td[i] ? <span className={data.td[i]! > 0 ? "text-up" : "text-down"}>{data.td[i]! > 0 ? "▲ 상승 추세일" : "▼ 하락 추세일"}</span> : null}
         {long && <span className="text-ink-2">로그 눈금{data.keys.some((k) => k.strong) && data.keys.length > 1 ? ", 규칙 지표만 표시" : ""}</span>}
         <span className="ml-auto flex gap-1">
@@ -188,7 +200,7 @@ export default function RegimeChart({ data, range, bars, onVisible }: {
           <button type="button" className="btn min-h-8 w-8 px-0" onClick={() => zoom(1.6)} aria-label="축소">−</button>
         </span>
       </div>
-      <div ref={box} role="img" aria-label={`${data.label} 종가와 국면 차트, ${data.t[0]}부터 ${data.t.at(-1)}까지`} className={data.keys.length || bars !== "off" ? "h-[400px] sm:h-[460px]" : "h-[320px]"} />
+      <div ref={box} role="img" aria-label={`${data.label} 종가와 국면 차트, ${data.t[0]}부터 ${data.t.at(-1)}까지`} className={data.keys.length || bars !== "off" ? (data.w.length ? "h-[460px] sm:h-[540px]" : "h-[400px] sm:h-[460px]") : data.w.length ? "h-[400px]" : "h-[320px]"} />
     </div>
   );
 }

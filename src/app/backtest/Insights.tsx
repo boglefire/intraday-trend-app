@@ -1,5 +1,6 @@
 // 검증 결과를 어디에 쓰는지로 묶은 요약
 import { RESULTS, fmtLevel, ruleCheck } from "@/lib/regimeRules";
+import { S10, US3 } from "@/lib/stages";
 
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? "–" : `${Math.round(v * 100)}%`);
 
@@ -27,7 +28,8 @@ export default function Insights() {
           <>스윙 판단은 효과가 오래 갑니다(ADX 과열의 영향 5일 {adx?.h5.toFixed(2)} → 20일 {adx?.h20.toFixed(2)} → 40일 {adx?.h40.toFixed(2)} ATR). 매일보다 주 단위로 확인하면 됩니다.</>,
         ]} />
         <Group title="위험 관리에 쓸 것" items={[
-          <><b>변동성 수준</b>은 20일 뒤에도 같은 국면일 확률이 {pct(pers("스윙", "주가지수", "vol_ratio"))}로 가장 오래 갑니다(추세 지표는 33% 안팎). 계약 수와 손절 폭을 변동성에 맞추는 근거가 됩니다.</>,
+          <><b>변동성 수준</b>은 20일 뒤에도 같은 국면일 확률이 {pct(pers("스윙", "주가지수", "vol_ratio"))}로 가장 오래 갑니다(추세 지표는 33% 안팎). 그래서 변동성이 커지면 계약 수를 줄이는 방식이 주가지수·금속·코인 스윙의 낙폭을 줄였습니다. 에너지·축산·통화·금리에서는 통과하지 못했습니다.</>,
+          <>비슷한 지수를 여러 개 하는 것은 나눈 것이 아닙니다. 미국 지수 세 종목은 실제로 {US3?.eff.toFixed(1)}종목, 코인 네 종목은 {S10?.sets.find((s) => s.name === "코인")?.eff.toFixed(1)}종목에 나눈 정도였습니다.</>,
           <>데이: 효율비가 높으면 다음 1주일에 추세일이 많아집니다(5일 {er ? `+${(er.h5 * 100).toFixed(1)}%p` : "–"}, 20일 {er ? `+${(er.h20 * 100).toFixed(1)}%p` : "–"}). 휩쏘 날도 함께 늘어나 &apos;판을 키울 때&apos;가 아니라 &apos;움직임이 커질 것을 대비할 때&apos;입니다(비중 규칙은 샤프를 낮춤).</>,
           <>금속은 변동성 수준이 높아지면 그 뒤 추세 지속도가 낮았습니다.</>,
         ]} />

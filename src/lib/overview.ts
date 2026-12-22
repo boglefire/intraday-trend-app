@@ -3,8 +3,9 @@ import type { Terciles } from "./regimeRules";
 import { profileFor, swingSide, swingIsRule, daySignals, keysFor, ruleKeys } from "./regimeRules";
 import type { RegimeKey } from "./regime";
 import { symbolBalance, SCALE_STATE_LABEL, STAGE7, DIRS, type BalancePoint, type Dir } from "./scaleup";
-import { sizeFor, type VolSize } from "./volsize";
+import { sizeFor, sizeMode, type VolSize } from "./volsize";
 import { forwardDays, scorecard, type FwdDay, type FwdPoint, type Scorecard } from "./scorecard";
+import { US3 } from "./stages";
 import { SYMBOLS, hasFuture, type Group, type SymbolSpec } from "./symbols";
 
 export type OverviewPoint = { time: string; close: number; rg: { t: Terciles; r: Record<RegimeKey, number | null> } | null };
@@ -40,6 +41,8 @@ export type Overview = {
   rows: OverviewRow[];
   errors: OverviewError[];
   forward: Scorecard; // 규칙을 정한 뒤에 생긴 자료만 센 성적(지수 10개)
+  dayUs: VolSize | null; // 나스닥 데이의 변동성 비중(줄일 때만 검증을 통과)
+  us3: { n: number; eff: number } | null; // 미국 지수 세 종목을 함께 할 때의 실질 종목 수
   usable: { group: string; dir: Dir }[]; // 잔고 반영 규칙을 쓸 만한 섹터·방향
 };
 
@@ -123,10 +126,13 @@ export async function buildOverview(
   clearTimeout(timer);
   queue.length = 0;
   const done = symbols.map((s, i) => out[i] ?? fail(s, "시간 안에 받지 못했습니다"));
+  const ndx = done.find((r): r is OverviewRow => r.id === "IDX-NDX" && !("error" in r))?.size;
   return {
     generatedAt: (opts.now ?? new Date()).toISOString(),
     rows: done.filter((r): r is OverviewRow => !("error" in r)),
     errors: done.filter((r): r is OverviewError => "error" in r),
+    dayUs: ndx && sizeMode("데이", "미국") ? { ...ndx, w: Math.min(1, ndx.w) } : null,
+    us3: US3 && { n: US3.n, eff: US3.eff },
     forward: scorecard(fwd.filter(Boolean)),
     usable: (STAGE7.usable ?? []).filter((u) => u.kind === "스윙").map((u) => ({ group: u.group, dir: u.dir })),
   };

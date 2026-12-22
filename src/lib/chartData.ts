@@ -8,6 +8,7 @@ import {
   IND_LABEL, daySignals, keysFor, persistFor, profileFor, readToday, ruleCheck, ruleKeys, swingIsRule, swingSide, type Line, type RuleCheck,
 } from "./regimeRules";
 import { KEY_LABEL } from "./labels";
+import { sizeFor, sizeMode, type VolSize } from "./volsize";
 import { findSymbol, firstYear, JUDGE_INDEX, type Group } from "./symbols";
 
 export const SPANS = ["3y", "all"] as const;
@@ -30,6 +31,9 @@ export type ChartData = {
   rule: boolean; // 스윙 판단을 규칙으로 써도 되는지
   keys: { key: RegimeKey; label: string; strong: boolean }[];
   now: { date: string; side: -1 | 0 | 1 | null; day: number | null; swing: Line[]; dayLines: Line[] } | null;
+  size: VolSize | null; // 지금 변동성 비중. 검증을 통과한 섹터만
+  sizeMode: "주마다" | "줄이기만" | null;
+  w: (number | null)[]; // 날마다의 변동성 비중(통과한 섹터만, 아니면 빈 배열)
   checks: Check[];
   persist: { label: string; p: number }[];
   t: string[]; // 날짜
@@ -62,6 +66,7 @@ export async function buildChart(id: string, span: Span, basis: NitiBasis = "ori
   const dy = p.dayRules.length ? ruleCheck("데이", p.day) : null;
   if (sw) checks.push({ kind: "스윙", rc: sw });
   if (dy) checks.push({ kind: "데이", rc: dy });
+  const mode = sizeMode("스윙", p.sector);
   const persist = new Map<string, number>();
   for (const [kind, vs] of [["스윙", p.swing], ["데이", p.dayRules]] as const)
     for (const v of vs) {
@@ -73,6 +78,8 @@ export async function buildChart(id: string, span: Span, basis: NitiBasis = "ori
     sector: p.sector, judge: p.judge, dayMarket: p.day, dayHint: p.dayHint, hasSwing: p.swing.length > 0, rule: swingIsRule(p),
     keys: keys.map((k) => ({ key: k, label: KEY_LABEL[k], strong: strong.has(k) })),
     now: last?.rg && read ? { date: last.time, side: swingSide(p, last), day: p.day ? daySignals(p, last.rg.t) : null, swing: read.swing, dayLines: read.day } : null,
+    size: sizeFor(p.sector, s.size ?? null), sizeMode: mode,
+    w: mode ? pts.map((x) => { const w = x.rg?.w; return w == null ? null : rd(mode === "줄이기만" ? Math.min(1, w) : w, 3); }) : [],
     checks, persist: Array.from(persist, ([label, x]) => ({ label, p: x })),
     t: pts.map((x) => x.time),
     c: pts.map((x) => Number(x.close.toPrecision(8))),

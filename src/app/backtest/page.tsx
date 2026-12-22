@@ -12,12 +12,12 @@ const Old = dynamic(() => import("./OldAnalysis"), { ssr: false, loading: Wait }
 const TABS = [
   { id: "summary", label: "결론", C: Conclusion },
   { id: "rules", label: "비중 규칙", C: tab("RulesTab") },
+  { id: "sizing", label: "변동성 비중·분산", C: Sizing },
+  { id: "balance", label: "잔고 반영", C: tab("BalanceTab") },
+  { id: "forward", label: "새 자료 성적표", C: Forward },
   { id: "verdicts", label: "지표별 판정", C: tab("VerdictTab") },
   { id: "robust", label: "우연·지속 점검", C: tab("RobustTab") },
   { id: "symbols", label: "종목별", C: tab("SymbolTab") },
-  { id: "balance", label: "잔고 반영", C: tab("BalanceTab") },
-  { id: "sizing", label: "변동성 비중·분산", C: Sizing },
-  { id: "forward", label: "새 자료 성적표", C: Forward },
   { id: "method", label: "방법과 한계", C: tab("MethodTab") },
   { id: "old", label: "이전 분석", C: Old },
 ] as const;
@@ -26,10 +26,11 @@ export default function BacktestPage() {
   const [on, setOn] = useState<string>("summary");
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const read = () => { const h = location.hash.slice(1); if (TABS.some((t) => t.id === h)) setOn(h); };
+    const read = () => { const h = location.hash.slice(1).split("-")[0] || "summary"; if (TABS.some((t) => t.id === h)) setOn(h); };
+    const move = () => { read(); scrollTo({ top: 0 }); }; // 결론 카드에서 다른 탭으로 갈 때
     read();
-    addEventListener("hashchange", read);
-    return () => removeEventListener("hashchange", read);
+    addEventListener("hashchange", move);
+    return () => removeEventListener("hashchange", move);
   }, []);
   useEffect(() => { list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [on]);
   const select = (id: string) => { setOn(id); history.replaceState(null, "", id === "summary" ? location.pathname : `#${id}`); };

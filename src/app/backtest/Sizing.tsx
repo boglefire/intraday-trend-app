@@ -1,20 +1,21 @@
 "use client";
 // 9단계(변동성에 맞춘 비중)와 10단계(함께 잃는 위험)
-import { RESULTS } from "@/lib/regimeRules";
+import { useEffect } from "react";
+import { S10, US3 } from "@/lib/stages";
 import { SIZE_ROWS, sizeMode } from "@/lib/volsize";
 
-type Joint = { name: string; n: number; rho: number; eff: number; loseBad: number; loseNull: number; loseAll: number; weeks: number };
-const S10 = (RESULTS as unknown as { stage10?: { rho: number; pairs: number; sets: Joint[] } }).stage10;
 const f2 = (x: number) => (x < 0 ? `−${Math.abs(x).toFixed(2)}` : x.toFixed(2));
 const pc = (x: number) => `${Math.round(x * 100)}%`;
 
 export default function Sizing() {
+  // 결론의 '함께 잃는 위험' 카드에서 오면 그 표로 바로 갑니다.
+  useEffect(() => { if (location.hash === "#sizing-joint") document.getElementById("joint")?.scrollIntoView(); }, []);
   const groups = Array.from(new Set(SIZE_ROWS.map((r) => `${r.kind}|${r.group}`))).map((k) => {
     const [kind, group] = k.split("|"), mode = sizeMode(kind, group);
     return { kind, group, mode, r: SIZE_ROWS.find((x) => x.kind === kind && x.group === group && x.mode === (mode ?? "주마다"))! };
   }).sort((a, b) => Number(!!b.mode) - Number(!!a.mode));
   const eq = groups.find((g) => g.kind === "스윙" && g.group === "주가지수")?.r;
-  const us = S10?.sets.find((s) => s.name === "미국 지수 3종");
+  const us = US3;
   return (
     <div className="space-y-6">
       <section className="panel space-y-3 p-4 sm:p-5">
@@ -36,7 +37,7 @@ export default function Sizing() {
           </table>
         </div>
         <ul className="max-w-[90ch] list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-ink-2">
-          <li><b className="text-ink">비중</b> = 최근 250거래일 변동성(ATR 20일 ÷ 종가)의 가운데 값 ÷ 지금 변동성. 0.25~2배로 자르고 매주 마지막 거래일에 바꿉니다. 비교 대상은 금액 비중을 늘 똑같이 두는 것입니다.</li>
+          <li><b className="text-ink">비중</b> = 최근 250거래일 변동성(ATR 20일 ÷ 종가)의 가운데 값 ÷ 지금 변동성. 0.25~2배로 자르고 매주 마지막 거래일에 바꿉니다. 비교 대상은 금액 비중을 늘 똑같이 두는 것입니다. 결론 탭의 샤프(주가지수 0.67)는 처음부터 ATR로 맞춘 손익이라 여기 값과 다릅니다.</li>
           <li>낙폭과 나쁜 20일은 1년 흔들림으로 나눈 값이라 비중 크기와 상관없이 비교됩니다. 탈락한 범위는 &apos;매주 늘리고 줄이기&apos;의 값을 보여 줍니다.</li>
           <li>기준(결과를 보기 전에 고정): 낙폭이 전체와 네 시기 중 셋 이상에서 줄고, 샤프가 0.05 넘게 나빠지지 않고, 종목 60% 이상에서 줄 것. 국내 데이는 묶음으로는 나았지만 종목 넷 중 하나에서만 줄어 탈락했습니다.</li>
           <li>국면 규칙(과열이면 줄이기)은 처음부터 ATR 단위, 즉 변동성에 맞춘 손익 위에서 검증했습니다. 그래서 두 비중은 곱해서 쓸 수 있습니다.</li>
@@ -45,7 +46,7 @@ export default function Sizing() {
       </section>
 
       {S10 && (
-        <section className="panel space-y-3 p-4 sm:p-5">
+        <section id="joint" className="panel space-y-3 p-4 sm:p-5">
           <h2 className="text-lg font-semibold">여러 종목을 같이 하면 실제로 몇 종목에 나눈 것과 같은가</h2>
           {us && <p className="max-w-[80ch] text-sm">S&amp;P500·나스닥100·다우 세 종목을 같은 위험으로 하면 실제로는 <b>{us.eff.toFixed(1)}종목</b>에 나눈 정도입니다. 셋이 함께 나빴던 주에는 {pc(us.loseBad)}가 동시에 잃었습니다.</p>}
           <div className="scroll-x rounded-lg border">

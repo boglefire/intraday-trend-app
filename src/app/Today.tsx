@@ -9,6 +9,7 @@ import { ACCOUNTS, readAccount } from "@/lib/accounts";
 import { KEY_LABEL, SECTOR_ORDER, pctText, shortName, tinyName, toneOf } from "@/lib/labels";
 import MiniRegime from "./components/MiniRegime";
 import RegimeMap from "./components/RegimeMap";
+import SizePanel from "./components/SizePanel";
 import { BalanceChip, DayText, SIDE_WORD, SizeText, SwingChip, Track } from "./components/Chips";
 
 const DIRS: Dir[] = ["양방향", "매수", "매도"];
@@ -18,7 +19,10 @@ const isWeights = (v: unknown): v is Record<string, number> => !!v && typeof v =
 const FILTERS = ["전체", "규칙", "과열", "유리", "바뀜"] as const;
 type Filter = (typeof FILTERS)[number];
 const chartHref = (id: string) => `/chart?asset=${encodeURIComponent(id)}`;
+// 같은 지수로 판단하는 종목(코스피200·미니코스피200)은 판단이 똑같으므로 한 번만 셉니다.
+export const onePerIndex = (rows: OverviewRow[]) => rows.filter((r, i) => !r.judge || rows.findIndex((x) => x.judge === r.judge) === i);
 const names = (rows: OverviewRow[]) => rows.map((r) => tinyName(r.label)).join(", ");
+const num = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(2)}`;
 const kst = (iso: string) => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
 
 function headline(rule: OverviewRow[]): { big: string; small: string } {
@@ -32,7 +36,7 @@ function headline(rule: OverviewRow[]): { big: string; small: string } {
 }
 
 function Changes({ rows }: { rows: OverviewRow[] }) {
-  const xs = rows.filter((r) => r.side !== null && r.prev !== null && r.since <= 5 && !r.twin).sort((a, b) => Number(b.rule) - Number(a.rule) || a.since - b.since).slice(0, 8);
+  const xs = onePerIndex(rows).filter((r) => r.side !== null && r.prev !== null && r.since <= 5 && !r.twin).sort((a, b) => Number(b.rule) - Number(a.rule) || a.since - b.since).slice(0, 8);
   return (
     <section className="panel flex flex-col p-4 sm:p-5" aria-labelledby="changes">
       <h2 id="changes" className="text-base font-semibold">최근 5거래일에 바뀐 판단</h2>
@@ -59,7 +63,7 @@ function Changes({ rows }: { rows: OverviewRow[] }) {
 function Balance({ rows, usable, dir, setDir }: { rows: OverviewRow[]; usable: { group: string; dir: Dir }[]; dir: Dir; setDir: (d: Dir) => void }) {
   const [weights, setWeights] = useStored<Record<string, number>>("balanceWeights:v1", {}, isWeights);
   const tradable = rows.filter((r) => !r.twin);
-  const pick = (f: (s: number) => boolean) => tradable.filter((r) => { const b = r.bal?.[dir]; return b?.usable && b.lines.length > 0 && f(b.score); });
+  const pick = (f: (s: number) => boolean) => onePerIndex(tradable).filter((r) => { const b = r.bal?.[dir]; return b?.usable && b.lines.length > 0 && f(b.score); });
   const good = pick((s) => s > 0), bad = pick((s) => s < 0);
   const items = tradable.map((r) => ({ id: r.id, group: r.group, bal: r.bal?.[dir] ?? null }));
   const groups = usable.filter((u) => u.dir === dir).map((u) => u.group);
@@ -179,7 +183,7 @@ export default function Today() {
   const [q, setQ] = useState("");
   const [dir, setDir] = useStored<Dir>("balanceDir:v1", "양방향", isDir);
   const rows = useMemo(() => data?.rows ?? [], [data]);
-  const rule = rows.filter((r) => r.rule && r.side !== null && !r.twin);
+  const rule = onePerIndex(rows.filter((r) => r.rule && r.side !== null && !r.twin));
   const ndx = rows.find((r) => r.id === "IDX-NDX")?.day;
   const text = q.trim().toLowerCase();
   const show = (r: OverviewRow) =>
@@ -218,10 +222,16 @@ export default function Today() {
                     return [up.length ? `다음 1주일쯤 추세일·휩쏘가 많아질 쪽: ${names(up)}.` : "", dn.length ? `움직임이 잦아들 쪽: ${names(dn)}.` : ""].filter(Boolean).join(" ");
                   })()}
                 </span>
+                <p className="mt-1.5"><span className="font-semibold">새 자료 성적</span>{" "}
+                  <span className="text-ink-2">{data.forward.days ? `규칙을 고정한 뒤 ${data.forward.days}거래일: 규칙 ${num(data.forward.curve.at(-1)!.rule)}, 비중 그대로 ${num(data.forward.curve.at(-1)!.base)} ATR. 1년이 안 된 성적으로는 결론을 내리지 않습니다.` : "규칙을 고정한 뒤의 결과가 아직 없습니다. 다음 거래일부터 쌓입니다."}</span>{" "}
+                  <Link href="/backtest#forward" className="link">성적표</Link>
+                </p>
               </div>
             </section>
             <Changes rows={rows} />
           </div>
+
+          <SizePanel rows={onePerIndex(rows.filter((r) => !r.twin))} dayUs={data.dayUs} us3={data.us3} />
 
           <Balance rows={rows} usable={data.usable} dir={dir} setDir={setDir} />
 
@@ -260,7 +270,7 @@ export default function Today() {
               <li><b className="text-ink">채운 색은 규칙, 점선은 참고</b>입니다. 처음 보는 시기에서도 비중 조절이 나았던 것은 주가지수 스윙뿐입니다.</li>
               <li><b className="text-ink">주가지수 과열</b>은 ADX가 최근 250거래일의 상위 1/3이라는 뜻입니다. ADX가 가운데면 효율비로 가릅니다. 추세가 이미 강할 때 그 뒤 20일의 추세 추종 손익이 낮았습니다.</li>
               <li><b className="text-ink">잔고 반영</b>은 일봉으로 흉내 낸 5일 채널 돌파 손익 곡선이 기준입니다. 효과가 작고, 실제 시스템의 곡선과 다를 수 있습니다.</li>
-              <li><b className="text-ink">주가지수 선물은 지수로 판단</b>합니다. 실제 매매는 월물을 갈아타므로 교체 때의 가격 차이는 손익이 아닙니다. 국내 데이 참고만 하루 안의 움직임이라 선물로 봅니다.</li>
+              <li><b className="text-ink">주가지수 선물은 지수로 판단</b>합니다. 실제 매매는 월물을 갈아타므로 교체 때의 가격 차이는 손익이 아닙니다. 미니코스피200은 코스피200과 같은 지수로 판단하므로 위 요약에서는 하나로 셉니다. 국내 데이 참고만 하루 안의 움직임이라 선물로 봅니다.</li>
               <li><b className="text-ink">변동성 비중</b>은 지금 변동성이 지난 1년의 보통보다 크면 1보다 작아집니다. 계약 수에 곱해 쓰는 값이고, 검증에서 낙폭이 줄어든 섹터(주가지수·금속·코인, 농산은 줄일 때만)에만 나옵니다. 이미 변동성에 맞춰 계약 수를 정하고 있다면 다시 곱하지 마세요.</li>
               <li><b className="text-ink">데이 참고</b>의 미국 선물은 나스닥100 지수(정규장)로 봅니다.</li>
               <li>장이 끝난 날의 봉만 씁니다. 국면은 몇 주 안에 자주 바뀌니 며칠마다 다시 보세요. 과거 통계이며 매매 권유가 아닙니다.</li>

@@ -2,9 +2,8 @@
 // 11단계: 규칙을 정한 뒤에 생긴 자료로만 매기는 성적표
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useOverview } from "@/lib/clientData";
-import { RESULTS } from "@/lib/regimeRules";
+import { S11 } from "@/lib/stages";
 
-const S11 = (RESULTS as unknown as { stage11?: { side: Record<string, [number, number]>; power: { years: number; windows: number; hit: number; rule: number }[] } }).stage11;
 const NAME = { "-1": "과열", "0": "보통", "1": "추종 유리" } as Record<string, string>;
 const f = (x: number | null | undefined, d = 3) => (x === null || x === undefined ? "–" : `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(d)}`);
 const pc = (x: number) => `${Math.round(x * 100)}%`;
