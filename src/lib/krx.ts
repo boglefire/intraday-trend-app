@@ -8,7 +8,7 @@ import { profileFor, type Terciles } from "./regimeRules";
 import { runBacktest, type BacktestResult } from "./backtest";
 import { loadRange } from "./yearCache";
 import { hasSonbal } from "./sonbal";
-import { onlyFinished } from "./session";
+import { earlierStamps, onlyFinished, sessionStamp } from "./session";
 import { findSymbol, firstYear, sourceLabel, type SymbolSpec } from "./symbols";
 import { backfillLastYear, loadBackfillYear, currentBackfillVersion } from "./backfill";
 import { loadDatagokrYear } from "./sources/datagokr";
@@ -155,7 +155,7 @@ async function getBars(
   // 쓸 수 있는 자료가 시작하는 해(symbols.ts의 since) 전은 받지 않습니다.
   const floor = Math.max(firstYear(spec), opts.floorYear ?? 0);
   const from = fetchStart.getFullYear() < floor ? new Date(floor, 0, 1) : fetchStart;
-  const { bars, failedYears } = await loadRange(cacheKey(spec), from, end, (y) => load(spec, y), { cache: opts.cache });
+  const { bars, failedYears } = await loadRange(cacheKey(spec), from, end, (y) => load(spec, y), { cache: opts.cache, stamp: sessionStamp(spec), earlier: earlierStamps(spec) });
   const yearsAsked = end.getFullYear() - from.getFullYear() + 1;
   if (failedYears.length === yearsAsked) {
     if (!direct && !hasSonbal()) {

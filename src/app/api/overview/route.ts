@@ -10,8 +10,8 @@ export const maxDuration = 60;
 export async function GET(request: Request) {
   new URL(request.url); // 요청마다 실행(빌드할 때 미리 만들지 않게)
   const now = new Date();
-  // 잔고 반영 판단은 자기 손익 곡선의 250일 백분위가 필요해 약 2년 반을 봅니다(끝난 해는 저장본).
-  const start = format(sub(now, { months: 30 }), "yyyy-MM-dd");
+  // 차트(3년)와 같은 기간으로 계산해 두 화면의 판단이 늘 같게 합니다. 잔고 반영 판단에도 2년 반 넘는 자료가 필요합니다.
+  const start = format(sub(now, { years: 3 }), "yyyy-MM-dd");
   const end = format(now, "yyyy-MM-dd");
   const o = await buildOverview(async (id) => {
     const s = await getSeries(id, start, end, 20);

@@ -22,7 +22,7 @@ export async function loadRange(
   start: Date,
   end: Date,
   loadYear: (year: number) => Promise<Bar[]>,
-  opts: { now?: Date; cache?: (fn: Loader) => Loader; deadlineMs?: number } = {}
+  opts: { now?: Date; cache?: (fn: Loader, keyParts: string[]) => Loader; deadlineMs?: number; stamp?: string; earlier?: string[]; freshMs?: number } = {}
 ): Promise<{ bars: Bar[]; failedYears: number[] }> {
   // 함수 실행 시간(60초) 안에 답하도록, 이 시간까지 못 받은 해는 기다리지 않고 '못 받은 해'로 돌립니다.
   const deadlineMs = opts.deadlineMs ?? 45_000;
@@ -37,25 +37,43 @@ export async function loadRange(
   const results = await Promise.allSettled(
     years.map(async (y) => {
       const loader = () => loadYear(y);
-      const run = opts.cache
-        ? opts.cache(loader)
-        : await nextCache(loader, ["bars", key, String(y)], revalidateFor(y, now));
-      return Promise.race([run(), deadline]);
+      const ttl = revalidateFor(y, now);
+      const cached = async (fn: Loader, parts: string[]) => (opts.cache ? opts.cache(fn, parts) : await nextCache(fn, parts, ttl))();
+      const base = ["bars", key, String(y)];
+      if (ttl === false || !opts.stamp) return Promise.race([cached(loader, base), deadline]);
+      // 올해: 새 거래일 자료를 먼저 청하고, 늦거나 실패하면 마지막으로 저장된 자료로 답합니다(종목을 통째로 빼지 않게).
+      const fresh = cached(loader, [...base, opts.stamp]);
+      fresh.catch(() => {});
+      let late: ReturnType<typeof setTimeout> | undefined;
+      const slow = new Promise<never>((_, reject) => { late = setTimeout(() => reject(new Error("slow")), opts.freshMs ?? 20_000); });
+      try {
+        return await Promise.race([fresh, slow, deadline]);
+      } catch (first) {
+        for (const s of opts.earlier ?? []) {
+          try { return await cached(async () => { throw new Error("not stored"); }, [...base, s]); } catch { /* 그 이름표로 저장된 것이 없음 */ }
+        }
+        if (first instanceof Error && first.message === "slow") return Promise.race([fresh, deadline]);
+        throw first;
+      } finally {
+        clearTimeout(late);
+      }
     })
   );
   clearTimeout(timer);
 
   const from = format(start, "yyyy-MM-dd");
   const to = format(end, "yyyy-MM-dd");
-  const bars: Bar[] = [];
+  const byDate = new Map<string, Bar>();
   const failedYears: number[] = [];
   results.forEach((r, i) => {
     if (r.status === "fulfilled") {
-      for (const b of r.value) if (b.date >= from && b.date <= to) bars.push(b);
+      for (const b of r.value) if (b.date >= from && b.date <= to) byDate.set(b.date, b);
     } else {
       console.error(`[bars] ${key} ${years[i]}:`, r.reason);
       failedYears.push(years[i]);
     }
   });
+  // 출처마다 순서가 다릅니다(data.go.kr는 최근부터, KIS는 월물별로). ATR·ADX는 앞날에서 이어 계산하므로 반드시 날짜순이어야 합니다.
+  const bars = Array.from(byDate.values()).sort((a, b) => (a.date < b.date ? -1 : 1));
   return { bars, failedYears };
 }

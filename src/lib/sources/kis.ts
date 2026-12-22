@@ -36,10 +36,21 @@ function contractBarsShared(code: string, exchange: string, call: CallTool, now:
   const key = `${exchange}|${code}`;
   const hit = memo.get(key);
   if (hit && Date.now() - hit.at < MEMO_MS) return hit.p;
-  const p = contractBars(code, exchange, call, now);
+  const p = settledContract(code, exchange, call, now);
   memo.set(key, { at: Date.now(), p });
   p.catch(() => memo!.delete(key)); // 실패는 남기지 않습니다
   return p;
+}
+
+// 만기 달이 두 달 넘게 지난 월물은 더 바뀌지 않으므로 한 번만 받아 계속 씁니다(해마다 만기 월물 여러 개를 매번 다시 받지 않게).
+export function isSettled(code: string, now: Date): boolean {
+  const y = 2000 + Number(code.slice(-2)), m = MONTH_LETTERS.indexOf(code.at(-3)!);
+  return y * 12 + m + 2 <= now.getUTCFullYear() * 12 + now.getUTCMonth();
+}
+async function settledContract(code: string, exchange: string, call: CallTool, now: Date): Promise<Bar[]> {
+  if (call !== callToolRaw || !isSettled(code, now)) return contractBars(code, exchange, call, now);
+  const { unstable_cache } = await import("next/cache");
+  return unstable_cache(() => contractBars(code, exchange, call, now), ["kis-contract", "v1", exchange, code], { revalidate: false })();
 }
 
 async function contractBars(code: string, exchange: string, call: CallTool, now: Date): Promise<Bar[]> {
