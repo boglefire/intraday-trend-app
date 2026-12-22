@@ -29,9 +29,12 @@ import { symbolBalance, analysisTarget, isUsable } from "../src/lib/scaleup";
 test("per-symbol balance uses the group's direction rules and gives an index the same answer as its future", () => {
   assert.equal(analysisTarget("KRW-BTC"), "BTC");
   assert.equal(analysisTarget("BNBUSDT"), "BNB");
-  assert.equal(analysisTarget("MES"), "ES");
+  assert.equal(analysisTarget("MES"), "IDX-SPX");
+  assert.equal(analysisTarget("MGC"), "GC");
   assert.ok(isUsable("주가지수", "양방향"));
   assert.ok(!isUsable("코인", "양방향"));
+  assert.ok(!isUsable("에너지", "매수")); // 만기 교체 보정을 엄격하게 하면 버티지 못함
+  assert.ok(isUsable("축산", "매수") && isUsable("농산", "매수"));
   const pts = fx.pnl.map((p: number, i: number) => ({ time: `d${i}`, rg: { sd: p, sl: p > 0 ? p : 0, ss: p < 0 ? p : 0,
     r: { volRatio: fx.m.m_vol[i], adx: fx.m.m_adx[i], er: fx.m.m_er[i] } } }));
   assert.deepEqual(symbolBalance("IDX-SPX", "주가지수", "양방향", pts), symbolBalance("MES", "주가지수", "양방향", pts));

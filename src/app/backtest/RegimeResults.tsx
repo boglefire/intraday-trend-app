@@ -2,6 +2,7 @@
 // 시장 국면 분석(2026-12-21) 결과. 숫자는 src/data/regime-results.json(분석 코드가 만든 집계값)에서 읽습니다.
 import { useState } from "react";
 import { STAGE7 } from "@/lib/scaleup";
+import { findSymbol } from "@/lib/symbols";
 import BalanceMatrix from "./BalanceMatrix";
 import { SharpeBars, EquityGrid, ChanceHist, QuintileGrid, PersistBars } from "./Charts";
 import { RESULTS, IND_LABEL, OUT_LABEL, OUT_NOTE, fmtDiff, fmtLevel, type Verdict } from "@/lib/regimeRules";
@@ -154,7 +155,7 @@ function PerSymbol() {
       </p>
       <ul className="list-disc pl-5 text-[13px] space-y-1 leading-relaxed">
         <li>종목 하나로 통과한 판정은 {nul ? `${nul.actual}개로, 우연이면 평균 ${nul.mean.toFixed(0)}개` : "–"}보다 많았습니다. 종목 단위 차이도 실제로 있다는 뜻이지만, 그중 {nul ? nul.mean.toFixed(0) : "–"}개 안팎은 운일 수 있습니다.</li>
-        <li>종목이 섹터 평균과 다른 정도는 앞 절반(2001–2012)과 뒤 절반(2013–2026)에서 이어지지 않았습니다(순위 상관 {all ? sg(all.rho) : "–"}, p {all ? all.p.toFixed(2) : "–"}). 예: 금이 ADX 과열 뒤 주가지수처럼 약해지는 성질은 뒤 절반에만 있었고, S&amp;P500·나스닥·다우는 ADX 효과의 방향이 두 절반에서 뒤집혔습니다. 돈육(HE)은 두 절반 모두 같았습니다.</li>
+        <li>종목이 섹터 평균과 다른 정도는 앞 절반(2001–2012)과 뒤 절반(2013–2026)에서 이어지지 않았습니다(순위 상관 {all ? sg(all.rho) : "–"}, p {all ? all.p.toFixed(2) : "–"}). 예: 금이 ADX 과열 뒤 주가지수처럼 약해지는 성질은 뒤 절반에만 있었고, S&amp;P500·나스닥100·닛케이는 2020년 뒤만 보면 ADX가 높을 때 손익이 오히려 높았습니다. 돈육(HE)은 두 절반 모두 같았습니다.</li>
         <li>그래서 섹터 판정을 유지합니다. 같은 검사로 섹터 규칙도 처음 보는 시기에서 쟀더니 주가지수만 버텼고, 축산은 나아지지 않아 참고로 내렸습니다.</li>
       </ul>
       <div className="overflow-x-auto">
@@ -189,7 +190,7 @@ function PerSymbol() {
               <tbody>
                 {s.symbolPasses.map((r, i) => (
                   <tr key={i} className="border-t">
-                    <td className="p-2 whitespace-nowrap">{r.kind} {r.group}</td><td className="p-2 whitespace-nowrap">{r.target}</td>
+                    <td className="p-2 whitespace-nowrap">{r.kind} {r.group}</td><td className="p-2 whitespace-nowrap">{findSymbol(r.target)?.label ?? r.target}</td>
                     <td className="p-2 whitespace-nowrap">{IND_LABEL[r.ind]} → {OUT_LABEL[r.out]}</td>
                     <td className="p-2 text-center tabular-nums">{fmtDiff(r.out, r.diff)}</td><td className="p-2 text-center">{r.same}/4</td>
                     <td className="p-2 text-center">{r.sector_useful ? "○" : "×"}</td>
@@ -281,8 +282,9 @@ function ScaleUpSymbols() {
       <ul className="list-disc pl-5 text-[13px] space-y-1 leading-relaxed">
         <li><b>처음 보는 시기까지 버틴 곳:</b> {(s.usable ?? []).map((u) => `${u.group}(${u.dir})`).join(", ")}. 효과는 작습니다(수익/낙폭 비율 차이 +0.001~+0.03).</li>
         <li><b>주가지수(양방향):</b> 최근에 많이 벌었거나 손익 곡선이 평균보다 많이 위, ADX·효율비가 높을 때 그 뒤 20일 손익이 낮았습니다 — 늘려 반영은 미루는 쪽.</li>
+        <li><b>만기 교체 점검:</b> 만기가 있는 선물은 교체 보정을 더 엄격하게(전날 ATR의 2배 → 1배) 해도 버틴 묶음만 남겼습니다. 에너지(매수)는 여기서 탈락해 참고로 내렸고, 농산(매수)은 0.5배까지 낮추면 탈락하는 경계선입니다.</li>
         <li><b>데이·코인:</b> 종목 하나씩으로는 처음 보는 시기에서 버틴 규칙이 없습니다. 아래 &apos;코인 계좌&apos; 결과는 네 코인을 묶은 곡선에서만 나왔습니다.</li>
-        {s.null && <li>우연 점검: 통과 {s.null.actual}개, 우연이면 평균 {s.null.mean.toFixed(1)}개(100번 중 95번은 {Math.round(s.null.p95)}개 이하). 우연보다 많지만, 통과한 것 가운데 상당수(약 40%)는 운일 수 있습니다.</li>}
+        {s.null && <li>우연 점검: 통과 {s.null.actual}개, 우연이면 평균 {s.null.mean.toFixed(1)}개(100번 중 95번은 {Math.round(s.null.p95)}개 이하). 우연보다 많지만, 통과한 것 가운데 상당수(약 {Math.round((s.null.mean / s.null.actual) * 100)}%)는 운일 수 있습니다.</li>}
       </ul>
       <BalanceMatrix />
       <details>
@@ -321,7 +323,7 @@ function ScaleUpSymbols() {
             })}
           </tbody>
         </table>
-        <p className="mt-1 text-[13px] text-ink-2">종목 × 빼 둔 시기 가운데 매월 그대로 반영할 때보다 수익/낙폭 비율이 높았던 비율 · 평균 차이(샤프 0.5로 맞춘 손익). &apos;쓸 만함&apos; = 셋 중 하나라도 50% 이상이고 평균이 플러스.</p>
+        <p className="mt-1 text-[13px] text-ink-2">종목 × 빼 둔 시기 가운데 매월 그대로 반영할 때보다 수익/낙폭 비율이 높았던 비율 · 평균 차이(샤프 0.5로 맞춘 손익). &apos;쓸 만함&apos; = 셋 중 하나라도 50% 이상이고 평균이 플러스이며, 만기 교체 보정을 엄격하게 해도 그럴 것.</p>
       </details>
     </section>
   );
@@ -495,7 +497,7 @@ export function MethodTab() {
           <li><b>판정</b>: 날짜 60일 묶음 부트스트랩 99% 구간이 0을 넘고, 네 시기(2001–07, 2008–12, 2013–19, 2020–26) 중 세 시기 이상 같은 방향이며, 95% 수준에서 반대로 뚜렷한 시기가 없을 때만 &apos;쓸모 있음&apos;입니다.</li>
           <li><b>미래 자료</b>: 지표와 3분위는 그날까지의 자료로만 계산하고, 결과는 그다음 날부터 20일로 잽니다. 2001년 전 자료는 지표 준비 계산에만 씁니다.</li>
           <li><b>자료</b>: 국내 선물은 2019년까지 예스트레이더 연결선물, 그 뒤 data.go.kr 근월물. 해외 선물은 예스트레이더 연결선물(2003년부터)에 앞부분을 Yahoo(비공식) 원래 크기 선물로 비율 연결. 미니·마이크로는 원래 크기 선물로 분석했습니다. 해외 선물은 전날 ATR의 2배 넘는 시가 갭을 만기 교체로 보고 비율 보정했는데(23종목 1,277일), 진짜 밤사이 갭도 일부 지워졌을 수 있습니다(축산은 보정 전후 부호가 바뀐 칸이 14칸 중 4칸).</li>
-          <li><b>주가지수는 지수로</b>(2026-12-22): 연결선물은 월물 교체 때의 가격 차이가 끼어들고, 작은 차이는 위 보정에도 걸리지 않습니다. 실제 매매는 월물을 갈아타 순수 움직임만 손익이 되므로 주가지수 스윙의 판정·비중 규칙·잔고 반영을 지수 10개로 다시 검증해 바꿨습니다. 교체 차이를 뺀 선물 손익에 대해서도 지수 ADX와 선물 ADX의 효과는 비슷했습니다(−0.44, −0.43 ATR). 섹터를 합친 &apos;전체&apos;, 우연 점검, 걸어가며 검증, 종목별 결과, 계좌로 묶은 결과는 연결선물로 낸 값 그대로입니다. 국내 데이는 하루 안의 움직임이라 선물로 봅니다. 지수로 바꾸면 몸통 크기와 추세일 비율이 검증을 통과하지 못했습니다.</li>
+          <li><b>주가지수는 지수로</b>(2026-12-22): 연결선물은 월물 교체 때의 가격 차이가 끼어들고, 작은 차이는 위 보정에도 걸리지 않습니다. 실제 매매는 월물을 갈아타 순수 움직임만 손익이 되므로 주가지수 스윙의 판정·비중 규칙·잔고 반영을 지수 10개로 다시 검증해 바꿨습니다. 교체 차이를 뺀 선물 손익에 대해서도 지수 ADX와 선물 ADX의 효과는 비슷했습니다(−0.44, −0.43 ATR). 합산·우연 점검·종목별·계좌별 결과까지 모두 지수 기준으로 다시 계산했습니다. 지표와 설정은 바꾸지 않았습니다. 국내 데이는 하루 안의 움직임이라 선물로 봅니다. 지수로 바꾸면 몸통 크기와 추세일 비율이 검증을 통과하지 못했습니다.</li>
           <li><b>흉내 낸 매매</b>: 결과는 일봉으로 흉내 낸 장중 돌파(시가 ± 전날 범위의 절반, 수수료 0.03 ATR)와 5일 채널 돌파입니다. 실제 분봉 시스템의 피라미딩이나 개별 필터가 들어간 손익과는 다를 수 있습니다.</li>
           <li><b>남은 한계</b>: 종목 목록을 지금 정했습니다(살아남은 종목 위주). 금리는 국내 10년국채 하나, 통화는 둘뿐이라 표본이 적습니다. 코인은 주말도 거래해 &apos;20일&apos;이 달력 약 3주입니다.</li>
         </ul>

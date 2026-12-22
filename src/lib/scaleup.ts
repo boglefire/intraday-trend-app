@@ -2,6 +2,7 @@
 // 분석 코드(scripts/stage6_scaleup.py의 unit_frame)와 같은 계산입니다. 계좌 손익 곡선 = 종목 평균 5일 채널 돌파 손익(ATR)의 누적.
 import { pctRank, tercile } from "./regime";
 import { RESULTS } from "./regimeRules";
+import { JUDGE_INDEX } from "./symbols";
 
 type Num = number | null;
 export const SCALE_STATES = ["ret20", "ret60", "dd", "ma_gap", "m_vol", "m_adx", "m_er"] as const;
@@ -56,15 +57,11 @@ type S7 = { verdicts?: V7[]; exceptions?: { group: string; dir: Dir; state: stri
   policy?: { kind: string; group: string; dir: Dir; mode: string; better: number; dmar: number; dmdd: number; rules: number }[]; null?: { actual: number; mean: number; p95: number; n: number; p: number } };
 export const STAGE7: S7 = (RESULTS as unknown as { stage7?: S7 }).stage7 ?? {};
 
-// 앱 종목 → 분석 종목(미니·마이크로는 원래 크기 선물)
-const TARGET: Record<string, string> = {
-  미니코스피200: "코스피200", MES: "ES", MNQ: "NQ", MYM: "YM", GXM: "DAX", OMK: "NK", VN: "VN30",
-  "IDX-KS200": "코스피200", "IDX-KQ150": "코스닥150", "IDX-SPX": "ES", "IDX-NDX": "NQ", "IDX-DJI": "YM", "IDX-DAX": "DAX", "IDX-HSI": "HSI", "IDX-TWII": "TX", "IDX-N225": "NK", "IDX-VN30": "VN30",
-  MCL: "CL", MGC: "GC", MHG: "HG", SIL: "SI",
-};
+// 앱 종목 → 분석 종목. 주가지수 선물은 판단에 쓰는 지수, 미니·마이크로 원자재는 원래 크기 선물.
+const TARGET: Record<string, string> = { MCL: "CL", MGC: "GC", MHG: "HG", SIL: "SI" };
 export const analysisTarget = (id: string): string => {
   const c = id.match(/^KRW-(\w+)$/)?.[1] ?? id.match(/^(\w+)USDT$/)?.[1];
-  return c ?? TARGET[id] ?? id;
+  return c ?? JUDGE_INDEX[id] ?? TARGET[id] ?? id;
 };
 export const isUsable = (group: string | null, dir: Dir): boolean => !!group && !!STAGE7.usable?.some((u) => u.kind === "스윙" && u.group === group && u.dir === dir);
 

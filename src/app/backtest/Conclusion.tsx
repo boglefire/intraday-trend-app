@@ -55,7 +55,7 @@ export default function Conclusion() {
             </tbody>
           </table>
         </div>
-        {n && <p className="mt-3 max-w-[90ch] text-[13px] leading-relaxed text-ink-2">첫 관문을 우연으로 지날 수도 있습니다. 지표와 날짜의 짝을 무작위로 {n["스윙"].n}번 끊어 다시 재 보니 우연으로는 스윙 평균 {n["스윙"].mean.toFixed(1)}개, 데이 평균 {n["데이"].mean.toFixed(1)}개가 통과했고, 실제로는 {n["스윙"].actual}개와 {n["데이"].actual}개가 통과했습니다. 그중 한두 개는 운일 수 있습니다. 이 점검은 주가지수를 연결선물로 볼 때 한 것입니다.</p>}
+        {n && <p className="mt-3 max-w-[90ch] text-[13px] leading-relaxed text-ink-2">첫 관문을 우연으로 지날 수도 있습니다. 지표와 날짜의 짝을 무작위로 {n["스윙"].n}번 끊어 다시 재 보니 우연으로는 스윙 평균 {n["스윙"].mean.toFixed(1)}개, 데이 평균 {n["데이"].mean.toFixed(1)}개가 통과했고, 실제로는 {n["스윙"].actual}개와 {n["데이"].actual}개가 통과했습니다. 그중 한두 개는 운일 수 있습니다.</p>}
       </section>
       <Insights />
     </div>
