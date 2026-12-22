@@ -26,7 +26,7 @@ test("coin account rules come from the exported verdicts and read in the right d
 });
 
 import { symbolBalance, analysisTarget, isUsable } from "../src/lib/scaleup";
-test("per-symbol balance uses the group's direction rules and skips index charts", () => {
+test("per-symbol balance uses the group's direction rules and gives an index the same answer as its future", () => {
   assert.equal(analysisTarget("KRW-BTC"), "BTC");
   assert.equal(analysisTarget("BNBUSDT"), "BNB");
   assert.equal(analysisTarget("MES"), "ES");
@@ -34,7 +34,7 @@ test("per-symbol balance uses the group's direction rules and skips index charts
   assert.ok(!isUsable("코인", "양방향"));
   const pts = fx.pnl.map((p: number, i: number) => ({ time: `d${i}`, rg: { sd: p, sl: p > 0 ? p : 0, ss: p < 0 ? p : 0,
     r: { volRatio: fx.m.m_vol[i], adx: fx.m.m_adx[i], er: fx.m.m_er[i] } } }));
-  assert.equal(symbolBalance("IDX-GSPC", "주가지수", "양방향", pts), null);
+  assert.deepEqual(symbolBalance("IDX-SPX", "주가지수", "양방향", pts), symbolBalance("MES", "주가지수", "양방향", pts));
   const b = symbolBalance("MES", "주가지수", "양방향", pts)!;
   assert.ok(b.usable && b.lines.length > 0);
   // 같은 자료면 상태는 분석 코드와 같음 → 마지막 날 3분위로 점수를 다시 계산

@@ -24,18 +24,22 @@ test("every column lines up with the dates and the last day matches the status",
   assert.ok(n > 700);
   assert.equal(d.t[0] >= "2023-06-30", true);
   for (const col of [d.c, d.side, d.day, d.td, d.s1, d.body, ...Object.values(d.r), ...Object.values(d.v)]) assert.equal(col!.length, n);
-  assert.deepEqual(d.keys.map((k) => k.key), ["adx"]);
+  assert.deepEqual(d.keys.map((k) => k.key).sort(), ["adx", "er"]);
+  assert.equal(d.judge, "S&P500 지수");
   assert.equal(d.rule, true);
   assert.equal(d.now!.side, d.side.at(-1));
   assert.equal(d.now!.date, d.t.at(-1));
   assert.equal(d.s1.at(-1), null); // 뒤 20일이 아직 없음
 });
 
-test("percentile thirds and the swing side agree on every day", async () => {
+test("ADX thirds decide the side; the efficiency ratio only breaks the middle", async () => {
   const d = await buildChart("MES", "3y", "original", now, opts);
   d.r.adx!.forEach((r, i) => {
     if (r === null || Math.abs(r - 1 / 3) < 0.001 || Math.abs(r - 2 / 3) < 0.001) return;
-    assert.equal(d.side[i] || 0, r >= 2 / 3 ? -1 : r < 1 / 3 ? 1 : 0, d.t[i]);
+    const e = d.r.er![i];
+    if (r < 2 / 3 && r >= 1 / 3 && (e === null || Math.abs(e - 1 / 3) < 0.001 || Math.abs(e - 2 / 3) < 0.001)) return;
+    const third = (x: number) => (x >= 2 / 3 ? -1 : x < 1 / 3 ? 1 : 0);
+    assert.equal(d.side[i] || 0, third(r) || third(e ?? 0.5), d.t[i]);
   });
 });
 

@@ -9,7 +9,7 @@ import { runBacktest, type BacktestResult } from "./backtest";
 import { loadRange } from "./yearCache";
 import { hasSonbal } from "./sonbal";
 import { earlierStamps, onlyFinished, sessionStamp } from "./session";
-import { findSymbol, firstYear, sourceLabel, type SymbolSpec } from "./symbols";
+import { findSymbol, firstYear, sourceLabel, JUDGE_INDEX, type SymbolSpec } from "./symbols";
 import { backfillLastYear, loadBackfillYear, currentBackfillVersion } from "./backfill";
 import { loadDatagokrYear } from "./sources/datagokr";
 import { loadYahooYear } from "./sources/yahoo";
@@ -70,13 +70,39 @@ function loadRawYear(s: SymbolSpec, year: number): Promise<Bar[]> {
   }
 }
 
-export async function getSeries(
-  id: string,
-  startDateStr: string,
-  endDateStr: string,
-  maPeriod: number,
-  opts: { cache?: (fn: () => Promise<Bar[]>) => () => Promise<Bar[]>; loadYear?: (s: SymbolSpec, y: number) => Promise<Bar[]>; gap?: boolean; basis?: NitiBasis } = {}
-): Promise<Series> {
+type SeriesOpts = { cache?: (fn: () => Promise<Bar[]>) => () => Promise<Bar[]>; loadYear?: (s: SymbolSpec, y: number) => Promise<Bar[]>; gap?: boolean; basis?: NitiBasis };
+
+export async function getSeries(id: string, startDateStr: string, endDateStr: string, maPeriod: number, opts: SeriesOpts = {}): Promise<Series> {
+  const via = JUDGE_INDEX[id];
+  if (!via) return ownSeries(id, startDateStr, endDateStr, maPeriod, opts);
+  // 국내 데이 판단은 하루 안의 움직임(시가→종가)으로 하고 선물에서 검증했으므로 그 지표만 선물에서 가져옵니다.
+  const [ix, fut] = await Promise.all([
+    ownSeries(via, startDateStr, endDateStr, maPeriod, opts),
+    profileFor(id).day ? ownSeries(id, startDateStr, endDateStr, maPeriod, opts) : null,
+  ]);
+  const name = findSymbol(via)!.label;
+  if (!fut) return { ...ix, source: `${name}로 판단 · ${ix.source}` };
+  return {
+    points: withIntraday(ix.points, fut.points), nitiMean: fut.nitiMean,
+    failedYears: Array.from(new Set([...ix.failedYears, ...fut.failedYears])).sort((a, b) => a - b),
+    source: `${name}로 판단, 하루 안 지표만 선물 · ${ix.source}`,
+  };
+}
+
+const INTRADAY: RegimeKey[] = ["niti", "trendFrac", "chopFrac"];
+// 여러 날에 걸친 지표(ADX·효율비·변동성)와 손익·종가는 지수, 하루 안의 지표와 몸통은 선물. 선물 봉이 없는 날의 하루 안 지표는 비웁니다.
+export function withIntraday(ix: SeriesPoint[], fut: SeriesPoint[]): SeriesPoint[] {
+  const by = new Map(fut.map((p) => [p.time, p]));
+  return ix.map((p) => {
+    const f = by.get(p.time);
+    if (!p.rg) return { ...(f ?? p), close: p.close, rg: null };
+    const mix = <T,>(a: Record<RegimeKey, T | null>, b?: Record<RegimeKey, T | null>) => ({ ...a, ...Object.fromEntries(INTRADAY.map((k) => [k, b?.[k] ?? null])) }) as Record<RegimeKey, T | null>;
+    const g = f?.rg;
+    return { ...(f ?? p), close: p.close, rg: { ...p.rg, v: mix(p.rg.v, g?.v), r: mix(p.rg.r, g?.r), t: mix(p.rg.t, g?.t) as Terciles, td: g?.td ?? 0 } };
+  });
+}
+
+async function ownSeries(id: string, startDateStr: string, endDateStr: string, maPeriod: number, opts: SeriesOpts): Promise<Series> {
   // 국면 지표는 ATR(250)과 250거래일 백분위가 필요해 약 2년을 더 받습니다.
   const { spec, bars, failedYears } = await getBars(id, startDateStr, endDateStr, maPeriod, { ...opts, extraTradingDays: REGIME_WARMUP_DAYS });
   const base = computeNiti(bars, ATR_PERIOD, maPeriod, { gap: opts.gap, basis: opts.basis });

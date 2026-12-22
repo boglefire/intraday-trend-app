@@ -8,7 +8,7 @@ import {
   IND_LABEL, daySignals, keysFor, persistFor, profileFor, readToday, ruleCheck, ruleKeys, swingIsRule, swingSide, type Line, type RuleCheck,
 } from "./regimeRules";
 import { KEY_LABEL } from "./labels";
-import { findSymbol, firstYear, type Group } from "./symbols";
+import { findSymbol, firstYear, JUDGE_INDEX, type Group } from "./symbols";
 
 export const SPANS = ["3y", "all"] as const;
 export type Span = (typeof SPANS)[number];
@@ -23,7 +23,7 @@ export type ChartData = {
   failedYears: number[];
   generatedAt: string;
   sector: string | null;
-  indexProxy: boolean;
+  judge: string | null; // 이 선물의 판단에 쓰는 지수 이름
   dayMarket: "국내" | "미국" | null;
   dayHint: boolean;
   hasSwing: boolean;
@@ -47,8 +47,9 @@ const rd = (v: number | null | undefined, d: number): number | null => (v === nu
 
 export async function buildChart(id: string, span: Span, basis: NitiBasis = "original", now: Date = new Date(), opts: Parameters<typeof getSeries>[4] = {}): Promise<ChartData> {
   const spec = findSymbol(id);
+  const from = findSymbol(JUDGE_INDEX[id] ?? id) ?? spec; // 자료가 시작하는 해는 판단에 쓰는 시세 기준
   const end = format(now, "yyyy-MM-dd");
-  const start = span === "all" && spec ? `${firstYear(spec)}-01-01` : format(sub(now, { years: 3 }), "yyyy-MM-dd");
+  const start = span === "all" && from ? `${firstYear(from)}-01-01` : format(sub(now, { years: 3 }), "yyyy-MM-dd");
   const s = await getSeries(id, start, end, 20, { ...opts, basis });
   const p = profileFor(id);
   const keys = keysFor(p);
@@ -68,8 +69,8 @@ export async function buildChart(id: string, span: Span, basis: NitiBasis = "ori
       if (x !== null && !persist.has(IND_LABEL[v.ind])) persist.set(IND_LABEL[v.ind], x);
     }
   return {
-    asset: id, label: spec!.label, group: spec!.group, source: s.source, span, firstYear: firstYear(spec!), failedYears: s.failedYears, generatedAt: now.toISOString(),
-    sector: p.sector, indexProxy: p.indexProxy, dayMarket: p.day, dayHint: p.dayHint, hasSwing: p.swing.length > 0, rule: swingIsRule(p),
+    asset: id, label: spec!.label, group: spec!.group, source: s.source, span, firstYear: firstYear(from!), failedYears: s.failedYears, generatedAt: now.toISOString(),
+    sector: p.sector, judge: p.judge, dayMarket: p.day, dayHint: p.dayHint, hasSwing: p.swing.length > 0, rule: swingIsRule(p),
     keys: keys.map((k) => ({ key: k, label: KEY_LABEL[k], strong: strong.has(k) })),
     now: last?.rg && read ? { date: last.time, side: swingSide(p, last), day: p.day ? daySignals(p, last.rg.t) : null, swing: read.swing, dayLines: read.day } : null,
     checks, persist: Array.from(persist, ([label, x]) => ({ label, p: x })),

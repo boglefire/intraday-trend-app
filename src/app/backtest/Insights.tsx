@@ -22,7 +22,7 @@ export default function Insights() {
       <p className="text-xs text-ink-2">아래 표와 그림에서 나온 결론을 어디에 쓰는지로 묶었습니다. 일봉으로 흉내 낸 매매(장중 돌파, 5일 채널 돌파) 기준이며 매매 권유가 아닙니다.</p>
       <div className="grid md:grid-cols-2 gap-3">
         <Group title="바로 운용에 쓸 것" items={[
-          <>스윙 <b>주가지수</b>는 ADX가 상위 1/3(추세 과열)이면 비중을 줄입니다. 규칙으로 바꾸면 샤프가 {eq?.base.toFixed(2)} → {eq?.tilt.toFixed(2)}로 네 시기 모두 좋아졌고, 시기 하나를 빼고 고른 규칙도 빼 둔 시기에서 {eq?.oos ? `${Math.round(eq.oos.secBetter * 100)}%(평균 +${eq.oos.secMinusBase.toFixed(2)})` : "–"} 나았습니다. 처음 보는 시기까지 버틴 유일한 규칙입니다.</>,
+          <>스윙 <b>주가지수</b>는 ADX가 상위 1/3(추세 과열)이면 비중을 줄입니다. 선물을 매매해도 판단은 지수로 합니다. 규칙으로 바꾸면 샤프가 {eq?.base.toFixed(2)} → {eq?.tilt.toFixed(2)}로 좋아졌고(네 시기 중 {eq?.periodsBetter}번), 시기 하나를 빼고 고른 규칙도 빼 둔 시기에서 {eq?.oos ? `${Math.round(eq.oos.secBetter * 100)}%(평균 +${eq.oos.secMinusBase.toFixed(2)})` : "–"} 나았습니다. 처음 보는 시기까지 버틴 유일한 규칙입니다.</>,
           <>과열의 손해는 대부분 <b>매도로 뒤집는 진입</b>에서 났습니다(주가지수 매도 {adx?.short?.toFixed(2)}, 매수 {adx?.long?.toFixed(2)} ATR). 강한 추세 끝에서 반대로 타는 신호를 특히 조심합니다.</>,
           <>스윙 판단은 효과가 오래 갑니다(ADX 과열의 영향 5일 {adx?.h5.toFixed(2)} → 20일 {adx?.h20.toFixed(2)} → 40일 {adx?.h40.toFixed(2)} ATR). 매일보다 주 단위로 확인하면 됩니다.</>,
         ]} />

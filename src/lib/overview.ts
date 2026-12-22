@@ -3,7 +3,7 @@ import type { Terciles } from "./regimeRules";
 import { profileFor, swingSide, swingIsRule, daySignals, keysFor, ruleKeys } from "./regimeRules";
 import type { RegimeKey } from "./regime";
 import { symbolBalance, SCALE_STATE_LABEL, STAGE7, DIRS, type BalancePoint, type Dir } from "./scaleup";
-import { SYMBOLS, type Group, type SymbolSpec } from "./symbols";
+import { SYMBOLS, hasFuture, type Group, type SymbolSpec } from "./symbols";
 
 export type OverviewPoint = { time: string; close: number; rg: { t: Terciles; r: Record<RegimeKey, number | null> } | null };
 export type Side = -1 | 0 | 1;
@@ -13,7 +13,8 @@ export type OverviewRow = {
   label: string;
   group: Group;
   sector: string | null;
-  indexProxy: boolean;
+  judge: string | null; // 주가지수 선물: 판단·종가·등락률에 쓴 지수 이름
+  twin: boolean; // 같은 시장의 선물이 이미 있어 표에서는 뺄 지수
   dayHint: boolean; // 미국 주가지수 선물: 데이 판단은 나스닥100 지수로
   date: string;
   close: number;
@@ -77,7 +78,7 @@ export function summarize(spec: Pick<SymbolSpec, "id" | "label" | "group">, poin
       })) as Record<Dir, BalanceView | null>)
     : null;
   return {
-    id: spec.id, label: spec.label, group: spec.group, sector: profile.sector, indexProxy: profile.indexProxy, dayHint: profile.dayHint,
+    id: spec.id, label: spec.label, group: spec.group, sector: profile.sector, judge: profile.judge, twin: hasFuture(spec.id), dayHint: profile.dayHint,
     date: last.time, close: last.close, chg1: chg(all, 1), chg20: chg(all, 20),
     side, rule: swingIsRule(profile), since, sinceFrom, prev,
     day: profile.day ? daySignals(profile, last.rg.t) : null,

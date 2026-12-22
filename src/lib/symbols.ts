@@ -76,6 +76,15 @@ export const SYMBOLS: SymbolSpec[] = [
   { id: "KRW-SOL", since: 2021, label: "sol (업비트 원화)", group: "코인", source: "upbit", market: "KRW-SOL" },
 ];
 
+// 주가지수 선물 → 판단에 쓰는 지수(설계 17장). 연결선물은 월물을 갈아탈 때 가격 차이가 끼어들지만,
+// 실제 매매는 월물을 갈아타므로 순수 움직임만 손익이 됩니다. 그래서 스윙 국면·손익 곡선·등락률은 지수로 냅니다.
+export const JUDGE_INDEX: Record<string, string> = {
+  코스피200: "IDX-KS200", 미니코스피200: "IDX-KS200", 코스닥150: "IDX-KQ150", MES: "IDX-SPX", MNQ: "IDX-NDX", MYM: "IDX-DJI",
+  GXM: "IDX-DAX", OMK: "IDX-N225", VN: "IDX-VN30",
+};
+const JUDGED = new Set(Object.values(JUDGE_INDEX));
+export const hasFuture = (id: string): boolean => JUDGED.has(id); // 같은 시장의 선물이 목록에 있는 지수
+
 export const findSymbol = (id: string): SymbolSpec | undefined => SYMBOLS.find((s) => s.id === id);
 
 export function sourceLabel(s: SymbolSpec): string {

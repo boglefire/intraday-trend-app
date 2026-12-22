@@ -32,13 +32,13 @@ function Status({ d }: { d: ChartData }) {
     <div>
       <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px]">
         <div className="flex items-center gap-2"><dt className="text-ink-2">스윙</dt><dd><SwingChip side={d.now.side} rule={d.rule} /></dd></div>
-        {!d.indexProxy && bal && <div className="flex items-center gap-2"><dt className="text-ink-2">잔고 반영</dt><dd><BalanceChip b={bal} /></dd></div>}
+        {bal && <div className="flex items-center gap-2"><dt className="text-ink-2">잔고 반영</dt><dd><BalanceChip b={bal} /></dd></div>}
         {(d.dayMarket || d.dayHint) && <div className="flex items-center gap-2"><dt className="text-ink-2">데이 참고{d.dayHint ? "(나스닥100)" : ""}</dt><dd>{d.dayHint && !o ? "불러오는 중" : <DayText v={d.dayHint ? ndx : d.now.day} />}</dd></div>}
       </dl>
       <details className="mt-2 text-[13px]">
         <summary className="link w-fit">판단 근거</summary>
         <div className="mt-2 max-w-[90ch] space-y-3 leading-relaxed">
-          {d.indexProxy && d.hasSwing && <p className="text-ink-2">지수의 스윙 판단은 선물에서 검증한 규칙을 빌려 쓴 참고입니다. 선물과 다르면 선물을 따르세요.</p>}
+          {d.judge && <p className="text-ink-2">이 선물은 {d.judge}로 판단하고, 차트의 가격도 지수입니다. 월물을 갈아탈 때 생기는 가격 차이를 빼기 위해서입니다.{d.dayMarket && " 데이 판단의 하루 안 지표만 선물에서 계산합니다."}</p>}
           {!d.hasSwing && <p className="text-ink-2">{d.sector ?? "이"} 섹터는 검증을 통과한 스윙 국면 지표가 없습니다. 국면 판단 없이 운용합니다.</p>}
           {reasons.map(([t, ls]) => ls.length > 0 && (
             <div key={t}><h4 className="font-semibold">{t}</h4><ul className="mt-0.5 space-y-0.5">{ls.map((l, i) => <li key={i} className={TONE[l.tone]}>{l.text}{l.flags.length > 0 && <span className="text-ink-2"> ({l.flags.join(", ")})</span>}</li>)}</ul></div>

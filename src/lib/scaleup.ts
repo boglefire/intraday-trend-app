@@ -58,7 +58,9 @@ export const STAGE7: S7 = (RESULTS as unknown as { stage7?: S7 }).stage7 ?? {};
 
 // 앱 종목 → 분석 종목(미니·마이크로는 원래 크기 선물)
 const TARGET: Record<string, string> = {
-  미니코스피200: "코스피200", MES: "ES", MNQ: "NQ", MYM: "YM", GXM: "DAX", OMK: "NK", VN: "VN30", MCL: "CL", MGC: "GC", MHG: "HG", SIL: "SI",
+  미니코스피200: "코스피200", MES: "ES", MNQ: "NQ", MYM: "YM", GXM: "DAX", OMK: "NK", VN: "VN30",
+  "IDX-KS200": "코스피200", "IDX-KQ150": "코스닥150", "IDX-SPX": "ES", "IDX-NDX": "NQ", "IDX-DJI": "YM", "IDX-DAX": "DAX", "IDX-HSI": "HSI", "IDX-TWII": "TX", "IDX-N225": "NK", "IDX-VN30": "VN30",
+  MCL: "CL", MGC: "GC", MHG: "HG", SIL: "SI",
 };
 export const analysisTarget = (id: string): string => {
   const c = id.match(/^KRW-(\w+)$/)?.[1] ?? id.match(/^(\w+)USDT$/)?.[1];
@@ -71,7 +73,7 @@ export type Balance = { date: string; score: number; usable: boolean; lines: { v
 
 // 그 종목 스윙 손익 곡선(방향별)의 지금 상태를 그 묶음·방향에서 통과한 판정으로 읽습니다. 종목 예외는 뺍니다.
 export function symbolBalance(id: string, group: string | null, dir: Dir, points: BalancePoint[]): Balance | null {
-  if (!group || id.startsWith("IDX-")) return null;
+  if (!group) return null;
   const pts = points.filter((p) => p.rg);
   if (pts.length < 300) return null;
   const pick = (p: BalancePoint) => (dir === "양방향" ? p.rg!.sd : dir === "매수" ? p.rg!.sl : p.rg!.ss);

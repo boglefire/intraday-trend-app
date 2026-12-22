@@ -11,6 +11,10 @@ test("labels stay in their own third and never overlap", () => {
     s.forEach((q, j) => { if (i < j && p.lane === q.lane) assert.ok(p.left + 90 <= q.left || q.left + 90 <= p.left); });
   });
 });
+test("a verdict given for the zone wins over the ADX position", () => {
+  const [p] = placeLanes([{ x: 0.5, w: 90, zone: 2 }], 600);
+  assert.ok(p.left >= 400);
+});
 test("a label wider than its third still stays on the screen", () => {
   const [p] = placeLanes([{ x: 0.99, w: 150 }], 330);
   assert.ok(p.left >= 0 && p.left + 150 <= 330);

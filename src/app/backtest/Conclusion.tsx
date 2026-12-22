@@ -21,13 +21,14 @@ export default function Conclusion() {
     <div className="space-y-8">
       <section className="panel grid gap-6 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:p-7">
         <div className="flex flex-col justify-center">
-          <h2 className="text-xl font-bold leading-snug sm:text-2xl">끝까지 버틴 규칙은 하나입니다. 주가지수 스윙은 ADX가 과열이면 비중을 줄입니다.</h2>
+          <h2 className="text-xl font-bold leading-snug sm:text-2xl">끝까지 버틴 규칙은 하나입니다. 주가지수 스윙은 추세가 과열이면 비중을 줄입니다.</h2>
+          <p className="mt-2 text-sm text-ink-2">지수 일봉으로 검증했습니다. 과열은 ADX가 최근 1년의 상위 1/3일 때이고, ADX가 가운데면 효율비로 가릅니다.{eq.rc?.oos && eq.rc.oos.secBetter < 0.6 ? " 처음 보는 시기에서는 절반을 조금 넘겼을 뿐이라 비중을 크게 바꿀 근거는 아닙니다." : ""}</p>
           <dl className="mt-5 space-y-3 text-sm">
             <div><dt className="text-ink-2">샤프 비율 (비중 그대로 → 규칙)</dt><dd className="text-3xl font-bold tabular-nums">{eq.rc?.base.toFixed(2)} <span className="text-ink-2">→</span> <span className="text-good">{eq.rc?.tilt.toFixed(2)}</span></dd></div>
             <div className="grid grid-cols-2 gap-4">
               <div><dt className="text-ink-2">좋아진 시기</dt><dd className="font-semibold tabular-nums">네 시기 중 {eq.rc?.periodsBetter}번</dd></div>
               <div><dt className="text-ink-2">처음 보는 시기에서 나은 비율</dt><dd className="font-semibold tabular-nums">{eq.rc?.oos ? `${Math.round(eq.rc.oos.secBetter * 100)}% (샤프 평균 +${eq.rc.oos.secMinusBase.toFixed(2)})` : "–"}</dd></div>
-              <div className="col-span-2"><dt className="text-ink-2">과열일 때와 약할 때의 차이, 그 뒤 20일 손익</dt><dd className="font-semibold tabular-nums">{adx ? fmtDiff("S1", adx.diff) : "–"}</dd></div>
+              <div className="col-span-2"><dt className="text-ink-2">ADX가 높을 때와 낮을 때의 차이, 그 뒤 20일 손익</dt><dd className="font-semibold tabular-nums">{adx ? fmtDiff("S1", adx.diff) : "–"}</dd></div>
             </div>
           </dl>
         </div>
@@ -54,7 +55,7 @@ export default function Conclusion() {
             </tbody>
           </table>
         </div>
-        {n && <p className="mt-3 max-w-[90ch] text-[13px] leading-relaxed text-ink-2">첫 관문을 우연으로 지날 수도 있습니다. 지표와 날짜의 짝을 무작위로 {n["스윙"].n}번 끊어 다시 재 보니 우연으로는 스윙 평균 {n["스윙"].mean.toFixed(1)}개, 데이 평균 {n["데이"].mean.toFixed(1)}개가 통과했고, 실제로는 {n["스윙"].actual}개와 {n["데이"].actual}개가 통과했습니다. 그중 한두 개는 운일 수 있습니다.</p>}
+        {n && <p className="mt-3 max-w-[90ch] text-[13px] leading-relaxed text-ink-2">첫 관문을 우연으로 지날 수도 있습니다. 지표와 날짜의 짝을 무작위로 {n["스윙"].n}번 끊어 다시 재 보니 우연으로는 스윙 평균 {n["스윙"].mean.toFixed(1)}개, 데이 평균 {n["데이"].mean.toFixed(1)}개가 통과했고, 실제로는 {n["스윙"].actual}개와 {n["데이"].actual}개가 통과했습니다. 그중 한두 개는 운일 수 있습니다. 이 점검은 주가지수를 연결선물로 볼 때 한 것입니다.</p>}
       </section>
       <Insights />
     </div>

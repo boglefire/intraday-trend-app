@@ -2,6 +2,7 @@
 // 판정 숫자는 src/data/regime-results.json(분석 코드 scripts/export_app_json.py가 만든 집계값)에서 읽습니다.
 import results from "../data/regime-results.json";
 import { PY_NAME, type RegimeKey } from "./regime";
+import { JUDGE_INDEX, findSymbol } from "./symbols";
 
 export type Verdict = {
   kind: "데이" | "스윙";
@@ -82,7 +83,7 @@ export function fmtLevel(out: Verdict["out"], v: number | undefined): string {
   return v.toFixed(3);
 }
 
-// 앱 종목 → 분석 섹터. 미니·마이크로는 원래 크기 선물, 지수(IDX-)는 같은 시장의 선물 결과를 씁니다.
+// 앱 종목 → 분석 섹터. 미니·마이크로는 원래 크기 선물 결과를, 주가지수는 선물이든 지수든 지수 일봉으로 검증한 결과를 씁니다.
 const SECTOR: Record<string, string> = {
   코스피200: "주가지수", 미니코스피200: "주가지수", 코스닥150: "주가지수", 미국달러: "통화", "10년국채": "금리",
   MES: "주가지수", MNQ: "주가지수", MYM: "주가지수", GXM: "주가지수", OMK: "주가지수", VN: "주가지수",
@@ -95,7 +96,7 @@ const DAY: Record<string, "국내" | "미국"> = {
 export type Profile = {
   id: string;
   sector: string | null;
-  indexProxy: boolean; // 지수 차트에 선물 결과를 씀
+  judge: string | null; // 이 선물의 판단에 쓰는 지수 이름
   day: "국내" | "미국" | null;
   dayHint: boolean; // 미국 주가지수 선물: 데이 판단은 나스닥100 지수(정규장)로
   weekends: boolean;
@@ -112,7 +113,7 @@ export function profileFor(id: string): Profile {
   return {
     id,
     sector,
-    indexProxy: isIdx,
+    judge: findSymbol(JUDGE_INDEX[id] ?? "")?.label ?? null,
     day,
     dayHint: ["MES", "MNQ", "MYM"].includes(id),
     weekends: coin,
@@ -144,20 +145,19 @@ export const daySignals = (p: Profile, t: Terciles) => p.dayRules.filter((v) => 
 
 export type Line = { text: string; tone: "up" | "down" | "flat" | "na"; flags: string[] };
 const TER = ["하위 1/3", "가운데", "상위 1/3"];
-export function flagsOf(v: Verdict, p?: Profile): string[] {
+export function flagsOf(v: Verdict): string[] {
   const f: string[] = [];
   if (v.broad) f.push("여러 섹터 공통");
   if (v.seen_only) f.push("2020–26만 따로 뚜렷");
   if (v.small_sample) f.push("표본 적음");
   if (v.kind === "스윙" && v.scope === "코인") f.push("기간 짧음");
-  if (p?.indexProxy && v.kind === "스윙") f.push("선물 기준 결과");
   return f;
 }
-function line(v: Verdict, t: Terciles, p: Profile): Line {
+function line(v: Verdict, t: Terciles): Line {
   const k = KEY_OF[v.ind];
   const x = k ? t[k] : null;
   const name = IND_LABEL[v.ind] ?? v.ind;
-  const flags = flagsOf(v, p);
+  const flags = flagsOf(v);
   if (x === null) return { text: `${name}: 판단할 자료가 아직 모자람`, tone: "na", flags };
   if (x === 1) return { text: `${name} 가운데 → ${OUT_LABEL[v.out]}에 뚜렷한 차이 없던 구간`, tone: "flat", flags };
   const d = x === 2 ? Math.sign(v.diff) : -Math.sign(v.diff);
@@ -168,7 +168,7 @@ function line(v: Verdict, t: Terciles, p: Profile): Line {
   };
 }
 export function readToday(p: Profile, t: Terciles): { day: Line[]; swing: Line[] } {
-  return { day: p.dayRules.map((v) => line(v, t, p)), swing: p.swing.map((v) => line(v, t, p)) };
+  return { day: p.dayRules.map((v) => line(v, t)), swing: p.swing.map((v) => line(v, t)) };
 }
 export function persistFor(kind: string, scope: string, ind: string): number | null {
   return RESULTS.persistence.find((x) => x.kind === kind && x.scope === scope && x.ind === ind)?.persist20 ?? null;
@@ -203,9 +203,8 @@ export function ruleCheck(kind: string, scope: string | null): RuleCheck | null 
 }
 
 // 그 종목의 판단을 '규칙으로 써도 됨'과 '참고'로 나눕니다. 스윙은 그 섹터의 비중 조절 백테스트가 좋아졌을 때만 규칙용입니다.
-// 지수 차트는 선물에서 검증한 규칙을 빌려 쓴 근사치라 늘 참고입니다(스윙 검증·규칙 백테스트는 연결선물로 했음).
 export function swingIsRule(p: Profile): boolean {
-  return !p.indexProxy && p.swing.length > 0 && !!ruleCheck("스윙", p.sector)?.helps;
+  return p.swing.length > 0 && !!ruleCheck("스윙", p.sector)?.helps;
 }
 // 아래 패널에서 굵게 그릴 지표(규칙용 스윙 판단에 쓰는 지표)
 export function ruleKeys(p: Profile): RegimeKey[] {
