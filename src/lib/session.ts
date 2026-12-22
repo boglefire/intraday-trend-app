@@ -23,6 +23,7 @@ const KIS: Record<string, Close> = {
 export function closeOf(s: SymbolSpec): Close | null {
   switch (s.source) {
     case "yahoo": return s.ticker.startsWith("^") ? YAHOO_INDEX[s.ticker] ?? US_INDEX : NY_FUTURES;
+    case "yahoo_months": return NY_FUTURES;
     case "kis": return KIS[s.exchange] ?? NY_FUTURES;
     case "vndirect": return { tz: "Asia/Ho_Chi_Minh", at: "15:20" };
     case "datagokr":

@@ -17,6 +17,7 @@ export type OverviewRow = {
   group: Group;
   sector: string | null;
   judge: string | null; // 주가지수 선물: 판단·종가·등락률에 쓴 지수 이름
+  trade: string | null; // 마이크로로 매매하는 종목의 매매 코드(시세는 원래 크기 선물)
   twin: boolean; // 같은 시장의 선물이 이미 있어 표에서는 뺄 지수
   dayHint: boolean; // 미국 주가지수 선물: 데이 판단은 나스닥100 지수로
   date: string;
@@ -57,7 +58,7 @@ export function sparkOf(closes: number[]): number[] {
   return closes.map((c) => (hi > lo ? Math.round(((c - lo) / (hi - lo)) * 100) : 50));
 }
 
-export function summarize(spec: Pick<SymbolSpec, "id" | "label" | "group">, points: OverviewPoint[], size: VolSize | null = null): OverviewRow | null {
+export function summarize(spec: Pick<SymbolSpec, "id" | "label" | "group" | "trade">, points: OverviewPoint[], size: VolSize | null = null): OverviewRow | null {
   const pts = points.filter((p) => p.rg);
   const last = pts.at(-1);
   if (!last?.rg) return null;
@@ -85,7 +86,7 @@ export function summarize(spec: Pick<SymbolSpec, "id" | "label" | "group">, poin
       })) as Record<Dir, BalanceView | null>)
     : null;
   return {
-    id: spec.id, label: spec.label, group: spec.group, sector: profile.sector, judge: profile.judge, twin: hasFuture(spec.id), dayHint: profile.dayHint,
+    id: spec.id, label: spec.label, group: spec.group, sector: profile.sector, judge: profile.judge, trade: spec.trade ?? null, twin: hasFuture(spec.id), dayHint: profile.dayHint,
     date: last.time, close: last.close, chg1: chg(all, 1), chg20: chg(all, 20),
     side, rule: swingIsRule(profile), since, sinceFrom, prev,
     day: profile.day ? daySignals(profile, last.rg.t) : null,

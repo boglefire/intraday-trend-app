@@ -25,6 +25,7 @@ export type ChartData = {
   generatedAt: string;
   sector: string | null;
   judge: string | null; // 이 선물의 판단에 쓰는 지수 이름
+  trade: string | null; // 마이크로 매매 코드(시세는 원래 크기 선물)
   dayMarket: "국내" | "미국" | null;
   dayHint: boolean;
   hasSwing: boolean;
@@ -75,7 +76,7 @@ export async function buildChart(id: string, span: Span, basis: NitiBasis = "ori
     }
   return {
     asset: id, label: spec!.label, group: spec!.group, source: s.source, span, firstYear: firstYear(from!), failedYears: s.failedYears, generatedAt: now.toISOString(),
-    sector: p.sector, judge: p.judge, dayMarket: p.day, dayHint: p.dayHint, hasSwing: p.swing.length > 0, rule: swingIsRule(p),
+    sector: p.sector, judge: p.judge, trade: spec!.trade ?? null, dayMarket: p.day, dayHint: p.dayHint, hasSwing: p.swing.length > 0, rule: swingIsRule(p),
     keys: keys.map((k) => ({ key: k, label: KEY_LABEL[k], strong: strong.has(k) })),
     now: last?.rg && read ? { date: last.time, side: swingSide(p, last), day: p.day ? daySignals(p, last.rg.t) : null, swing: read.swing, dayLines: read.day } : null,
     size: sizeFor(p.sector, s.size ?? null), sizeMode: mode,

@@ -14,7 +14,7 @@ import { findSymbol, firstYear, sourceLabel, JUDGE_INDEX, type SymbolSpec } from
 import { FROM_FUTURE } from "./labels";
 import { backfillLastYear, loadBackfillYear, currentBackfillVersion } from "./backfill";
 import { loadDatagokrYear } from "./sources/datagokr";
-import { loadYahooYear } from "./sources/yahoo";
+import { loadYahooYear, loadYahooMonths } from "./sources/yahoo";
 import { loadKisYear } from "./sources/kis";
 import { loadVndirectYear } from "./sources/vndirect";
 import { loadDatagokrIndexYear } from "./sources/datagokrIndex";
@@ -54,23 +54,33 @@ export function cacheKey(s: SymbolSpec): string {
   return `${id}|${LOADER_VERSION}|${JSON.stringify(source)}|bf:${currentBackfillVersion()}`;
 }
 
-// 출처가 가격을 몇 배로 주는 종목(은)을 실제 가격으로 되돌립니다.
-export function rescale(s: SymbolSpec, bars: Bar[]): Bar[] {
-  const k = s.source === "kis" ? s.scale ?? 1 : 1;
-  return k === 1 ? bars : bars.map((b) => ({ ...b, open: b.open / k, high: b.high / k, low: b.low / k, close: b.close / k }));
-}
 // 받는 순간의 시각으로 거릅니다. 저장된 뒤에 거르면 장중에 받아 둔 봉이 마감 뒤에 '끝난 봉'으로 통과합니다.
 export async function loadYearFor(s: SymbolSpec, year: number, now: Date = new Date()): Promise<Bar[]> {
-  return onlyFinished(s, rescale(s, await loadRawYear(s, year)), now);
+  return onlyFinished(s, await loadRawYear(s, year, now), now);
 }
 
-function loadRawYear(s: SymbolSpec, year: number): Promise<Bar[]> {
+async function loadRawYear(s: SymbolSpec, year: number, now: Date): Promise<Bar[]> {
   // 파일에 저장된 마지막 해까지는 파일(bars.enc)에서, 그 뒤(올해)만 출처에서 받습니다.
   const last = backfillLastYear(s.id);
-  if (last !== null && year <= last) return Promise.resolve(loadBackfillYear(s.id, year));
+  if (last !== null && year <= last) {
+    // 파일이 해 중간까지만 담긴 종목(금·구리·은)은 그 뒤 날짜만 출처에서 받아 잇습니다.
+    const kept = loadBackfillYear(s.id, year), end = kept.at(-1)?.date ?? "";
+    if (year < now.getFullYear() - 1 || end >= `${year}-12-29` || !hasSonbal()) return kept;
+    return joinAfter(kept, await fetchYear(s, year, now));
+  }
+  return fetchYear(s, year, now);
+}
+
+export function joinAfter(kept: Bar[], live: Bar[]): Bar[] {
+  const end = kept.at(-1)?.date ?? "";
+  return [...kept, ...live.filter((b) => b.date > end)];
+}
+
+function fetchYear(s: SymbolSpec, year: number, now: Date): Promise<Bar[]> {
   switch (s.source) {
     case "datagokr": return loadDatagokrYear(s, year);
     case "yahoo": return loadYahooYear(s, year);
+    case "yahoo_months": return loadYahooMonths(s, year, now);
     case "kis": return loadKisYear(s, year);
     case "vndirect": return loadVndirectYear(s, year);
     case "datagokr_index": return loadDatagokrIndexYear(s, year);

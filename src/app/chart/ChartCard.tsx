@@ -110,6 +110,7 @@ export default function ChartCard({ item, period, bars, pickBasis, first, onChan
           <h2 className="sr-only">{label}</h2>
           <select aria-label="종목 바꾸기" value={item.asset} onChange={(e) => onChange({ asset: e.target.value })} className="-ml-1 h-9 max-w-full rounded-md border-0 px-1 text-lg font-bold hover:bg-raised"><SymbolOptions /></select>
           {mine?.judge && <p className="text-[13px]">차트와 판단은 <b>{mine.judge}</b>, 매매 종목은 <b>{futureName(mine.label)}</b></p>}
+          {mine?.trade && <p className="text-[13px]">차트와 판단은 <b>원래 크기 선물 {futureName(mine.label)}</b>, 매매 종목은 <b>{mine.trade}</b></p>}
           <p className="text-xs text-ink-2">{mine?.source ?? "\u00a0"}</p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">

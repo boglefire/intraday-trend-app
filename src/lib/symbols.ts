@@ -5,11 +5,13 @@ export type Group = "국내 선물" | "해외 선물" | "지수" | "코인";
 // since: 쓸 수 있는 자료가 시작하는 해. 그 전 해는 받지 않습니다(없으면 2020).
 //   끝난 해는 모든 종목을 저장된 시세 파일(data/backfill/bars.enc, 암호화)에서 읽습니다(src/lib/backfill.ts 참고).
 //   Yahoo는 해마다 품질을 검사해(고가=저가 8% 미만, 시가=전날 종가 30% 미만, 시가·종가가 고저 범위 밖 2% 미만인 해가 그 뒤로 이어지는 첫해) 정했습니다(2026-12-21).
-type Base = { id: string; label: string; group: Group; since?: number };
+// trade: 시세는 원래 크기 선물로 보고 매매는 마이크로로 하는 종목의 매매 코드. past: 저장된 지난 시세가 다른 출처면 그 이름.
+type Base = { id: string; label: string; group: Group; since?: number; trade?: string; past?: string };
 export type SymbolSpec =
   | (Base & { source: "datagokr"; like: string; prefix: string })
   | (Base & { source: "yahoo"; ticker: string })
-  | (Base & { source: "kis"; product: string; exchange: string; months: string; scale?: number })
+  | (Base & { source: "yahoo_months"; root: string; suffix: string; months: string })
+  | (Base & { source: "kis"; product: string; exchange: string; months: string })
   | (Base & { source: "vndirect"; code: string })
   | (Base & { source: "datagokr_index"; index: string })
   | (Base & { source: "binance"; pair: string })
@@ -30,9 +32,13 @@ export const SYMBOLS: SymbolSpec[] = [
   { id: "MES", since: 2005, label: "MES 마이크로 S&P500", group: "해외 선물", source: "yahoo", ticker: "ES=F" },
   { id: "MNQ", since: 2004, label: "MNQ 마이크로 나스닥100", group: "해외 선물", source: "yahoo", ticker: "NQ=F" },
   { id: "MYM", since: 2002, label: "MYM 마이크로 다우", group: "해외 선물", source: "yahoo", ticker: "YM=F" },
-  { id: "MCL", since: 2001, label: "MCL 마이크로 WTI 원유", group: "해외 선물", source: "yahoo", ticker: "CL=F" },
-  { id: "MGC", since: 2020, label: "MGC 마이크로 금", group: "해외 선물", source: "yahoo", ticker: "GC=F" },
-  { id: "MHG", since: 2012, label: "MHG 마이크로 구리", group: "해외 선물", source: "yahoo", ticker: "HG=F" },
+  // 원유·금·구리·은은 마이크로로 매매해도 시세는 원래 크기 선물(CL·GC·HG·SI)입니다. id는 저장된 화면 설정 때문에 그대로 둡니다.
+  { id: "MCL", since: 2001, label: "CL WTI 원유", trade: "MCL", group: "해외 선물", source: "yahoo", ticker: "CL=F" },
+  { id: "MGC", since: 2003, label: "GC 금", trade: "MGC", past: "예스트레이더 연결선물", group: "해외 선물", source: "yahoo", ticker: "GC=F" },
+  // 구리·은: Yahoo 연속물(HG=F·SI=F)은 거래가 거의 없는 월물이 끼어 하루 폭이 실제의 1/3도 안 되는 날이 26~30%(2026년)입니다.
+  // 그래서 지난 시세는 예스트레이더 연결선물로 저장해 두고, 그 뒤만 거래가 몰리는 월물(3·5·7·9·12월)을 Yahoo에서 받아 잇습니다.
+  // (한국투자증권은 COMEX 시세를 신청한 계좌가 없어 원래 크기 은·구리를 주지 않습니다. 2026-12-22 확인)
+  { id: "MHG", since: 2003, label: "HG 구리", trade: "MHG", past: "예스트레이더 연결선물", group: "해외 선물", source: "yahoo_months", root: "HG", suffix: "CMX", months: "HKNUZ" },
   { id: "NG", since: 2004, label: "NG 천연가스", group: "해외 선물", source: "yahoo", ticker: "NG=F" },
   { id: "ZL", since: 2012, label: "ZL 대두유", group: "해외 선물", source: "yahoo", ticker: "ZL=F" },
   { id: "ZM", since: 2012, label: "ZM 대두박", group: "해외 선물", source: "yahoo", ticker: "ZM=F" },
@@ -49,10 +55,7 @@ export const SYMBOLS: SymbolSpec[] = [
   { id: "GXM", label: "GXM 마이크로 DAX (Eurex)", group: "해외 선물", source: "kis", product: "GXM", exchange: "EUREX", months: QUARTERLY },
   { id: "OMK", label: "OMK 미니 닛케이225 (OSE)", group: "해외 선물", source: "kis", product: "OMK", exchange: "OSE", months: QUARTERLY },
   { id: "VN", label: "VN VN30 (HNX)", group: "해외 선물", source: "kis", product: "VN", exchange: "HNX", months: MONTHLY },
-  // 은: Yahoo SI=F·SIL=F는 고가=저가인 날이 해마다 10~26%라 쓰지 않고 한국투자증권 마이크로 은(CME, 3·5·7·9·12월물)을 씁니다.
-  // KIS에 남은 월물이 2024년 3월물부터라 2023년부터 받습니다(국면 판단은 약 2년 준비 뒤부터).
-  // KIS는 은 가격을 1,000배로 줍니다(42285 = 온스당 42.285달러). scale로 나눠 씁니다.
-  { id: "SIL", since: 2023, label: "SIL 마이크로 은", group: "해외 선물", source: "kis", product: "SIL", exchange: "CME", months: "HKNUZ", scale: 1000 },
+  { id: "SIL", since: 2003, label: "SI 은", trade: "SIL", past: "예스트레이더 연결선물", group: "해외 선물", source: "yahoo_months", root: "SI", suffix: "CMX", months: "HKNUZ" },
 
   // 선물의 기초 지수. 선물과 따로 고릅니다.
   // Yahoo ^KS200은 일봉 과거 시세가 없어 공공데이터포털 지수시세를 씁니다.
@@ -88,8 +91,10 @@ export const hasFuture = (id: string): boolean => JUDGED.has(id); // 같은 시�
 
 export const findSymbol = (id: string): SymbolSpec | undefined => SYMBOLS.find((s) => s.id === id);
 
-export function sourceLabel(s: SymbolSpec): string {
+export const sourceLabel = (s: SymbolSpec): string => (s.past ? `${s.past}, 최근은 ${liveLabel(s)}` : liveLabel(s));
+function liveLabel(s: SymbolSpec): string {
   switch (s.source) {
+    case "yahoo_months": return `Yahoo Finance ${s.root} 월물 (비공식)`;
     case "datagokr": return "data.go.kr 금융위원회 파생상품시세정보 (근월물)";
     case "yahoo": return `Yahoo Finance ${s.ticker} ${s.ticker.startsWith("^") ? "지수" : "연속물"} (비공식)`;
     case "kis": return `한국투자증권 해외선물 ${s.exchange} (근월물)`;

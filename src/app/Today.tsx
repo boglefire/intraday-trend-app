@@ -114,7 +114,7 @@ function Balance({ rows, usable, dir, setDir }: { rows: OverviewRow[]; usable: {
               <legend className="mb-1 font-semibold">{a}</legend>
               {tradable.filter((r) => r.group === a).map((r) => (
                 <label key={r.id} className="flex items-center justify-between gap-2 py-0.5">
-                  <span className="truncate">{shortName(r.label)}</span>
+                  <span className="truncate">{r.trade ? `${r.trade} ${tinyName(r.label)}` : shortName(r.label)}</span>
                   <input type="number" min={0} step="any" inputMode="decimal" placeholder="0" value={weights[r.id] ?? ""} className="field w-20 text-right tabular-nums"
                     onChange={(e) => { const v = parseFloat(e.target.value); const n = { ...weights }; if (v > 0) n[r.id] = v; else delete n[r.id]; setWeights(n); }} />
                 </label>
@@ -143,7 +143,7 @@ function Row({ g, dir, ndx }: { g: OverviewRow[]; dir: Dir; ndx: number | null |
         <div className="min-w-0">
           <Link href={chartHref(r.id)} className="text-sm font-semibold after:absolute after:inset-0">{r.judge ?? shortName(r.label)}</Link>
           <div className="text-xs tabular-nums text-ink-2">{r.date.slice(5).replace("-", "/")} · {r.close.toLocaleString("ko-KR", { maximumSignificantDigits: 7 })}</div>
-          {r.judge && <div className="text-xs text-ink-2">매매 종목 <span className="font-medium text-ink">{g.map((x) => futureName(x.label)).join(", ")}</span></div>}
+          {(r.judge || r.trade) && <div className="text-xs text-ink-2">매매 종목 <span className="font-medium text-ink">{r.trade ?? g.map((x) => futureName(x.label)).join(", ")}</span></div>}
         </div>
         <span className={`shrink-0 whitespace-nowrap text-sm tabular-nums lg:hidden ${toneOf(r.chg20)}`}>{pctText(r.chg20)}<span className="ml-1 text-xs text-ink-2">20일</span></span>
       </div>
@@ -194,7 +194,7 @@ export default function Today() {
   const ndx = rows.find((r) => r.id === "IDX-NDX")?.day;
   const text = q.trim().toLowerCase();
   const show = (r: OverviewRow) =>
-    (!text || `${r.label} ${r.id} ${r.sector ?? ""} ${r.judge ?? ""}`.toLowerCase().includes(text)) &&
+    (!text || `${r.label} ${r.id} ${r.sector ?? ""} ${r.judge ?? ""} ${r.trade ?? ""}`.toLowerCase().includes(text)) &&
     (filter === "전체" || (filter === "규칙" ? r.rule && r.side !== null : filter === "과열" ? r.side === -1 : filter === "유리" ? r.side === 1 : r.side !== null && r.since <= 5 && r.prev !== null));
   const sectors = SECTOR_ORDER.map((s) => ({ s, rows: byMarket(rows.filter((r) => r.sector === s && !r.twin)).filter((g) => g.some(show)) })).filter((g) => g.rows.length);
   const errors: OverviewError[] = data?.errors ?? [];
@@ -277,7 +277,7 @@ export default function Today() {
               <li><b className="text-ink">채운 색은 규칙, 점선은 참고</b>입니다. 처음 보는 시기에서도 비중 조절이 나았던 것은 주가지수 스윙뿐입니다.</li>
               <li><b className="text-ink">주가지수 과열</b>은 ADX가 최근 250거래일의 상위 1/3이라는 뜻입니다. ADX가 가운데면 효율비로 가릅니다. 추세가 이미 강할 때 그 뒤 20일의 추세 추종 손익이 낮았습니다. 검증에 쓴 크기는 과열 0.5배, 유리 1.5배이고, 개선 폭이 작아 이보다 크게 바꿀 근거는 없습니다.</li>
               <li><b className="text-ink">잔고 반영</b>은 일봉으로 흉내 낸 5일 채널 돌파 손익 곡선이 기준입니다. 효과가 작고, 실제 시스템의 곡선과 다를 수 있습니다.</li>
-              <li><b className="text-ink">주가지수 선물은 지수로 판단</b>합니다. 실제 매매는 월물을 갈아타므로 교체 때의 가격 차이는 손익이 아닙니다. 그래서 화면의 종가는 증권사 화면의 선물 가격과 다릅니다. 주문 가격은 선물 호가로 보세요. 코스피200과 미니코스피200은 같은 지수로 판단해 한 줄로 묶었습니다. 국내 데이 참고만 하루 안의 움직임이라 선물로 봅니다. 주가지수가 아닌 선물은 연결선물로 보고, 20일 등락률에 만기 교체 때의 가격 차이(보통 1~2%p)가 섞일 수 있습니다. 국면 판단은 큰 교체 차이를 빼고 계산합니다.</li>
+              <li><b className="text-ink">주가지수 선물은 지수로 판단</b>합니다. 실제 매매는 월물을 갈아타므로 교체 때의 가격 차이는 손익이 아닙니다. 그래서 화면의 종가는 증권사 화면의 선물 가격과 다릅니다. 주문 가격은 선물 호가로 보세요. 코스피200과 미니코스피200은 같은 지수로 판단해 한 줄로 묶었습니다. 국내 데이 참고만 하루 안의 움직임이라 선물로 봅니다. 주가지수가 아닌 선물은 원래 크기의 연결선물로 보고(원유·금·구리·은을 마이크로로 매매해도 같음), 20일 등락률에 만기 교체 때의 가격 차이(보통 1~2%p)가 섞일 수 있습니다. 국면 판단은 큰 교체 차이를 빼고 계산합니다.</li>
               <li><b className="text-ink">변동성 비중</b>은 지금 변동성이 지난 1년의 보통보다 크면 1보다 작아집니다. 계약 수에 곱해 쓰는 값이고, 검증에서 낙폭이 줄어든 섹터(주가지수·금속·코인, 농산은 줄일 때만)에만 나옵니다. 이미 변동성에 맞춰 계약 수를 정하고 있다면 다시 곱하지 마세요. 그때는 스윙 국면의 비중만 곱하면 됩니다.</li>
               <li><b className="text-ink">데이 참고</b>의 미국 선물은 나스닥100 지수(정규장)로 봅니다.</li>
               <li>장이 끝난 날의 봉만 씁니다. 국면은 몇 주 안에 자주 바뀌고 효과는 20일쯤 이어지니, 1주일에 한 번쯤 보면 됩니다. 과거 통계이며 매매 권유가 아닙니다.</li>

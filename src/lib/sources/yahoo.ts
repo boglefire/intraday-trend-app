@@ -1,5 +1,5 @@
 import type { Bar } from "../bars";
-import { callToolRaw, type CallTool } from "../sonbal";
+import { callToolRaw, SonbalError, type CallTool } from "../sonbal";
 import { num, validBar, VIEW } from "./common";
 
 // Yahoo 연속물(비공식). 마이크로 계약(MCL=F 등)은 과거 시세가 없어 같은 가격의 일반 계약(CL=F)을 씁니다.
@@ -20,4 +20,45 @@ export async function loadYahooYear(spec: { ticker: string }, year: number, call
     if (date.startsWith(`${year}-`) && validBar(b)) bars.push(b);
   });
   return bars;
+}
+
+const LETTERS = "FGHJKMNQUVXZ";
+// 그날 거래가 몰리는 월물: 인도월 전달 25일쯤 다음 월물로 넘어갑니다(예스트레이더 연결선물이 2026년 11월 25일 무렵 바꾼 것과 같은 때).
+// 0이면 그날의 월물, 1이면 그다음 월물.
+export function activeMonth(root: string, months: string, date: string, ahead = 0): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 6);
+  let y = d.getUTCFullYear(), m = d.getUTCMonth() + 1; // 다음 달부터 찾습니다
+  for (let left = ahead; ; m++) {
+    if (m > 11) { m -= 12; y++; }
+    if (months.includes(LETTERS[m]) && left-- === 0) return `${root}${LETTERS[m]}${String(y % 100).padStart(2, "0")}`;
+  }
+}
+
+// 월물별 일봉을 그날의 월물로 골라 잇습니다. 만기가 지난 월물은 Yahoo에서 사라지므로, 없으면 그다음 월물로 채웁니다.
+export async function loadYahooMonths(spec: { root: string; suffix: string; months: string }, year: number, now: Date = new Date(), call: CallTool = callToolRaw): Promise<Bar[]> {
+  const today = now.toISOString().slice(0, 10), last = today < `${year}-12-31` ? today : `${year}-12-31`;
+  const live = [0, 1, 2].map((k) => activeMonth(spec.root, spec.months, today, k)); // 지금 살아 있는 월물
+  const near = [`${year}-01-01`, last].flatMap((d) => [activeMonth(spec.root, spec.months, d), activeMonth(spec.root, spec.months, d, 1)]);
+  const spot = activeMonth(spec.root, spec.months, new Date(now.getTime() - 35 * 86400_000).toISOString().slice(0, 10)); // 막 넘어온 앞 월물
+  const codes = Array.from(new Set([...live, spot, ...near]));
+  const by = new Map<string, Map<string, Bar>>();
+  await Promise.all(codes.map(async (code) => {
+    try {
+      by.set(code, new Map((await loadYahooYear({ ticker: `${code}.${spec.suffix}` }, year, call)).map((b) => [b.date, b])));
+    } catch (e) {
+      // 만기가 지나 사라진 월물(404)만 자료 없음으로 봅니다. 지금 거래되는 월물의 오류는 실패입니다.
+      if (e instanceof SonbalError && /\b404\b/.test(e.message) && code !== live[0]) return;
+      throw e;
+    }
+  }));
+  const dates = new Set(Array.from(by.values()).flatMap((m) => Array.from(m.keys())));
+  const out: Bar[] = [];
+  for (const date of Array.from(dates).sort()) {
+    for (let k = 0; k < 6; k++) {
+      const b = by.get(activeMonth(spec.root, spec.months, date, k))?.get(date);
+      if (b) { out.push(b); break; }
+    }
+  }
+  return out;
 }
