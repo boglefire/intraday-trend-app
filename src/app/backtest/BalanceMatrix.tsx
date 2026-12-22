@@ -1,5 +1,6 @@
 // 잔고 반영 판정을 한눈에: 가로는 규칙을 쓸 만한 섹터·방향, 세로는 손익 곡선과 시장의 상태.
 // 칸은 그 상태가 높을 때(상위 1/3) 그 뒤가 어땠는지입니다. 초록 = 나았음, 주황 = 덜 좋았음.
+import { signed } from "@/lib/labels";
 import { SCALE_STATES, SCALE_STATE_LABEL, STAGE7 } from "@/lib/scaleup";
 
 const OUT = { F20: "20일 손익", F60: "60일 손익", DD60: "60일 낙폭" } as const;
@@ -22,7 +23,7 @@ export default function BalanceMatrix() {
                   <td key={c.group + c.dir} className="p-2 align-top">
                     <div className="flex flex-wrap gap-1">
                       {xs.length ? xs.map((v) => (
-                        <span key={v.out} className={`chip ${v.diff > 0 ? "chip-good" : "chip-hot"}`} title={`하위 ${v.low?.toFixed(2) ?? "–"} · 가운데 ${v.mid?.toFixed(2) ?? "–"} · 상위 ${v.high?.toFixed(2) ?? "–"} (네 시기 중 ${v.same}번 같은 방향)`}>
+                        <span key={v.out} className={`chip ${v.diff > 0 ? "chip-good" : "chip-hot"}`} title={`하위 ${signed(v.low, 2)} · 가운데 ${signed(v.mid, 2)} · 상위 ${signed(v.high, 2)} (네 시기 중 ${v.same}번 같은 방향)`}>
                           {OUT[v.out]} {v.out === "DD60" ? (v.diff > 0 ? "얕음" : "깊음") : v.diff > 0 ? "높음" : "낮음"}
                         </span>
                       )) : <span className="text-ink-2">–</span>}

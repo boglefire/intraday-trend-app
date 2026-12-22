@@ -2,10 +2,11 @@
 // 11단계: 규칙을 정한 뒤에 생긴 자료로만 매기는 성적표
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useOverview } from "@/lib/clientData";
+import { signed } from "@/lib/labels";
 import { S11 } from "@/lib/stages";
 
 const NAME = { "-1": "과열", "0": "보통", "1": "추종 유리" } as Record<string, string>;
-const f = (x: number | null | undefined, d = 3) => (x === null || x === undefined ? "–" : `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(d)}`);
+const f = (x: number | null | undefined, d = 3) => signed(x, d);
 const pc = (x: number) => `${Math.round(x * 100)}%`;
 const AXIS = { stroke: "var(--ink-2)", fontSize: 11, tickLine: false, axisLine: false } as const;
 
@@ -27,7 +28,7 @@ export default function Forward() {
             {s.days >= 5 && (
               <ResponsiveContainer width="100%" height={240}>
                 <LineChart data={s.curve} margin={{ top: 6, right: 12, left: 0, bottom: 0 }}>
-                  <CartesianGrid stroke="var(--line)" vertical={false} /><XAxis dataKey="d" {...AXIS} minTickGap={48} /><YAxis {...AXIS} width={40} />
+                  <CartesianGrid stroke="var(--line)" vertical={false} /><XAxis dataKey="d" {...AXIS} minTickGap={48} /><YAxis {...AXIS} width={40} tickFormatter={(v: number) => String(v).replace("-", "−")} />
                   <Tooltip contentStyle={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 8, fontSize: 12 }} formatter={(v: number) => `${f(v, 2)} ATR`} /><Legend wrapperStyle={{ fontSize: 12 }} />
                   <Line dataKey="base" name="비중 그대로" stroke="var(--ink-2)" strokeWidth={2} dot={false} isAnimationActive={false} /><Line dataKey="rule" name="규칙" stroke="var(--k-niti)" strokeWidth={2} dot={false} isAnimationActive={false} />
                 </LineChart>

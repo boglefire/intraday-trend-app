@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildOverview, sparkOf, summarize as sum, type OverviewPoint } from "../src/lib/overview";
-import { byMarket, futureName } from "../src/lib/labels";
+import { byMarket, futureName, pctText, shortName, signed } from "../src/lib/labels";
 import { findSymbol } from "../src/lib/symbols";
 
 const summarize = (id: string, pts: OverviewPoint[]) => sum(findSymbol(id)!, pts);
@@ -30,6 +30,17 @@ test("futures judged by one index share a row; others keep their own", () => {
   assert.deepEqual(byMarket(rows).map((g) => g.map((x) => x.id)), [["a", "b"], ["c"], ["d"]]);
   assert.equal(futureName("MNQ 마이크로 나스닥100"), "MNQ");
   assert.equal(futureName("미니코스피200"), "미니코스피200 선물");
+});
+
+test("signs use one minus and drop it when the number rounds to zero", () => {
+  assert.equal(signed(-0.5, 2), "−0.50");
+  assert.equal(signed(-0.0004, 3), "0.000");
+  assert.equal(signed(0.034, 2), "+0.03");
+  assert.equal(signed(0.034, 2, false), "0.03");
+  assert.equal(signed(null, 2), "–");
+  assert.equal(pctText(0.007), "0.0%");
+  assert.equal(shortName("btc (업비트 원화)"), "btc (업비트)");
+  assert.equal(shortName("BTCUSDT (Binance 선물)"), "BTCUSDT");
 });
 
 test("20-day change uses the close 20 trading days back; missing regime days are skipped", () => {

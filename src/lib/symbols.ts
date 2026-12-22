@@ -9,7 +9,7 @@ type Base = { id: string; label: string; group: Group; since?: number };
 export type SymbolSpec =
   | (Base & { source: "datagokr"; like: string; prefix: string })
   | (Base & { source: "yahoo"; ticker: string })
-  | (Base & { source: "kis"; product: string; exchange: string; months: string })
+  | (Base & { source: "kis"; product: string; exchange: string; months: string; scale?: number })
   | (Base & { source: "vndirect"; code: string })
   | (Base & { source: "datagokr_index"; index: string })
   | (Base & { source: "binance"; pair: string })
@@ -51,7 +51,8 @@ export const SYMBOLS: SymbolSpec[] = [
   { id: "VN", label: "VN VN30 (HNX)", group: "해외 선물", source: "kis", product: "VN", exchange: "HNX", months: MONTHLY },
   // 은: Yahoo SI=F·SIL=F는 고가=저가인 날이 해마다 10~26%라 쓰지 않고 한국투자증권 마이크로 은(CME, 3·5·7·9·12월물)을 씁니다.
   // KIS에 남은 월물이 2024년 3월물부터라 2023년부터 받습니다(국면 판단은 약 2년 준비 뒤부터).
-  { id: "SIL", since: 2023, label: "SIL 마이크로 은", group: "해외 선물", source: "kis", product: "SIL", exchange: "CME", months: "HKNUZ" },
+  // KIS는 은 가격을 1,000배로 줍니다(42285 = 온스당 42.285달러). scale로 나눠 씁니다.
+  { id: "SIL", since: 2023, label: "SIL 마이크로 은", group: "해외 선물", source: "kis", product: "SIL", exchange: "CME", months: "HKNUZ", scale: 1000 },
 
   // 선물의 기초 지수. 선물과 따로 고릅니다.
   // Yahoo ^KS200은 일봉 과거 시세가 없어 공공데이터포털 지수시세를 씁니다.

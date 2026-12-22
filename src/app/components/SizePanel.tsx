@@ -26,8 +26,7 @@ function Item({ href, name, w }: { href: string; name: string; w: number }) {
   );
 }
 
-// 업비트와 Binance의 같은 코인을 구별합니다.
-const nameOf = (r: OverviewRow) => (r.id.startsWith("KRW-") ? `${tinyName(r.label)} (업비트)` : tinyName(r.label));
+const nameOf = (r: OverviewRow) => tinyName(r.label);
 
 export default function SizePanel({ rows, dayUs, us3 }: { rows: OverviewRow[]; dayUs: Overview["dayUs"]; us3: Overview["us3"] }) {
   const xs = rows.filter((r) => r.size);

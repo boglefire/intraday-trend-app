@@ -58,7 +58,7 @@ export default function RegimeMap({ rows }: { rows: OverviewRow[] }) {
           </Link>
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-xs text-ink-2"><span>추세가 약함</span><span>숫자는 ADX 위치(0~100)</span><span>추세가 강함</span></div>
+      <div className="mt-1 flex justify-between text-xs text-ink-2"><span>추세가 약함</span><span className={width >= 560 ? "" : "hidden"}>숫자는 ADX 위치(0~100), 가운데면 효율비로 가름</span><span>추세가 강함</span></div>
     </div>
   );
 }

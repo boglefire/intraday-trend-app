@@ -49,7 +49,7 @@ function Changes({ rows }: { rows: OverviewRow[] }) {
                 <span className="flex shrink-0 items-center gap-1.5 text-[13px]">
                   <span className="text-ink-2">{SIDE_WORD[String(r.prev)]} →</span>
                   <SwingChip side={r.side} rule={r.rule} />
-                  <span className="w-10 text-right tabular-nums text-ink-2">{r.since === 1 ? "당일" : `${r.since}일째`}</span>
+                  <span className="w-10 text-right tabular-nums text-ink-2">{r.since}일째</span>
                 </span>
               </Link>
             </li>
@@ -76,7 +76,7 @@ function Balance({ rows, usable, dir, setDir }: { rows: OverviewRow[]; usable: {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="balance" className="text-base font-semibold">잔고를 늘려 반영할 때인가</h2>
-          <p className="mt-0.5 text-[13px] text-ink-2">종목마다 스윙 손익 곡선의 지금 상태로 봅니다. 주가지수는 지수로 흉내 낸 손익입니다. 이 방향에서 규칙이 있는 섹터: {groups.join(", ") || "없음"}</p>
+          <p className="mt-0.5 text-[13px] text-ink-2">종목마다 흉내 낸 스윙 손익 곡선의 지금 상태로 봅니다. 위의 스윙 판단과 묻는 것이 달라 서로 엇갈릴 수 있습니다(스윙은 다음 매매의 비중, 여기는 번 돈을 잔고에 더할지). 이 방향에서 규칙이 있는 섹터: {groups.join(", ") || "없음"}</p>
         </div>
         <div className="seg" role="group" aria-label="내 스윙 시스템의 방향">
           {DIRS.map((d) => <button key={d} type="button" aria-pressed={dir === d} onClick={() => setDir(d)}>{DIR_LABEL[d]}</button>)}
@@ -149,10 +149,10 @@ function Row({ g, dir, ndx }: { g: OverviewRow[]; dir: Dir; ndx: number | null |
       </div>
       <div className="mt-2 lg:mt-0"><MiniRegime spark={r.spark} ribbon={r.ribbon} rule={r.rule} width={600} /></div>
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 lg:mt-0">
-        <SwingChip side={r.side} rule={r.rule} />
-        {r.side !== null && <span className="text-xs tabular-nums text-ink-2">{r.since === 1 ? "당일 바뀜" : `${r.since}일째`}</span>}
+        <SwingChip side={r.side} rule={r.rule} wait={r.pct.length > 0 && r.pct.every((p) => p.r === null)} />
+        {r.side !== null && <span className="text-xs tabular-nums text-ink-2">{r.since}일째</span>}
         <SizeText size={r.size} />
-        <span className="lg:hidden"><BalanceChip b={r.bal?.[dir]} /></span>
+        <span className="whitespace-nowrap lg:hidden"><span className="text-xs text-ink-2">잔고 </span><BalanceChip b={r.bal?.[dir]} /></span>
         {day !== null && day !== undefined && <span className="lg:hidden"><span className="text-xs text-ink-2">데이{from ? `(${from})` : ""} </span>{split ? g.map((x) => <span key={x.id} className="mr-2"><span className="text-xs text-ink-2">{futureName(x.label)} </span><DayText v={x.day} /></span>) : <DayText v={day} />}</span>}
       </div>
       <div className="hidden lg:block"><BalanceChip b={r.bal?.[dir]} /></div>
@@ -226,7 +226,7 @@ export default function Today() {
                   {(() => {
                     const up = days.filter((r) => r.day! > 0), dn = days.filter((r) => r.day! < 0);
                     if (!up.length && !dn.length) return "모두 보통입니다.";
-                    return [up.length ? `다음 1주일쯤 추세일·휩쏘가 많아질 쪽: ${names(up)}.` : "", dn.length ? `움직임이 잦아들 쪽: ${names(dn)}.` : ""].filter(Boolean).join(" ");
+                    return [up.length ? `다음 1주일쯤 움직임이 커질 쪽(추세일과 휩쏘가 함께 늘어남): ${names(up)}.` : "", dn.length ? `잦아들 쪽: ${names(dn)}.` : ""].filter(Boolean).join(" ");
                   })()}
                 </span>
                 <p className="mt-1.5"><span className="font-semibold">새 자료 성적</span>{" "}
@@ -258,7 +258,7 @@ export default function Today() {
               </div>
               {sectors.map(({ s, rows: xs }, i) => (
                 <section key={s} aria-label={s}>
-                  <h3 className={`flex flex-wrap items-baseline gap-x-3 px-4 pb-2 pt-4 text-sm font-bold ${i ? "border-t" : ""}`}>{s}<span className="text-xs font-normal text-ink-2">{SECTOR_NOTE[s] ?? "검증을 통과한 국면 지표가 없습니다. 국면 판단 없이 운용합니다."}</span></h3>
+                  <h3 className={`flex flex-wrap items-baseline gap-x-3 px-4 pb-2 pt-4 text-sm font-bold ${i ? "border-t" : ""}`}>{s}<span className="text-xs font-normal text-ink-2">{SECTOR_NOTE[s] ?? "검증을 통과한 스윙 국면 지표가 없습니다. 스윙은 국면 판단 없이 운용합니다."}</span></h3>
                   <ul>{xs.map((g) => <Row key={g[0].id} g={g} dir={dir} ndx={ndx} />)}</ul>
                 </section>
               ))}
@@ -275,12 +275,12 @@ export default function Today() {
             <summary className="font-semibold">읽는 법</summary>
             <ul className="mt-2 max-w-[80ch] list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-ink-2">
               <li><b className="text-ink">채운 색은 규칙, 점선은 참고</b>입니다. 처음 보는 시기에서도 비중 조절이 나았던 것은 주가지수 스윙뿐입니다.</li>
-              <li><b className="text-ink">주가지수 과열</b>은 ADX가 최근 250거래일의 상위 1/3이라는 뜻입니다. ADX가 가운데면 효율비로 가릅니다. 추세가 이미 강할 때 그 뒤 20일의 추세 추종 손익이 낮았습니다.</li>
+              <li><b className="text-ink">주가지수 과열</b>은 ADX가 최근 250거래일의 상위 1/3이라는 뜻입니다. ADX가 가운데면 효율비로 가릅니다. 추세가 이미 강할 때 그 뒤 20일의 추세 추종 손익이 낮았습니다. 검증에 쓴 크기는 과열 0.5배, 유리 1.5배이고, 개선 폭이 작아 이보다 크게 바꿀 근거는 없습니다.</li>
               <li><b className="text-ink">잔고 반영</b>은 일봉으로 흉내 낸 5일 채널 돌파 손익 곡선이 기준입니다. 효과가 작고, 실제 시스템의 곡선과 다를 수 있습니다.</li>
-              <li><b className="text-ink">주가지수 선물은 지수로 판단</b>합니다. 실제 매매는 월물을 갈아타므로 교체 때의 가격 차이는 손익이 아닙니다. 그래서 화면의 종가는 증권사 화면의 선물 가격과 다릅니다. 주문 가격은 선물 호가로 보세요. 코스피200과 미니코스피200은 같은 지수로 판단해 한 줄로 묶었습니다. 국내 데이 참고만 하루 안의 움직임이라 선물로 봅니다. 주가지수가 아닌 선물은 연결선물로 봅니다.</li>
-              <li><b className="text-ink">변동성 비중</b>은 지금 변동성이 지난 1년의 보통보다 크면 1보다 작아집니다. 계약 수에 곱해 쓰는 값이고, 검증에서 낙폭이 줄어든 섹터(주가지수·금속·코인, 농산은 줄일 때만)에만 나옵니다. 이미 변동성에 맞춰 계약 수를 정하고 있다면 다시 곱하지 마세요.</li>
+              <li><b className="text-ink">주가지수 선물은 지수로 판단</b>합니다. 실제 매매는 월물을 갈아타므로 교체 때의 가격 차이는 손익이 아닙니다. 그래서 화면의 종가는 증권사 화면의 선물 가격과 다릅니다. 주문 가격은 선물 호가로 보세요. 코스피200과 미니코스피200은 같은 지수로 판단해 한 줄로 묶었습니다. 국내 데이 참고만 하루 안의 움직임이라 선물로 봅니다. 주가지수가 아닌 선물은 연결선물로 보고, 20일 등락률에 만기 교체 때의 가격 차이(보통 1~2%p)가 섞일 수 있습니다. 국면 판단은 큰 교체 차이를 빼고 계산합니다.</li>
+              <li><b className="text-ink">변동성 비중</b>은 지금 변동성이 지난 1년의 보통보다 크면 1보다 작아집니다. 계약 수에 곱해 쓰는 값이고, 검증에서 낙폭이 줄어든 섹터(주가지수·금속·코인, 농산은 줄일 때만)에만 나옵니다. 이미 변동성에 맞춰 계약 수를 정하고 있다면 다시 곱하지 마세요. 그때는 스윙 국면의 비중만 곱하면 됩니다.</li>
               <li><b className="text-ink">데이 참고</b>의 미국 선물은 나스닥100 지수(정규장)로 봅니다.</li>
-              <li>장이 끝난 날의 봉만 씁니다. 국면은 몇 주 안에 자주 바뀌니 며칠마다 다시 보세요. 과거 통계이며 매매 권유가 아닙니다.</li>
+              <li>장이 끝난 날의 봉만 씁니다. 국면은 몇 주 안에 자주 바뀌고 효과는 20일쯤 이어지니, 1주일에 한 번쯤 보면 됩니다. 과거 통계이며 매매 권유가 아닙니다.</li>
             </ul>
           </details>
         </>

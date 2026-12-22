@@ -4,8 +4,10 @@
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LabelList, LineChart, Line, ReferenceLine, Legend,
 } from "recharts";
+import { signed } from "@/lib/labels";
 import { RESULTS, IND_LABEL, OUT_LABEL, fmtLevel, type Verdict } from "@/lib/regimeRules";
 
+const tick = (v: number) => String(v).replace("-", "−"); // 눈금도 같은 빼기 기호로
 const GRAY = "var(--ink-2)";
 const BLUE = "var(--k-niti)";
 const ORANGE = "var(--k-chopFrac)";
@@ -46,7 +48,7 @@ export function SharpeBars() {
         <BarChart data={data} margin={{ top: 18, right: 8, left: 0, bottom: 0 }} barGap={2} barCategoryGap="22%">
           <CartesianGrid stroke={GRID} vertical={false} />
           <XAxis dataKey="name" {...AXIS} />
-          <YAxis {...AXIS} width={36} />
+          <YAxis {...AXIS} width={36} tickFormatter={tick} />
           <Tooltip content={<Tip fmt={f} />} cursor={{ fill: "var(--raised)" }} />
           <Legend iconType="square" wrapperStyle={{ fontSize: 11 }} />
           {[["그대로", GRAY], ["줄이기", BLUE], ["기울이기", ORANGE]].map(([k, c]) => (
@@ -67,7 +69,7 @@ export function EquityGrid() {
   if (!cv?.length) return null;
   return (
     <figure>
-      <figcaption className="text-xs font-medium mb-1">누적 손익(ATR, 종목 같은 비중) — <span style={{ color: "var(--ink)" }}>회색 = 그대로</span>, <span style={{ color: "var(--ink)" }}>파랑 = 기울이기 규칙</span></figcaption>
+      <figcaption className="text-xs font-medium mb-1">누적 손익(ATR, 종목 같은 비중) — <span style={{ color: "var(--ink)" }}>회색 = 그대로</span>, <span style={{ color: "var(--ink)" }}>주황 = 기울이기 규칙</span></figcaption>
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
         {SCOPES.map(([k, s]) => {
           const c = cv.find((x) => x.kind === k && x.scope === s);
@@ -82,10 +84,10 @@ export function EquityGrid() {
                 <LineChart data={data} margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid stroke={GRID} vertical={false} />
                   <XAxis dataKey="ym" {...AXIS} minTickGap={40} tickFormatter={(v: string) => v.slice(0, 4)} />
-                  <YAxis {...AXIS} width={36} />
-                  <Tooltip content={<Tip fmt={(v: number) => `${v.toFixed(1)} ATR`} />} />
+                  <YAxis {...AXIS} width={36} tickFormatter={tick} />
+                  <Tooltip content={<Tip fmt={(v: number) => `${signed(v, 1, false)} ATR`} />} />
                   <Line dataKey="그대로" name="그대로" stroke={GRAY} strokeWidth={2} dot={false} isAnimationActive={false} />
-                  <Line dataKey="기울이기" name="기울이기" stroke={BLUE} strokeWidth={2} dot={false} isAnimationActive={false} />
+                  <Line dataKey="기울이기" name="기울이기" stroke={ORANGE} strokeWidth={2} dot={false} isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -205,8 +207,8 @@ export function EquityCurve({ kind, scope }: { kind: string; scope: string }) {
         <LineChart data={data} margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid stroke={GRID} vertical={false} />
           <XAxis dataKey="ym" {...AXIS} minTickGap={50} tickFormatter={(v: string) => v.slice(0, 4)} />
-          <YAxis {...AXIS} width={40} />
-          <Tooltip content={<Tip fmt={(v: number) => `${v.toFixed(1)} ATR`} />} />
+          <YAxis {...AXIS} width={40} tickFormatter={tick} />
+          <Tooltip content={<Tip fmt={(v: number) => `${signed(v, 1, false)} ATR`} />} />
           <Line dataKey="그대로" name="비중 그대로" stroke={GRAY} strokeWidth={2} dot={false} isAnimationActive={false} />
           <Line dataKey="규칙" name="규칙 적용" stroke={BLUE} strokeWidth={2.5} dot={false} isAnimationActive={false} />
         </LineChart>

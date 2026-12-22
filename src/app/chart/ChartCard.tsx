@@ -32,7 +32,7 @@ function Status({ d }: { d: ChartData }) {
   return (
     <div>
       <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px]">
-        <div className="flex items-center gap-2"><dt className="text-ink-2">스윙</dt><dd><SwingChip side={d.now.side} rule={d.rule} /></dd></div>
+        <div className="flex items-center gap-2"><dt className="text-ink-2">스윙</dt><dd><SwingChip side={d.now.side} rule={d.rule} wait={d.hasSwing} /></dd></div>
         {d.size && <div className="flex items-center gap-2"><dt className="text-ink-2">변동성 비중</dt><dd className="font-semibold tabular-nums">×{d.size.w.toFixed(2)} <span className="font-normal text-ink-2">{d.size.asOf.slice(5).replace("-", "/")}부터{d.sizeMode === "줄이기만" ? ", 줄일 때만" : ""}</span></dd></div>}
         {bal && <div className="flex items-center gap-2"><dt className="text-ink-2">잔고 반영</dt><dd><BalanceChip b={bal} /></dd></div>}
         {(d.dayMarket || d.dayHint) && <div className="flex items-center gap-2"><dt className="text-ink-2">데이 참고{d.dayHint ? "(나스닥100 지수)" : d.judge ? "(선물 기준)" : ""}</dt><dd>{d.dayHint && !o ? "불러오는 중" : <DayText v={d.dayHint ? ndx : d.now.day} />}</dd></div>}
@@ -64,7 +64,7 @@ function Check({ d, seen }: { d: ChartData; seen: [number, number] }) {
   return (
     <div className="mt-3 border-t pt-3 text-[13px]">
       <h4 className="font-semibold">보이는 기간에서 이 종목에도 맞았나 <span className="font-normal tabular-nums text-ink-2">{d.t[seen[0]]} ~ {d.t[seen[1]]}</span></h4>
-      {fit !== null && <p className="mt-1">{fit ? "이 기간에는 규칙과 같은 방향이었습니다." : "이 기간에는 규칙과 반대로 나왔습니다. 한 종목의 짧은 기간은 흔들림이 커서, 규칙은 25년 전체로 판단했습니다."}</p>}
+      {fit !== null && <p className="mt-1">{fit ? `이 기간에는 ${d.rule ? "규칙" : "참고 판단"}과 같은 방향이었습니다.` : `이 기간에는 ${d.rule ? "규칙" : "참고 판단"}과 반대로 나왔습니다.`} {d.rule ? "한 종목만 보면 흔들림이 커서, 규칙은 지수 10개의 2001년부터 자료로 정했습니다." : "이 섹터의 판단은 처음 보는 시기에서 버티지 못해 비중을 바꾸는 근거로 쓰지 않습니다."}</p>}
       <div className="mt-1 flex flex-wrap gap-x-6 gap-y-1 tabular-nums">
         {r.swing && <span>그 뒤 20일 추세 추종 손익(ATR): 유리 <b className="text-good">{num(r.swing.good.avg)}</b> <span className="text-ink-2">{r.swing.good.n}일</span> · 과열 <b className="text-hot">{num(r.swing.hot.avg)}</b> <span className="text-ink-2">{r.swing.hot.n}일</span> · 보통 {num(r.swing.mid.avg)} <span className="text-ink-2">{r.swing.mid.n}일</span></span>}
         {r.day && <span>그 뒤 20일 추세일 비율: 커질 쪽 <b>{share(r.day.up)}</b> <span className="text-ink-2">{r.day.up.n}일</span> · 나머지 <b>{share(r.day.rest)}</b> <span className="text-ink-2">{r.day.rest.n}일</span></span>}

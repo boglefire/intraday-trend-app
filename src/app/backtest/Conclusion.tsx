@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import { gates, type Gate } from "@/lib/gates";
 import { RESULTS, fmtDiff } from "@/lib/regimeRules";
 import { SIZE_ROWS, sizeMode } from "@/lib/volsize";
+import { signed } from "@/lib/labels";
 import { S11, US3 } from "@/lib/stages";
 import { FROZEN_FROM } from "@/lib/scorecard";
 import Insights from "./Insights";
@@ -22,8 +23,8 @@ export default function Conclusion() {
   const n = RESULTS.stage4?.null;
   const vs = SIZE_ROWS.find((r) => r.kind === "스윙" && r.group === "주가지수" && r.mode === "주마다");
   const cards = [
-    vs && { href: "#sizing", t: "변동성에 맞춘 비중", big: `낙폭 ${vs.dd0.toFixed(2)} → ${vs.dd.toFixed(2)}`, body: "주가지수 스윙에서 변동성이 커질 때 계약 수를 줄인 결과입니다(1년 흔들림의 배수). 금속·코인 스윙에서도 통과했고, 농산 스윙과 나스닥 데이는 줄일 때만 통과했습니다." },
-    US3 && { href: "#sizing-joint", t: "함께 잃는 위험", big: `3종목 = 실제 ${US3.eff.toFixed(1)}종목`, body: `S&P500·나스닥100·다우를 같은 위험으로 함께 하면 이 정도로만 나뉩니다. 셋의 합이 나빴던 주에는 평균 ${Math.round(US3.loseBad * 100)}%가 함께 잃었습니다.` },
+    vs && { href: "#sizing", t: "변동성에 맞춘 비중", big: `낙폭 ${vs.dd0.toFixed(2)} → ${vs.dd.toFixed(2)}`, body: "주가지수 스윙에서 변동성이 커질 때 계약 수를 줄인 결과입니다(1년 흔들림의 배수). 금속·코인 스윙에서도 통과했고, 농산 스윙과 나스닥100 데이는 줄일 때만 통과했습니다." },
+    US3 && { href: "#sizing-joint", t: "함께 잃는 위험", big: `3종목 = 실제 ${US3.eff.toFixed(1)}종목`, body: `S&P500·나스닥100·다우를 같은 위험으로 함께 하면 이 정도로만 나뉩니다. 셋의 합이 나빴던 주에는 평균 ${Math.round(US3.loseBad * 100)}%가 함께 잃었습니다(서로 무관했다면 ${Math.round(US3.loseNull * 100)}%).` },
     S11 && { href: "#forward", t: "새 자료 성적표", big: `${FROZEN_FROM.slice(5).replace("-", "/")}부터 쌓는 중`, body: `규칙을 고정하고 그 뒤 결과만 셉니다. 과거를 1년씩 잘라 보면 ${Math.round((1 - S11.power[0].hit) * 100)}%는 규칙과 반대로 나왔으니, 1년은 지나야 참고가 됩니다.` },
   ].filter((c) => !!c);
   return (
@@ -36,7 +37,7 @@ export default function Conclusion() {
             <div><dt className="text-ink-2">샤프 비율 (비중 그대로 → 규칙)</dt><dd className="text-3xl font-bold tabular-nums">{eq.rc?.base.toFixed(2)} <span className="text-ink-2">→</span> <span className="text-good">{eq.rc?.tilt.toFixed(2)}</span></dd></div>
             <div className="grid grid-cols-2 gap-4">
               <div><dt className="text-ink-2">좋아진 시기</dt><dd className="font-semibold tabular-nums">네 시기 중 {eq.rc?.periodsBetter}번</dd></div>
-              <div><dt className="text-ink-2">처음 보는 시기에서 나은 비율</dt><dd className="font-semibold tabular-nums">{eq.rc?.oos ? `${Math.round(eq.rc.oos.secBetter * 100)}% (샤프 평균 +${eq.rc.oos.secMinusBase.toFixed(2)})` : "–"}</dd></div>
+              <div><dt className="text-ink-2">처음 보는 시기에서 나은 비율</dt><dd className="font-semibold tabular-nums">{eq.rc?.oos ? `${Math.round(eq.rc.oos.secBetter * 100)}% (샤프 평균 ${signed(eq.rc.oos.secMinusBase, 2)})` : "–"}</dd></div>
               <div className="col-span-2"><dt className="text-ink-2">ADX가 높을 때와 낮을 때의 차이, 그 뒤 20일 손익</dt><dd className="font-semibold tabular-nums">{adx ? fmtDiff("S1", adx.diff) : "–"}</dd></div>
             </div>
           </dl>
@@ -76,7 +77,7 @@ export default function Conclusion() {
             </tbody>
           </table>
         </div>
-        {n && <p className="mt-3 max-w-[90ch] text-[13px] leading-relaxed text-ink-2">첫 관문을 우연으로 지날 수도 있습니다. 지표와 날짜의 짝을 무작위로 {n["스윙"].n}번 끊어 다시 재 보니 우연으로는 스윙 평균 {n["스윙"].mean.toFixed(1)}개, 데이 평균 {n["데이"].mean.toFixed(1)}개가 통과했고, 실제로는 {n["스윙"].actual}개와 {n["데이"].actual}개가 통과했습니다. 그중 한두 개는 운일 수 있습니다.</p>}
+        {n && <p className="mt-3 max-w-[90ch] text-[13px] leading-relaxed text-ink-2">첫 관문을 우연으로 지날 수도 있습니다. 지표와 날짜의 짝을 무작위로 {n["스윙"].n}번 끊어 다시 재 보니 우연으로는 스윙 평균 {n["스윙"].mean.toFixed(1)}개, 데이 평균 {n["데이"].mean.toFixed(1)}개가 통과했고, 실제로는 {n["스윙"].actual}개와 {n["데이"].actual}개가 통과했습니다(위 표의 판정에 섹터를 합친 '전체' 판정까지 센 수). 그중 한두 개는 운일 수 있습니다.</p>}
       </section>
       <Insights />
     </div>

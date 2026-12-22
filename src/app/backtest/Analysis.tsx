@@ -1,5 +1,6 @@
 "use client";
 
+import { signed } from "@/lib/labels";
 import { cellT, combine, type Analysis, type Cell } from "@/lib/analysis";
 
 // 백테스트 페이지의 '추가 분석' 칸. 종목마다 받은 칸(cell)을 합쳐 평균·t값과, 종목별로 뚜렷한(|t|≥2) 개수를 보여 줍니다.
@@ -22,11 +23,11 @@ const COLS5 = ["높은 시기 5일", "낮은 시기 5일", "높은 시기 20일"
 const basisRows = (list: [string, string][]): [string, string[]][] =>
   list.map(([label, b]) => [label, [`mom_${b}_hi_h5`, `mom_${b}_lo_h5`, `mom_${b}_hi_h20`, `mom_${b}_lo_h20`, `mom_${b}_hi_h20_a`, `mom_${b}_hi_h20_b`, `mom_${b}_hi_erhi_h20`]]);
 
-const f3 = (v: number) => (Number.isFinite(v) ? (v >= 0 ? "+" : "") + v.toFixed(3) : "-");
+const f3 = (v: number) => signed(v, 3);
 function Tv({ t }: { t: number }) {
   if (!Number.isFinite(t)) return <span>-</span>;
   const cls = t >= 2 ? "bg-good-soft text-good" : t <= -2 ? "bg-rose-50 text-bad" : "bg-raised text-ink-2";
-  return <span className={`inline-block rounded px-1.5 py-px text-[13px] font-medium tabular-nums ${cls}`}>t {(t >= 0 ? "+" : "") + t.toFixed(1)}</span>;
+  return <span className={`inline-block rounded px-1.5 py-px text-[13px] font-medium tabular-nums ${cls}`}>t {signed(t, 1)}</span>;
 }
 function Cellv({ items, k }: { items: Item[]; k: string }) {
   const p = pooled(items, k);
@@ -97,14 +98,14 @@ export default function AnalysisSection({ items, maPeriod, extraLoaded, onNeedEx
       <div className="grid xl:grid-cols-2 gap-4 items-start">
 
         <Table
-          title="2. 추세일 뒤에는 그 방향으로 이어지나"
+          title="추세일 뒤에는 그 방향으로 이어지나"
           note="추세일: 시가가 하루 범위 하위 20%·종가가 상위 20%(하락은 반대)."
           cols={["1일 뒤", "5일 뒤", "20일 뒤"]}
           rows={[["추세일", ["td_yes_h1", "td_yes_h5", "td_yes_h20"]]]}
           items={items}
         />
         <Table
-          title="3. 추세 추종(20일 모멘텀)이 언제 더 잘 맞나"
+          title="추세 추종(20일 모멘텀)이 언제 더 잘 맞나"
           note={`20일 종가 변화의 방향으로 앞으로 5·20일. 추세 시기는 몸통 크기(${maPeriod}일)가 그 전 250일 중앙값 이상인 날. 효율비 = |20일 종가 변화| ÷ 20일 일간 변화 절댓값 합(높을수록 매끈한 추세, 종목 안에서 삼분위).`}
           cols={["5일 뒤", "20일 뒤"]}
           rows={[
@@ -117,7 +118,7 @@ export default function AnalysisSection({ items, maPeriod, extraLoaded, onNeedEx
           items={items}
         />
         <Table
-          title="4. 이번 분석에 쓰지 않은 기간(2020년 전)에서도 같은가"
+          title="이번 분석에 쓰지 않은 기간(2020년 전)에서도 같은가"
           cols={["2020년 전 (표본 밖)", "2020년~ (분석 기간)"]}
           rows={[
             ["추세일 20일", ["td_yes_h20_a", "td_yes_h20_b"]],
@@ -129,7 +130,7 @@ export default function AnalysisSection({ items, maPeriod, extraLoaded, onNeedEx
         />
       </div>
       <Table
-        title="5. 계산 방식마다: 그 방식의 MA가 높은 시기에만 20일 모멘텀을 따랐다면"
+        title="계산 방식마다: 그 방식의 MA가 높은 시기에만 20일 모멘텀을 따랐다면"
         note="각 방식의 몸통 크기가 그 전 250일 중앙값 이상이면 '높은 시기'. 높은 시기와 낮은 시기의 차이가 클수록 추세 추종 필터로 쓸모 있습니다. 마지막 칸은 효율비 상위 1/3과 겹친 날만."
         cols={COLS5}
         rows={basisRows([["기본 몸통", "original"], ["추세일 몸통", "trendday"], ["갭 포함 몸통", "gap"]])}
@@ -139,14 +140,14 @@ export default function AnalysisSection({ items, maPeriod, extraLoaded, onNeedEx
         <summary className="cursor-pointer p-4 text-sm font-semibold">더 보기: 의미가 적은 분석 (계산 방식 4가지, 깔끔한 날 5단계, 그 밖의 변동성 예측)</summary>
         <div className="p-4 pt-0 space-y-4">
           <Table
-            title={`5-2. 나머지 계산 방식 (범위 기준 몸통·깔끔한 몸통·몸통 비율·꼬리 뺀 몸통)${extraLoaded ? "" : " — 계산 중…"}`}
+            title={`나머지 계산 방식 (범위 기준 몸통·깔끔한 몸통·몸통 비율·꼬리 뺀 몸통)${extraLoaded ? "" : " — 계산 중…"}`}
             note="범위 기준 몸통·깔끔한 몸통은 기본 몸통과 거의 같은 정보, 몸통 비율·꼬리 뺀 몸통은 높은/낮은 시기 차이가 작아 필터로 쓸모가 적었습니다."
             cols={COLS5}
             rows={basisRows([["범위 기준 몸통", "intraday"], ["깔끔한 몸통", "clean"], ["몸통 비율", "body"], ["꼬리 뺀 몸통", "wick"]])}
             items={items}
           />
         <Table
-            title="1. 깔끔한 날(몸통 비율)은 며칠 뒤 방향과 관련이 있나"
+            title="깔끔한 날(몸통 비율)은 며칠 뒤 방향과 관련이 있나"
             note="오늘 몸통 비율((종가−시가)÷(고가−저가))을 종목 안에서 5단계로 나누고, 오늘 방향으로 5일 뒤 결과."
             cols={["5일 뒤"]}
             rows={[["1단계 (휩쏘)", ["clean_q1_h5"]], ["2단계", ["clean_q2_h5"]], ["3단계", ["clean_q3_h5"]], ["4단계", ["clean_q4_h5"]], ["5단계 (깔끔)", ["clean_q5_h5"]]]}
@@ -155,22 +156,22 @@ export default function AnalysisSection({ items, maPeriod, extraLoaded, onNeedEx
           <ul className="text-[13px] space-y-1">
             {[["깔끔한 몸통", "vol_clean"], ["몸통 비율", "vol_body"]].map(([label, k]) => {
               const v = vol(k);
-              return <li key={k}>변동성 예측 · {label}: {v ? <>평균 상관 <b>{f3(v.mean)}</b> · 양수 {v.pos}/{v.n}종목</> : "-"}</li>;
+              return <li key={k}>변동성 예측 · {label}: {v ? <>평균 상관 <b>{f3(v.mean)}</b> · 양수 {v.pos}/{v.n}종목</> : "–"}</li>;
             })}
           </ul>
         </div>
       </details>
       <div className="bg-surface border rounded-xl p-4 text-sm">
-        <h3 className="font-semibold">6. 변동성 예측: 20일 평균값과 다음 5일 변동폭(고가−저가 ÷ ATR)의 상관</h3>
+        <h3 className="font-semibold">변동성 예측: 20일 평균값과 다음 5일 변동폭(고가−저가 ÷ ATR)의 상관</h3>
         <ul className="mt-2 text-[13px] space-y-1">
           {[["몸통 크기 20일 평균", "vol_niti"], ["(비교) 변동폭÷ATR 20일 평균", "vol_range"]].map(([label, k]) => {
             const v = vol(k);
-            return <li key={k}>{label}: {v ? <>평균 상관 <b>{f3(v.mean)}</b> · 양수 {v.pos}/{v.n}종목</> : "-"}</li>;
+            return <li key={k}>{label}: {v ? <>평균 상관 <b>{f3(v.mean)}</b> · 양수 {v.pos}/{v.n}종목</> : "–"}</li>;
           })}
         </ul>
       </div>
       <div className="bg-hot-soft/60 border border-hot-line rounded-xl p-4 text-sm space-y-1">
-        <h3 className="font-semibold">7. 이 페이지 밖에서 한 분석 (2026-12-21, MA 20)</h3>
+        <h3 className="font-semibold">이 페이지 밖에서 한 분석 (2026-12-21, MA 20)</h3>
         <ul className="list-disc pl-5 text-[13px] space-y-1">
           <li><b>코인 시간봉으로 잰 장중 경로 효율</b>(|종가−시가| ÷ 시간봉 종가 변화 절댓값 합, Binance 현물 BTC·ETH·SOL·BNB 2020~): 몸통 비율과의 상관이 0.91이라 일봉 몸통 비율이 좋은 대용치입니다. 상위 20% 날은 오늘 방향으로 1일 +0.04(t 2.2), 5일 +0.17(t 3.0), 20일 +0.64(t 3.0) ATR로, 몸통 비율 상위 20%(5일 +0.16, 20일 +0.58)보다 조금 강했습니다. 변동성 예측력은 없었습니다(상관 0.00).</li>
           <li><b>하루 몸통을 상승·하락으로 나눠 본 결과</b>(기울기를 뺀 값): 강한 상승일과 강한 하락일 모두 그 뒤 방향 정보가 없었습니다(20일 +0.04, +0.07, t 0.5~0.8). 기울기를 빼기 전에는 강한 하락일 뒤에도 값이 올라(+0.42 ATR) 되돌림처럼 보였지만, 기간 전체의 상승 기울기 때문이었습니다. 추세 시기의 상승 모멘텀과 하락 모멘텀은 5일 기준 비슷하게 맞았고(둘 다 +0.06), 20일은 기간에 따라 엇갈렸습니다.</li>

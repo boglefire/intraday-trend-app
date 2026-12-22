@@ -98,7 +98,7 @@ export default function Charts() {
           </div>
         )}
         <ul className="mt-5 max-w-[90ch] list-disc space-y-1.5 border-t pl-5 pt-4 leading-relaxed text-ink-2">
-          <li><b className="text-good">초록 배경</b>은 그 뒤 추세 추종이 나았던 국면, <b className="text-hot">주황 배경</b>은 추세가 과열돼 추종이 약했던 국면입니다. 규칙으로 쓸 수 있는 주가지수 선물은 진하게, 참고인 섹터는 옅게 칠합니다.</li>
+          <li><b className="text-good">초록 배경</b>은 그 뒤 추세 추종이 나았던 국면, <b className="text-hot">주황 배경</b>은 추세가 과열돼 추종이 약했던 국면입니다. 규칙으로 쓸 수 있는 주가지수는 진하게, 참고인 섹터는 옅게 칠합니다.</li>
           <li><b className="text-ink">가운데 칸</b>은 지표가 최근 250거래일 가운데 몇 번째인지(0~100)입니다. 점선 위가 상위 1/3, 아래가 하위 1/3이고 굵은 선이 규칙에 쓰는 지표입니다.</li>
           <li><b className="text-ink">맨 아래 칸</b>은 변동성에 맞춘 비중입니다. 점선이 평소(1배)이고 아래로 내려가면 계약 수를 줄이는 쪽입니다. 검증에서 낙폭이 줄어든 섹터(주가지수·금속·코인, 농산은 줄일 때만)에만 나옵니다.</li>
           <li><span className="text-up">▲</span><span className="text-down">▼</span>는 추세일입니다. 몸통이 하루 범위의 60% 이상이고 범위가 전날 ATR(20일)의 0.8배 이상인 날입니다. 1년 반보다 길게 보면 뭉쳐 보여 숨깁니다.</li>

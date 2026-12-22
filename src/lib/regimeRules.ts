@@ -3,6 +3,7 @@
 import results from "../data/regime-results.json";
 import { PY_NAME, type RegimeKey } from "./regime";
 import { JUDGE_INDEX, findSymbol } from "./symbols";
+import { signed } from "./labels";
 
 export type Verdict = {
   kind: "데이" | "스윙";
@@ -69,17 +70,15 @@ export function iGa(word: string): string {
 }
 export function fmtDiff(out: Verdict["out"], v: number | null): string {
   if (v === null || !Number.isFinite(v)) return "–";
-  const s = v >= 0 ? "+" : "−";
-  const a = Math.abs(v);
-  if (out === "D2" || out === "D3") return `${s}${(a * 100).toFixed(1)}%p`;
-  if (out === "D1") return `${s}${a.toFixed(3)} ATR`;
-  if (out === "S1") return `${s}${a.toFixed(2)} ATR`;
-  return `${s}${a.toFixed(3)}`;
+  if (out === "D2" || out === "D3") return `${signed(v * 100, 1)}%p`;
+  if (out === "D1") return `${signed(v, 3)} ATR`;
+  if (out === "S1") return `${signed(v, 2)} ATR`;
+  return signed(v, 3);
 }
 export function fmtLevel(out: Verdict["out"], v: number | undefined): string {
   if (v === undefined) return "–";
   if (out === "D2" || out === "D3") return `${(v * 100).toFixed(1)}%`;
-  if (out === "D1" || out === "S1") return `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(out === "D1" ? 3 : 2)} ATR`;
+  if (out === "D1" || out === "S1") return `${signed(v, out === "D1" ? 3 : 2)} ATR`;
   return v.toFixed(3);
 }
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { STAGE7 } from "@/lib/scaleup";
 import { findSymbol } from "@/lib/symbols";
+import { signed } from "@/lib/labels";
 import BalanceMatrix from "./BalanceMatrix";
 import { SharpeBars, EquityGrid, ChanceHist, QuintileGrid, PersistBars } from "./Charts";
 import { RESULTS, IND_LABEL, OUT_LABEL, OUT_NOTE, fmtDiff, fmtLevel, type Verdict } from "@/lib/regimeRules";
@@ -10,6 +11,9 @@ import { RESULTS, IND_LABEL, OUT_LABEL, OUT_NOTE, fmtDiff, fmtLevel, type Verdic
 const IND_ORDER = ["niti_ma", "er", "vol_ratio", "adx", "ac60", "trend_frac", "chop_frac"];
 const SECTORS = ["주가지수", "에너지", "금속", "축산", "농산", "통화", "금리", "코인"];
 const AGREE_COLS = ["niti_ma", "er", "vol_ratio", "adx", "ac60", "trend_frac", "chop_frac"];
+// 분석에 쓴 원래 크기 선물·코인의 이름(앱 목록의 id와 다른 것)
+const TARGET_NAME: Record<string, string> = { CL: "WTI 원유", GC: "금", HG: "구리", BTC: "비트코인", ETH: "이더리움" };
+const PAIR_NAME: Record<string, string> = { "코스피200↔IDX-KS200": "코스피200 선물 · 지수", "ES↔IDX-SPX": "S&P500 선물 · 지수", "NQ↔IDX-NDX": "나스닥100 선물 · 지수", "YM↔IDX-DJI": "다우 선물 · 지수" };
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? "–" : `${Math.round(v * 100)}%`);
 
 function find(kind: string, scope: string, ind: string, out: string): Verdict | undefined {
@@ -117,10 +121,10 @@ function RuleBacktest() {
                   <tr key={k + s + m} className={i === 2 ? "border-b" : ""}>
                     {i === 0 && <td className="p-2 align-top font-medium whitespace-nowrap" rowSpan={3}>{k} · {s}</td>}
                     <td className="p-1 whitespace-nowrap">{m}</td>
-                    <td className={`p-1 text-center tabular-nums ${m !== "그대로" && all.sharpe > base("전체") ? "text-good font-semibold" : m !== "그대로" ? "text-bad" : ""}`}>{all.sharpe.toFixed(2)}</td>
+                    <td className={`p-1 text-center tabular-nums ${m !== "그대로" && all.sharpe > base("전체") ? "text-good font-semibold" : m !== "그대로" ? "text-bad" : ""}`}>{signed(all.sharpe, 2, false)}</td>
                     {per.map((p) => {
                       const x = get(k, s, m, p)?.sharpe ?? NaN;
-                      return <td key={p} className={`p-1 text-center tabular-nums ${m === "그대로" ? "text-ink-2" : x > base(p) ? "text-good" : "text-bad"}`}>{Number.isFinite(x) ? x.toFixed(2) : "–"}</td>;
+                      return <td key={p} className={`p-1 text-center tabular-nums ${m === "그대로" ? "text-ink-2" : x > base(p) ? "text-good" : "text-bad"}`}>{signed(x, 2, false)}</td>;
                     })}
                     <td className="p-1 text-center tabular-nums">{all.per_year.toFixed(1)}</td>
                     <td className="p-1 text-center tabular-nums">{all.maxdd.toFixed(1)}</td>
@@ -144,7 +148,7 @@ function PerSymbol() {
   const s = RESULTS.stage5;
   if (!s?.lopo?.length) return null;
   const pc = (x: number) => `${Math.round(x * 100)}%`;
-  const sg = (x: number) => `${x >= 0 ? "+" : ""}${x.toFixed(2)}`;
+  const sg = (x: number) => signed(x, 2);
   const all = s.persist?.["전체"];
   const nul = s.null?.["전체"];
   return (
@@ -190,7 +194,7 @@ function PerSymbol() {
               <tbody>
                 {s.symbolPasses.map((r, i) => (
                   <tr key={i} className="border-t">
-                    <td className="p-2 whitespace-nowrap">{r.kind} {r.group}</td><td className="p-2 whitespace-nowrap">{findSymbol(r.target)?.label ?? r.target}</td>
+                    <td className="p-2 whitespace-nowrap">{r.kind} {r.group}</td><td className="p-2 whitespace-nowrap">{findSymbol(r.target)?.label ?? TARGET_NAME[r.target] ?? r.target}</td>
                     <td className="p-2 whitespace-nowrap">{IND_LABEL[r.ind]} → {OUT_LABEL[r.out]}</td>
                     <td className="p-2 text-center tabular-nums">{fmtDiff(r.out, r.diff)}</td><td className="p-2 text-center">{r.same}/4</td>
                     <td className="p-2 text-center">{r.sector_useful ? "○" : "×"}</td>
@@ -213,7 +217,7 @@ function ScaleUp() {
   const SL: Record<string, string> = { ret20: "최근 20일 손익", ret60: "최근 60일 손익", dd: "고점 대비 위치(위 = 고점 근처)", ma_gap: "손익 곡선 − 100일 평균", m_vol: "시장 변동성 수준", m_adx: "시장 ADX", m_er: "시장 효율비" };
   const OL: Record<string, string> = { F20: "그 뒤 20일 손익", F60: "그 뒤 60일 손익", DD60: "그 뒤 60일 최대 낙폭" };
   const acc = s.verdicts.filter((v) => v.useful && v.unit.endsWith("계좌"));
-  const f = (x: number | null) => (x === null ? "–" : `${x >= 0 ? "+" : ""}${x.toFixed(2)}`);
+  const f = (x: number | null) => signed(x, 2);
   const ML: Record<string, string> = { b: "늘 때 좋은 상태만", c: "줄 때 나쁜 상태만", d: "둘 다" };
   return (
     <section className="bg-surface border rounded-xl p-4 space-y-2">
@@ -250,7 +254,7 @@ function ScaleUp() {
                   <td className="p-2 whitespace-nowrap">{a}</td>
                   {["b", "c", "d"].map((m) => {
                     const x = s.policy!.find((p) => p.account === a && p.mode === m && p.pnl === "샤프 0.5로 맞춤");
-                    return <td key={m} className="p-2 text-center tabular-nums">{x ? `${x.better}/${x.n} · 연 ${(x.dcagr * 100).toFixed(1)}%p · 낙폭 ${(x.dmdd * 100).toFixed(1)}%p` : "–"}</td>;
+                    return <td key={m} className="p-2 text-center tabular-nums">{x ? `${x.better}/${x.n} · 연 ${signed(x.dcagr * 100, 1)}%p · 낙폭 ${signed(x.dmdd * 100, 1)}%p` : "–"}</td>;
                   })}
                 </tr>
               ))}
@@ -269,7 +273,7 @@ function ScaleUpSymbols() {
   if (!s.verdicts?.length) return null;
   const SL: Record<string, string> = { ret20: "최근 20일 손익", ret60: "최근 60일 손익", dd: "고점 대비 위치", ma_gap: "손익 곡선 − 100일 평균", m_vol: "변동성 수준", m_adx: "ADX", m_er: "효율비" };
   const OL: Record<string, string> = { F20: "그 뒤 20일 손익", F60: "그 뒤 60일 손익", DD60: "그 뒤 60일 최대 낙폭" };
-  const f = (x: number | null) => (x === null ? "–" : `${x >= 0 ? "+" : ""}${x.toFixed(2)}`);
+  const f = (x: number | null) => signed(x, 2);
   const usable = (g: string, d: string) => !!s.usable?.some((u) => u.group === g && u.dir === d);
   const keys = Array.from(new Set((s.policy ?? []).map((p) => `${p.kind}|${p.group}|${p.dir}`)));
   const vs = [...s.verdicts].sort((a, b) => Number(usable(b.group, b.dir)) - Number(usable(a.group, a.dir)) || a.group.localeCompare(b.group) || a.dir.localeCompare(b.dir));
@@ -315,7 +319,7 @@ function ScaleUpSymbols() {
                   <td className="p-2 whitespace-nowrap">{kind} {g} · {d}</td>
                   {["b", "c", "d"].map((m) => {
                     const x = s.policy!.find((p) => `${p.kind}|${p.group}|${p.dir}` === k && p.mode === m);
-                    return <td key={m} className="p-2 text-center tabular-nums">{x ? `${Math.round(x.better * 100)}% · ${x.dmar >= 0 ? "+" : ""}${x.dmar.toFixed(3)}` : "–"}</td>;
+                    return <td key={m} className="p-2 text-center tabular-nums">{x ? `${Math.round(x.better * 100)}% · ${signed(x.dmar, 3)}` : "–"}</td>;
                   })}
                   <td className="p-2 text-center">{usable(g, d) ? "쓸 만함" : "참고"}</td>
                 </tr>
@@ -376,7 +380,7 @@ function Robustness() {
       </details>
       <p className="text-[13px] text-ink-2">
         변동성을 같게 맞춰도, 5·10·20·40일 어디서 봐도 방향이 모두 그대로였습니다. 코인 추세일 비율만 변동성을 맞추면 크기가 절반 아래로 줄었고, 축산 휩쏘 날 비율은 5등분에서 꾸준하지 않았습니다. 주가지수 ADX의 차이는 대부분 매도 쪽(강한 추세 뒤 매도로 뒤집는 신호)에서 나왔습니다. 빨강은 원래 차이와 방향이 반대인 칸입니다. 5등분의 (n/4)는 이웃한 칸 네 번 중 판정 방향으로 움직인 횟수입니다. 매수·매도 쪽은 5일 채널 돌파 손익을 전날 포지션 방향으로 나눈 값입니다.
-        {pairs.length > 0 && <> 지표 겹침: 순위 상관이 0.4 넘는 짝은 {pairs.join(", ")}입니다. 특히 몸통 크기와 추세일 비율은 0.7 안팎으로 거의 같은 정보이고, 효율비와 ADX도 0.4~0.5로 꽤 겹칩니다.</>}
+        {pairs.length > 0 && <> 지표 겹침: 순위 상관이 0.4 넘는 짝은 {pairs.join(", ")}입니다. 특히 몸통 크기와 추세일 비율은 0.7~0.8로 거의 같은 정보이고, 효율비와 ADX도 0.4~0.5로 꽤 겹칩니다.</>}
       </p>
     </section>
   );
@@ -439,7 +443,7 @@ export function RobustTab() {
         <h2 className="text-lg font-semibold">설정 다듬기(걸어가며 검증): {RESULTS.walkForward.length}개 중 {better}개만 고정 설정보다 나음</h2>
         <p className="text-[13px] text-ink-2">
           통과한 지표마다 해마다 그 전 자료로 설정(기간 10·20·40·60일 × 백분위 창 250·500일)을 고르고 다음 해에 확인했습니다. 시험하는 해에 걸치는 마지막 한 달은 학습에서 뺐습니다.
-          &apos;나음&apos;은 전체와 네 시기 중 세 시기 이상에서 고정 설정(20일·250일)보다 차이가 컸을 때입니다. 대부분 고정 설정을 그대로 써도 된다는 뜻입니다.
+          &apos;나음&apos;은 전체와 네 시기 중 세 시기 이상에서 고정 설정(20일·250일)보다 차이가 컸을 때입니다. '고정 대비'가 +면 고른 설정이 판정 방향으로 더 잘 갈랐다는 뜻입니다. 대부분 고정 설정을 그대로 써도 된다는 뜻입니다.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">
@@ -470,7 +474,7 @@ export function MethodTab() {
   return (
     <div className="space-y-6">
 <section className="bg-surface border rounded-xl p-4 space-y-2">
-          <h2 className="text-lg font-semibold">1단계: 선물과 지수의 판정 일치도</h2>
+          <h2 className="text-lg font-semibold">선물과 지수의 판정 일치도</h2>
           <p className="text-[13px] text-ink-2">같은 날 같은 지표의 3분위가 선물과 지수에서 같았던 비율(2001년부터). 미국은 24시간 선물과 정규장 지수의 추세일·휩쏘 날 판정이 50~60%만 일치해, 미국 데이 판단은 나스닥100 지수로 합니다.</p>
           <div className="overflow-x-auto">
             <table className="w-full text-[13px]">
@@ -480,7 +484,7 @@ export function MethodTab() {
               <tbody>
                 {RESULTS.agreement.map((a) => (
                   <tr key={a.pair} className="border-b">
-                    <td className="p-2 whitespace-nowrap">{a.pair.replace("IDX-", "지수 ")}</td>
+                    <td className="p-2 whitespace-nowrap">{PAIR_NAME[a.pair] ?? a.pair}</td>
                     {a.rates.map((r, i) => <td key={i} className={`p-1 text-center tabular-nums ${r !== null && r < 65 ? "text-bad font-semibold" : ""}`}>{r === null ? "–" : `${r}%`}</td>)}
                   </tr>
                 ))}

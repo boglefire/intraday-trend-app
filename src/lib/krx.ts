@@ -54,9 +54,14 @@ export function cacheKey(s: SymbolSpec): string {
   return `${id}|${LOADER_VERSION}|${JSON.stringify(source)}|bf:${currentBackfillVersion()}`;
 }
 
+// 출처가 가격을 몇 배로 주는 종목(은)을 실제 가격으로 되돌립니다.
+export function rescale(s: SymbolSpec, bars: Bar[]): Bar[] {
+  const k = s.source === "kis" ? s.scale ?? 1 : 1;
+  return k === 1 ? bars : bars.map((b) => ({ ...b, open: b.open / k, high: b.high / k, low: b.low / k, close: b.close / k }));
+}
 // 받는 순간의 시각으로 거릅니다. 저장된 뒤에 거르면 장중에 받아 둔 봉이 마감 뒤에 '끝난 봉'으로 통과합니다.
 export async function loadYearFor(s: SymbolSpec, year: number, now: Date = new Date()): Promise<Bar[]> {
-  return onlyFinished(s, await loadRawYear(s, year), now);
+  return onlyFinished(s, rescale(s, await loadRawYear(s, year)), now);
 }
 
 function loadRawYear(s: SymbolSpec, year: number): Promise<Bar[]> {

@@ -3,8 +3,8 @@ import type { BalanceView, Side } from "@/lib/overview";
 
 export const SIDE_WORD: Record<string, string> = { "1": "유리", "-1": "과열", "0": "보통" };
 
-export function SwingChip({ side, rule }: { side: Side | null; rule: boolean }) {
-  if (side === null) return <span className="text-[13px] text-ink-2">판정 없음</span>;
+export function SwingChip({ side, rule, wait }: { side: Side | null; rule: boolean; wait?: boolean }) {
+  if (side === null) return <span className="text-[13px] text-ink-2">{wait ? "자료 모으는 중" : "국면 지표 없음"}</span>;
   if (!rule) return <span className="chip chip-ref">참고 · {SIDE_WORD[String(side)]}</span>;
   return <span className={`chip ${side === 1 ? "chip-good" : side === -1 ? "chip-hot" : "chip-mid"}`}>{side === 1 ? "추종 유리" : side === -1 ? "과열 · 줄이기" : "보통"}</span>;
 }

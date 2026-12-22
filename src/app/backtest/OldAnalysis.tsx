@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { NitiBasis } from "@/lib/niti";
 import type { Analysis } from "@/lib/analysis";
 import AnalysisSection from "./Analysis";
+import { signed } from "@/lib/labels";
 import { SYMBOLS, type Group } from "@/lib/symbols";
 
 type Stats = { n: number; nextNiti: number; follow: number; followT: number; followHit: number; move5: number };
@@ -36,13 +37,13 @@ const ALL_VARIANTS = [
   { key: "wick", label: "꼬리 뺀 몸통" },
 ] as const;
 
-const f2 = (v: number) => (Number.isFinite(v) ? v.toFixed(2) : "-");
-const pct = (v: number) => (Number.isFinite(v) ? `${(v * 100).toFixed(0)}%` : "-");
+const f2 = (v: number) => signed(v, 2, false);
+const pct = (v: number) => (Number.isFinite(v) ? `${(v * 100).toFixed(0)}%` : "–");
 // |t| ≥ 2: 우연으로 보기 어려운 차이(대략 95% 수준)
 function T({ t }: { t: number }) {
-  if (!Number.isFinite(t)) return <span className="text-ink-2">-</span>;
+  if (!Number.isFinite(t)) return <span className="text-ink-2">–</span>;
   const cls = t >= 2 ? "text-good font-semibold" : t <= -2 ? "text-bad font-semibold" : "text-ink-2";
-  return <span className={cls}>{t.toFixed(1)}</span>;
+  return <span className={cls}>{signed(t, 1, false)}</span>;
 }
 
 async function pool<T>(items: T[], size: number, fn: (x: T) => Promise<void>) {
@@ -129,7 +130,7 @@ export default function OldAnalysis() {
       <div className="space-y-6">
         <header className="bg-raised border rounded-xl p-4 md:p-5 space-y-3">
           <div>
-            <p className="text-sm text-ink-2">몸통 크기 추세 시기·효율비·20일 모멘텀 규칙을 앱 종목으로 실시간 계산합니다. 새 분석 전의 규칙이라 위 결과와 다를 수 있습니다(특히 20일 모멘텀은 2020년 뒤에만 강했습니다).</p>
+            <p className="text-sm text-ink-2">몸통 크기 추세 시기·효율비·20일 모멘텀 규칙을 앱 종목으로 실시간 계산합니다. 새 분석 전의 규칙이라 다른 탭의 결과와 다를 수 있습니다(특히 20일 모멘텀은 2020년 뒤에만 강했습니다). 여기서는 주가지수 선물도 지수가 아니라 선물 시세로 계산합니다.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <label className="inline-flex items-center gap-2">
@@ -157,10 +158,10 @@ export default function OldAnalysis() {
               <ul className="list-disc pl-5 text-ink-2 space-y-1">
                 <li><b>지속성</b>: 오늘과 내일 하루 몸통의 상관. 클수록 강한 날 다음에 강한 날이 옵니다.</li>
                 <li><b>다음 날 몸통</b>: 추세 시기와 횡보 시기 각각의 다음 날 평균 몸통, 차이의 t값.</li>
-                <li><b>따라감</b>: 오늘 방향대로 다음 날도 움직인 크기(ATR 단위, +면 이어짐 · -면 되돌림)와 이어진 날의 비율.</li>
+                <li><b>따라감</b>: 오늘 방향대로 다음 날도 움직인 크기(ATR 단위, +면 이어짐 · −면 되돌림)와 이어진 날의 비율.</li>
                 <li><b>5일 이동</b>: 5거래일 뒤까지 종가가 움직인 거리(ATR 단위).</li>
-                <li>t값이 <span className="text-good font-semibold">2 이상</span>이거나 <span className="text-bad font-semibold">-2 이하</span>면 우연으로 보기 어려운 차이입니다. 수수료·슬리피지는 넣지 않았고, 매매 권유가 아닙니다.</li>
-                <li>계산 방식: 기본은 <b>기본 몸통</b> (종가−시가)÷ATR입니다. 추가 옵션: <b>범위 기준 몸통</b> (종가−시가)÷평균(고가−저가), 갭을 분자·분모 모두에서 뺌 · <b>갭 포함 몸통</b> (종가−전날 종가)÷ATR · 꼬리(휩쏘)를 반영하는 대안 <b>몸통 비율</b> (종가−시가)÷(고가−저가) · <b>깔끔한 몸통</b> 몸통 × 몸통 비율 · <b>꼬리 뺀 몸통</b> (몸통−윗꼬리−아랫꼬리)÷ATR, 0 아래는 0 · <b>추세일 몸통</b> 시가가 범위 하위 20%·종가가 상위 20%(하락은 반대)인 날만 몸통 값, 나머지 0. 다음 날 움직임은 갭 포함 몸통만 종가→종가, 나머지는 시가→종가로 잽니다. 단위(ATR)는 몸통 비율·꼬리 반영 대안 모두 몸통의 ATR입니다.</li>
+                <li>t값이 <span className="text-good font-semibold">2 이상</span>이거나 <span className="text-bad font-semibold">−2 이하</span>면 우연으로 보기 어려운 차이입니다. 수수료·슬리피지는 넣지 않았고, 매매 권유가 아닙니다.</li>
+                <li>계산 방식: 처음에는 <b>기본 몸통</b> (종가−시가)÷ATR입니다. 추가 옵션: <b>범위 기준 몸통</b> (종가−시가)÷평균(고가−저가), 갭을 분자·분모 모두에서 뺌 · <b>갭 포함 몸통</b> (종가−전날 종가)÷ATR · 꼬리(휩쏘)를 반영하는 대안 <b>몸통 비율</b> (종가−시가)÷(고가−저가) · <b>깔끔한 몸통</b> 몸통 × 몸통 비율 · <b>꼬리 뺀 몸통</b> (몸통−윗꼬리−아랫꼬리)÷ATR, 0 아래는 0 · <b>추세일 몸통</b> 시가가 범위 하위 20%·종가가 상위 20%(하락은 반대)인 날만 몸통 값, 나머지 0. 다음 날 움직임은 갭 포함 몸통만 종가→종가, 나머지는 시가→종가로 잽니다. 단위(ATR)는 몸통 비율·꼬리 반영 대안 모두 몸통의 ATR입니다.</li>
               </ul>
             </div>
           </details>

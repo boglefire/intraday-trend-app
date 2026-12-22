@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import type { Envelope } from "../src/lib/sonbal";
 import { loadKisYear } from "../src/lib/sources/kis";
 import { loadDatagokrIndexYear } from "../src/lib/sources/datagokrIndex";
+import { rescale } from "../src/lib/krx";
+import { findSymbol } from "../src/lib/symbols";
 
 const ok = (data: unknown): Envelope => ({ ok: true, data });
 
@@ -33,4 +35,10 @@ test("cache key changes with the source definition and the loader version", asyn
   const b = cacheKey({ id: "GXM", label: "x", group: "해외 선물", source: "kis", product: "GXM", exchange: "EUREX", months: "HM" });
   assert.notEqual(a, b);
   assert.match(a, /^GXM\|v\d+\|/);
+});
+
+test("silver from KIS comes in thousandths and is shown in dollars", () => {
+  const bar = { date: "2026-12-21", open: 42700, high: 42800, low: 41900, close: 42285 };
+  assert.equal(rescale(findSymbol("SIL")!, [bar])[0].close, 42.285);
+  assert.equal(rescale(findSymbol("GXM")!, [bar])[0].close, 42285);
 });

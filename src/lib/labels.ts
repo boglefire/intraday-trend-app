@@ -2,10 +2,11 @@
 import type { RegimeKey } from "./regime";
 
 export const KEY_LABEL: Record<RegimeKey, string> = {
-  niti: "몸통 크기", er: "효율비", volRatio: "변동성", adx: "ADX", trendFrac: "추세일 비율", chopFrac: "휩쏘 비율",
+  niti: "몸통 크기", er: "효율비", volRatio: "변동성 수준", adx: "ADX", trendFrac: "추세일 비율", chopFrac: "휩쏘 날 비율",
 };
 export const keyColor = (k: RegimeKey) => `var(--k-${k})`;
-export const shortName = (label: string) => label.split(" (")[0];
+// 업비트 코인은 Binance의 같은 코인과 구별되게 거래소를 남깁니다.
+export const shortName = (label: string) => label.split(" (")[0] + (label.includes("(업비트") ? " (업비트)" : "");
 // 화면 폭이 좁은 곳: "MES 마이크로 S&P500" → "S&P500"
 export const tinyName = (label: string) => shortName(label).replace(/^[A-Z0-9]{2,4} /, "").replace(/^(마이크로|미니) /, "");
 // 매매하는 선물의 짧은 이름: "MNQ 마이크로 나스닥100" → "MNQ", "미니코스피200" → "미니코스피200 선물"
@@ -21,6 +22,12 @@ export function byMarket<T extends { judge: string | null }>(rows: T[]): T[][] {
   }
   return out;
 }
-export const pctText = (x: number | null, d = 1) => (x === null ? "–" : `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(d)}%`);
+// 숫자 부호는 모두 여기서: 빼기는 "−", 반올림해 0이면 부호 없이.
+export function signed(x: number | null | undefined, d: number, plus = true): string {
+  if (x === null || x === undefined || !Number.isFinite(x)) return "–";
+  const s = Math.abs(x).toFixed(d);
+  return Number(s) === 0 ? s : `${x < 0 ? "−" : plus ? "+" : ""}${s}`;
+}
+export const pctText = (x: number | null, d = 1) => (x === null ? "–" : `${signed(x, d)}%`);
 export const toneOf = (x: number | null) => (x === null || x === 0 ? "text-ink-2" : x > 0 ? "text-up" : "text-down");
 export const SECTOR_ORDER = ["주가지수", "금속", "축산", "코인", "에너지", "농산", "통화", "금리"];
