@@ -28,11 +28,13 @@ export default function AppHeader() {
     <header className="sticky top-0 z-30 border-b bg-surface">
       <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-2 px-3 sm:gap-6 sm:px-6">
         <Link href="/" className="hidden items-center gap-2 text-[15px] font-bold sm:flex">
-          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
-            <rect x="1" y="1" width="6" height="20" rx="2" fill="var(--good-line)" />
-            <rect x="8" y="1" width="6" height="20" rx="2" fill="var(--line)" />
-            <rect x="15" y="1" width="6" height="20" rx="2" fill="var(--hot-line)" />
-            <path d="M2 16 L8 11 L13 13 L20 4" fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          {/* 탭 아이콘(src/app/icon.svg)과 같은 그림 */}
+          <svg width="24" height="24" viewBox="0 0 64 64" className="rounded-[5px]" aria-hidden>
+            <path fill="#334050" d="M0 0h64v64H0z" />
+            <path fill="#1c8f6a" d="M0 0h20v64H0z" />
+            <path fill="#cf7418" d="M44 0h20v64H44z" />
+            <path d="M9 47 22 37l11 6 18-24" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="51" cy="19" r="6.5" fill="#fff" />
           </svg>
           시장 국면 판독
         </Link>
