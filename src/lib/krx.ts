@@ -3,12 +3,12 @@ import { add, parse } from "date-fns";
 import type { Bar } from "./bars";
 import { computeNiti, windowFrom, MAIN_BASES, NITI_BASES, type NitiBasis, type NitiPoint } from "./niti";
 import { analyze, type Analysis } from "./analysis";
-import { annotate, REGIME_LOOKBACK, type Annotated } from "./annotate";
 import { computeRegime, rollAdjust, channelS1Forward, channelParts, tercile, REGIME_KEYS, REGIME_WARMUP_DAYS, type RegimeKey } from "./regime";
 import { profileFor, type Terciles } from "./regimeRules";
 import { runBacktest, type BacktestResult } from "./backtest";
 import { loadRange } from "./yearCache";
 import { hasSonbal } from "./sonbal";
+import { onlyFinished } from "./session";
 import { findSymbol, firstYear, sourceLabel, type SymbolSpec } from "./symbols";
 import { backfillLastYear, loadBackfillYear, currentBackfillVersion } from "./backfill";
 import { loadDatagokrYear } from "./sources/datagokr";
@@ -30,7 +30,7 @@ export class SeriesError extends Error {
 // s1: 그날부터 다음 20일 5일 채널 돌파 손익 합(ATR) — 그날 뒤 자료로 만든 값이라 지난 기간 확인용으로만 씁니다.
 // sd: 그날 5일 채널 돌파 손익(ATR) — 그날까지의 자료로 만든 값이라 계좌 손익 곡선 흉내(전체 현황의 잔고 반영 참고)에 씁니다.
 export type RegimeView = { v: Record<RegimeKey, number | null>; r: Record<RegimeKey, number | null>; t: Terciles; td: number; s1: number | null; sd: number | null; sl: number | null; ss: number | null };
-export type SeriesPoint = Annotated & { rg: RegimeView | null };
+export type SeriesPoint = NitiPoint & { rg: RegimeView | null };
 export interface Series {
   points: SeriesPoint[];
   nitiMean: number | null;
@@ -42,14 +42,20 @@ const ATR_PERIOD = 20;
 
 // 저장된 해를 고르는 열쇠. 출처 정의나 받는 방식을 바꾸면 LOADER_VERSION을 올려 옛 저장분을 쓰지 않게 합니다.
 // v2: KIS를 40일씩 받도록 고침(v1은 최근 자료가 빠진 해가 저장됨).
-const LOADER_VERSION = "v2";
+// v3: 아직 끝나지 않은 하루의 봉을 빼고 저장(session.ts).
+const LOADER_VERSION = "v3";
 export function cacheKey(s: SymbolSpec): string {
   const { id, label: _label, group: _group, ...source } = s;
   // 저장된 시세 파일(bars.enc)이 바뀌면 캐시 이름도 바뀌어 끝난 해도 새로 읽습니다.
   return `${id}|${LOADER_VERSION}|${JSON.stringify(source)}|bf:${currentBackfillVersion()}`;
 }
 
-export function loadYearFor(s: SymbolSpec, year: number): Promise<Bar[]> {
+// 받는 순간의 시각으로 거릅니다. 저장된 뒤에 거르면 장중에 받아 둔 봉이 마감 뒤에 '끝난 봉'으로 통과합니다.
+export async function loadYearFor(s: SymbolSpec, year: number, now: Date = new Date()): Promise<Bar[]> {
+  return onlyFinished(s, await loadRawYear(s, year), now);
+}
+
+function loadRawYear(s: SymbolSpec, year: number): Promise<Bar[]> {
   // 파일에 저장된 마지막 해까지는 파일(bars.enc)에서, 그 뒤(올해)만 출처에서 받습니다.
   const last = backfillLastYear(s.id);
   if (last !== null && year <= last) return Promise.resolve(loadBackfillYear(s.id, year));
@@ -71,10 +77,9 @@ export async function getSeries(
   maPeriod: number,
   opts: { cache?: (fn: () => Promise<Bar[]>) => () => Promise<Bar[]>; loadYear?: (s: SymbolSpec, y: number) => Promise<Bar[]>; gap?: boolean; basis?: NitiBasis } = {}
 ): Promise<Series> {
-  // 추세 시기(그 전 250거래일 MA와 비교)가 시작일부터 나오도록 그만큼 더 앞에서 받습니다.
   // 국면 지표는 ATR(250)과 250거래일 백분위가 필요해 약 2년을 더 받습니다.
-  const { spec, bars, failedYears } = await getBars(id, startDateStr, endDateStr, maPeriod, { ...opts, extraTradingDays: Math.max(REGIME_LOOKBACK, REGIME_WARMUP_DAYS) });
-  const base = annotate(computeNiti(bars, ATR_PERIOD, maPeriod, { gap: opts.gap, basis: opts.basis }), bars);
+  const { spec, bars, failedYears } = await getBars(id, startDateStr, endDateStr, maPeriod, { ...opts, extraTradingDays: REGIME_WARMUP_DAYS });
+  const base = computeNiti(bars, ATR_PERIOD, maPeriod, { gap: opts.gap, basis: opts.basis });
   const prof = profileFor(id);
   const rb = prof.roll ? rollAdjust(bars).bars : bars;
   const reg = computeRegime(rb, { weekends: prof.weekends });
@@ -160,6 +165,3 @@ async function getBars(
   }
   return { spec, bars, failedYears };
 }
-
-// 화면이 쓰는 한 점: 시계열 점에 평균선 값을 붙인 것.
-export type NitiData = SeriesPoint & { nitiMean: number | null };

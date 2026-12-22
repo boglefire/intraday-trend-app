@@ -1,11 +1,70 @@
 /* 파일: src/app/globals.css */
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  body {
-    @apply bg-secondary text-foreground;
-  }
+/* 색은 모두 여기 한 곳에서 밝은 테마·어두운 테마 값을 함께 정합니다(light-dark). 화면 코드는 이름만 씁니다. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f3f5f8, #0b0f14);
+  --surface: light-dark(#ffffff, #141920);
+  --raised: light-dark(#f7f9fb, #1b222b);
+  --ink: light-dark(#131a24, #e8edf3);
+  --ink-2: light-dark(#566171, #9ba7b6);
+  --line: light-dark(#dfe4ea, #29323d);
+  --accent: light-dark(#1b5fc4, #6fb0ff);
+  --accent-soft: light-dark(#e8f0fc, #182a42);
+  /* 스윙 판단: 유리(초록) · 과열(주황) */
+  --good: light-dark(#0a6b4c, #58d6a5);
+  --good-soft: light-dark(#dff4eb, #10332a);
+  --good-line: light-dark(#8fd3b8, #226150);
+  --hot: light-dark(#8f4a00, #ffb765);
+  --hot-soft: light-dark(#fdeed8, #3b2811);
+  --hot-line: light-dark(#eec084, #704c1f);
+  /* 등락: 한국 관례대로 상승 빨강, 하락 파랑 */
+  --up: light-dark(#cf2f3a, #ff7a80);
+  --down: light-dark(#1f62d0, #74a9ff);
+  --bad: light-dark(#bb2b36, #ff8a8f);
+  /* 지표 선(색각 이상까지 확인한 다섯 색). 규칙에 쓰는 ADX는 글자색으로 굵게 */
+  --k-niti: light-dark(#257de0, #4a9bf5);
+  --k-trendFrac: light-dark(#d9488a, #e55a97);
+  --k-er: light-dark(#6a4ce2, #9887ef);
+  --k-volRatio: light-dark(#009f80, #00a888);
+  --k-chopFrac: light-dark(#d9581a, #e76624);
+  --k-adx: var(--ink);
 }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+@layer base {
+  * { border-color: var(--line); }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+  body { @apply bg-page text-ink antialiased; font-feature-settings: "tnum" 0; word-break: keep-all; overflow-wrap: anywhere; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  summary { cursor: pointer; }
+  input, select { background: var(--surface); color: var(--ink); }
+}
+
+@layer components {
+  .panel { @apply rounded-xl border bg-surface; }
+  .btn { @apply inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border bg-surface px-3 text-sm font-medium transition-colors hover:bg-raised disabled:opacity-50; }
+  .field { @apply h-9 rounded-lg border px-2.5 text-sm; }
+  /* 나란한 선택 단추 */
+  .seg { @apply inline-flex rounded-lg border bg-raised p-0.5; }
+  .seg > button { @apply min-h-8 whitespace-nowrap rounded-md px-2.5 text-sm text-ink-2 transition-colors hover:text-ink; }
+  .seg > button[aria-pressed="true"] { @apply bg-surface font-semibold text-ink; box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.08); }
+  .chip { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-[13px] font-medium leading-5; }
+  .chip-good { @apply border-good-line bg-good-soft font-semibold text-good; }
+  .chip-hot { @apply border-hot-line bg-hot-soft font-semibold text-hot; }
+  .chip-mid { @apply border-transparent bg-raised text-ink-2; }
+  .chip-ref { @apply border-dashed bg-transparent text-ink-2; }
+  .link { @apply text-accent underline-offset-2 hover:underline; }
+  .tbl { @apply w-full text-[13px]; }
+  .tbl th { @apply bg-raised p-2 font-medium text-ink-2; }
+  .tabs-scroll { overflow-x: auto; scrollbar-width: none; }
+  .scroll-x { overflow-x: auto; scrollbar-width: thin; }
+  .skeleton { @apply rounded-md bg-raised; animation: pulse 1.4s ease-in-out infinite; }
+}
+@keyframes pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } * { scroll-behavior: auto !important; } }

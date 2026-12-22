@@ -1,49 +1,125 @@
-// 전체 현황: 종목마다 마지막 거래일의 국면을 한 줄로 요약합니다(차트와 같은 판단 함수를 씁니다).
+// 전체 현황: 종목마다 마지막 거래일의 국면을 한 줄로 요약합니다(차트와 같은 판단 함수). 서버에서 계산합니다.
 import type { Terciles } from "./regimeRules";
-import { profileFor, swingSide, swingIsRule, daySignals, keysFor, ruleKeys, type Profile } from "./regimeRules";
+import { profileFor, swingSide, swingIsRule, daySignals, keysFor, ruleKeys } from "./regimeRules";
 import type { RegimeKey } from "./regime";
+import { symbolBalance, SCALE_STATE_LABEL, STAGE7, DIRS, type BalancePoint, type Dir } from "./scaleup";
+import { SYMBOLS, type Group, type SymbolSpec } from "./symbols";
 
 export type OverviewPoint = { time: string; close: number; rg: { t: Terciles; r: Record<RegimeKey, number | null> } | null };
+export type Side = -1 | 0 | 1;
+export type BalanceView = { score: number; usable: boolean; lines: { label: string; ter: 0 | 1 | 2 | null; dir: number }[] };
 export type OverviewRow = {
-  asset: string;
-  profile: Profile;
+  id: string;
+  label: string;
+  group: Group;
+  sector: string | null;
+  indexProxy: boolean;
+  dayHint: boolean; // 미국 주가지수 선물: 데이 판단은 나스닥100 지수로
   date: string;
   close: number;
+  chg1: number | null; // 전 거래일 종가 대비 %
   chg20: number | null; // 20거래일 전 종가 대비 %
-  side: -1 | 0 | 1 | null; // 스윙: +1 유리, −1 과열, 0 보통, null 판단 없음
+  side: Side | null; // 스윙: +1 유리, −1 과열, 0 보통, null 판단 없음
   rule: boolean; // 규칙으로 써도 되는 판단인지
   since: number; // 지금 스윙 판단이 이어진 거래일 수(오늘 포함)
   sinceFrom: string | null;
+  prev: Side | null; // 바로 앞 판단(언제 무엇에서 바뀌었는지)
   day: number | null; // 데이: +면 추세일이 많아질 쪽, −면 잦아들 쪽, 데이 대상이 아니면 null
   pct: { key: RegimeKey; r: number | null; main: boolean }[]; // 판단에 쓰는 지표의 백분위(0~1)
+  spark: number[]; // 최근 90거래일 종가를 0~100으로 맞춘 값(작은 추이 그림)
+  ribbon: (Side | null)[]; // spark와 같은 날들의 스윙 판단(배경색)
+  bal: Record<Dir, BalanceView | null> | null;
+};
+export type OverviewError = { id: string; label: string; group: Group; sector: string | null; error: string };
+export type Overview = {
+  generatedAt: string;
+  rows: OverviewRow[];
+  errors: OverviewError[];
+  usable: { group: string; dir: Dir }[]; // 잔고 반영 규칙을 쓸 만한 섹터·방향
 };
 
-export function summarize(asset: string, points: OverviewPoint[]): OverviewRow | null {
+const chg = (xs: { close: number }[], k: number): number | null => {
+  const i = xs.length - 1;
+  return i >= k && xs[i - k].close ? (xs[i].close / xs[i - k].close - 1) * 100 : null;
+};
+
+export const SPARK_DAYS = 90;
+export function sparkOf(closes: number[]): number[] {
+  const lo = Math.min(...closes), hi = Math.max(...closes);
+  return closes.map((c) => (hi > lo ? Math.round(((c - lo) / (hi - lo)) * 100) : 50));
+}
+
+export function summarize(spec: Pick<SymbolSpec, "id" | "label" | "group">, points: OverviewPoint[]): OverviewRow | null {
   const pts = points.filter((p) => p.rg);
   const last = pts.at(-1);
   if (!last?.rg) return null;
-  const profile = profileFor(asset);
+  const profile = profileFor(spec.id);
   const side = swingSide(profile, last);
   let since = 0;
   let sinceFrom: string | null = null;
+  let prev: Side | null = null;
   if (side !== null) {
     for (let i = pts.length - 1; i >= 0; i--) {
-      if (swingSide(profile, pts[i]) !== side) break;
+      const s = swingSide(profile, pts[i]);
+      if (s !== side) { prev = s; break; }
       since++;
       sinceFrom = pts[i].time;
     }
   }
   const all = points.filter((p) => Number.isFinite(p.close));
-  const i = all.length - 1;
-  const chg20 = i >= 20 && all[i - 20].close ? (all[i].close / all[i - 20].close - 1) * 100 : null;
   const main = new Set(ruleKeys(profile));
-  const keys = keysFor(profile);
+  const full = points as unknown as BalancePoint[];
+  const hasPnl = last.rg && "sd" in last.rg;
+  const bal = hasPnl
+    ? (Object.fromEntries(DIRS.map((d) => {
+        const b = symbolBalance(spec.id, profile.sector, d, full);
+        return [d, b && { score: b.score, usable: b.usable, lines: b.lines.map((l) => ({ label: SCALE_STATE_LABEL[l.v.state], ter: l.ter, dir: l.dir })) }];
+      })) as Record<Dir, BalanceView | null>)
+    : null;
   return {
-    asset, profile, date: last.time, close: last.close, chg20, side, rule: swingIsRule(profile), since, sinceFrom,
+    id: spec.id, label: spec.label, group: spec.group, sector: profile.sector, indexProxy: profile.indexProxy, dayHint: profile.dayHint,
+    date: last.time, close: last.close, chg1: chg(all, 1), chg20: chg(all, 20),
+    side, rule: swingIsRule(profile), since, sinceFrom, prev,
     day: profile.day ? daySignals(profile, last.rg.t) : null,
-    pct: keys.map((k) => ({ key: k, r: last.rg!.r[k] ?? null, main: main.has(k) })),
+    pct: keysFor(profile).map((k) => ({ key: k, r: last.rg!.r[k] ?? null, main: main.has(k) })),
+    spark: sparkOf(all.slice(-SPARK_DAYS).map((p) => p.close)),
+    ribbon: all.slice(-SPARK_DAYS).map((p) => swingSide(profile, p)),
+    bal,
   };
 }
 
-// 화면에 섹터를 보여 주는 순서: 규칙이 있는 섹터 → 참고 판단이 있는 섹터 → 판정 없는 섹터
-export const SECTOR_ORDER = ["주가지수", "금속", "축산", "코인", "에너지", "농산", "통화", "금리"];
+// 모든 종목을 한 번에. 한 종목이 실패하거나 늦어도 나머지는 돌려줍니다.
+export async function buildOverview(
+  load: (id: string) => Promise<{ points: OverviewPoint[]; failedYears: number[] }>,
+  opts: { concurrency?: number; deadlineMs?: number; now?: Date; symbols?: SymbolSpec[] } = {}
+): Promise<Overview> {
+  const symbols = opts.symbols ?? SYMBOLS;
+  const queue = symbols.map((s, i) => ({ s, i }));
+  const out: (OverviewRow | OverviewError)[] = new Array(symbols.length);
+  const fail = (s: SymbolSpec, error: string): OverviewError => ({ id: s.id, label: s.label, group: s.group, sector: profileFor(s.id).sector, error });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<"late">((r) => { timer = setTimeout(() => r("late"), opts.deadlineMs ?? 50_000); });
+  const work = async () => {
+    for (let x = queue.shift(); x; x = queue.shift()) {
+      try {
+        const r = await load(x.s.id);
+        const row = summarize(x.s, r.points);
+        // 올해를 못 받았으면 마지막 날이 작년 말이라 '지금 판단'이 아닙니다.
+        const thisYear = (opts.now ?? new Date()).getFullYear();
+        out[x.i] = r.failedYears.includes(thisYear) ? fail(x.s, "올해 시세를 받지 못했습니다") : row ?? fail(x.s, "국면을 판단할 자료가 아직 모자랍니다");
+      } catch (e) {
+        out[x.i] = fail(x.s, e instanceof Error ? e.message : String(e));
+      }
+    }
+  };
+  await Promise.race([Promise.all(Array.from({ length: opts.concurrency ?? 8 }, work)), deadline]);
+  clearTimeout(timer);
+  queue.length = 0;
+  const done = symbols.map((s, i) => out[i] ?? fail(s, "시간 안에 받지 못했습니다"));
+  return {
+    generatedAt: (opts.now ?? new Date()).toISOString(),
+    rows: done.filter((r): r is OverviewRow => !("error" in r)),
+    errors: done.filter((r): r is OverviewError => "error" in r),
+    usable: (STAGE7.usable ?? []).filter((u) => u.kind === "스윙").map((u) => ({ group: u.group, dir: u.dir })),
+  };
+}

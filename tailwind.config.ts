@@ -1,68 +1,22 @@
-// 파일: tailwind.config.ts
-
+// 파일: tailwind.config.ts — 색 값은 globals.css의 변수에만 있습니다.
 import type { Config } from "tailwindcss";
 
+const v = (name: string) => `color-mix(in srgb, var(--${name}) calc(<alpha-value> * 100%), transparent)`;
+
 const config: Config = {
-  content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  content: ["./src/**/*.{ts,tsx}"],
   theme: {
-    container: {
-      center: true,
-      padding: "2rem",
-      screens: {
-        "2xl": "1400px",
-      },
-    },
     extend: {
       colors: {
-        border: "hsl(240 5.9% 90%)",
-        input: "hsl(240 5.9% 90%)",
-        ring: "hsl(240 5.9% 10%)",
-        background: "hsl(0 0% 100%)",
-        foreground: "hsl(240 5.9% 10%)",
-        primary: {
-          DEFAULT: "hsl(240 5.9% 10%)",
-          foreground: "hsl(0 0% 98%)",
-        },
-        secondary: {
-          DEFAULT: "hsl(240 4.8% 95.9%)",
-          foreground: "hsl(240 5.9% 10%)",
-        },
-        destructive: {
-          DEFAULT: "hsl(0 84.2% 60.2%)",
-          foreground: "hsl(0 0% 98%)",
-        },
-        muted: {
-          DEFAULT: "hsl(240 4.8% 95.9%)",
-          foreground: "hsl(240 3.8% 46.1%)",
-        },
-        accent: {
-          DEFAULT: "hsl(240 4.8% 95.9%)",
-          foreground: "hsl(240 5.9% 10%)",
-        },
+        page: v("page"), surface: v("surface"), raised: v("raised"),
+        ink: { DEFAULT: v("ink"), 2: v("ink-2") },
+        line: v("line"),
+        accent: { DEFAULT: v("accent"), soft: v("accent-soft") },
+        good: { DEFAULT: v("good"), soft: v("good-soft"), line: v("good-line") },
+        hot: { DEFAULT: v("hot"), soft: v("hot-soft"), line: v("hot-line") },
+        up: v("up"), down: v("down"), bad: v("bad"),
       },
-      borderRadius: {
-        lg: "0.5rem",
-        md: "calc(0.5rem - 2px)",
-        sm: "calc(0.5rem - 4px)",
-      },
-      keyframes: {
-        "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
-        },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
-        },
-      },
-      animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
-      },
+      minHeight: { 8: "2rem", 9: "2.25rem" },
     },
   },
   plugins: [],

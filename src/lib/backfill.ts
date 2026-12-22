@@ -15,7 +15,8 @@ import type { Bar } from "./bars";
 // 저장소가 공개라 시세를 그대로 올리지 않고 AES-256-GCM으로 암호화해 둡니다. 키는 Vercel 환경 변수 BACKFILL_KEY(32바이트, base64).
 // 파일 구성: iv(12) + tag(16) + 암호문(gzip JSON: { [종목 id]: { [해]: Bar[] } }).
 export type Backfill = Record<string, Record<string, Bar[]>>;
-const FILE = path.join(process.cwd(), "data", "backfill", "bars.enc");
+// BACKFILL_FILE: 이 PC에서 화면을 시험할 때 다른 파일을 쓰려는 용도(운영에는 없음).
+const FILE = process.env.BACKFILL_FILE || path.join(process.cwd(), "data", "backfill", "bars.enc");
 
 export function sealBackfill(data: Backfill, key: Buffer): Buffer {
   const iv = randomBytes(12);

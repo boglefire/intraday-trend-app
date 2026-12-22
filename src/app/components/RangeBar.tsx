@@ -109,7 +109,7 @@ export default function RangeBar({
     <div className="select-none">
       <div className="flex justify-between text-xs mb-1.5 tabular-nums">
         <span className="font-medium">{toStr(a)}</span>
-        <span className="text-muted-foreground">{lenText}</span>
+        <span className="text-ink-2">{lenText}</span>
         <span className="font-medium">{toStr(b)}</span>
       </div>
       <div
@@ -120,12 +120,12 @@ export default function RangeBar({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-muted" />
+        <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-line" />
         {years.map((y) => (
-          <div key={y} className="absolute top-1/2 -translate-y-1/2 w-px h-3 bg-border" style={{ left: `${pct(toDay(`${y}-01-01`))}%` }} />
+          <div key={y} className="absolute top-1/2 -translate-y-1/2 w-px h-3 bg-ink-2/40" style={{ left: `${pct(toDay(`${y}-01-01`))}%` }} />
         ))}
         <div
-          className="absolute top-1/2 -translate-y-1/2 h-2 rounded-full bg-primary/70 cursor-grab active:cursor-grabbing"
+          className="absolute top-1/2 -translate-y-1/2 h-2 rounded-full bg-accent cursor-grab active:cursor-grabbing"
           style={{ left: `${pct(a)}%`, width: `${pct(b) - pct(a)}%` }}
           onPointerDown={onPointerDown("both")}
           onPointerMove={onPointerMove}
@@ -142,7 +142,7 @@ export default function RangeBar({
             aria-valuemax={hi}
             aria-valuenow={k === "a" ? a : b}
             aria-valuetext={toStr(k === "a" ? a : b)}
-            className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-background border-2 border-primary shadow cursor-ew-resize focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+            className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-surface border-2 border-accent shadow cursor-ew-resize "
             style={{ left: `${pct(k === "a" ? a : b)}%` }}
             onPointerDown={onPointerDown(k)}
             onPointerMove={onPointerMove}
@@ -151,7 +151,7 @@ export default function RangeBar({
           />
         ))}
       </div>
-      <div className="relative h-3 text-[10px] text-muted-foreground">
+      <div className="relative h-3 text-[10px] text-ink-2">
         {years.filter((y) => years.length <= 12 || y % 5 === 0).map((y) => (
           <span key={y} className="absolute -translate-x-1/2" style={{ left: `${pct(toDay(`${y}-01-01`))}%` }}>
             {years.length <= 12 ? String(y).slice(2) : y}

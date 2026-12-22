@@ -6,23 +6,23 @@ import {
 } from "recharts";
 import { RESULTS, IND_LABEL, OUT_LABEL, fmtLevel, type Verdict } from "@/lib/regimeRules";
 
-const GRAY = "#8a8a8a";
-const BLUE = "#257de0";
-const ORANGE = "#f47230";
-const GRID = "#eef0f3";
-const AXIS = { stroke: "#6b7280", fontSize: 11, tickLine: false, axisLine: false } as const;
+const GRAY = "var(--ink-2)";
+const BLUE = "var(--k-niti)";
+const ORANGE = "var(--k-chopFrac)";
+const GRID = "var(--line)";
+const AXIS = { stroke: "var(--ink-2)", fontSize: 11, tickLine: false, axisLine: false } as const;
 const SCOPES: [string, string][] = [["스윙", "주가지수"], ["스윙", "축산"], ["스윙", "금속"], ["스윙", "코인"], ["데이", "국내"]];
 const label = (k: string, s: string) => `${k} ${s}`;
 
 function Tip({ active, payload, label: l, fmt }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-md border bg-background px-2.5 py-1.5 text-xs shadow">
+    <div className="rounded-md border bg-surface px-2.5 py-1.5 text-xs shadow">
       <div className="font-medium mb-0.5">{l}</div>
       {payload.map((p: any) => (
         <div key={p.dataKey} className="flex items-center gap-1.5">
           <span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: p.color }} />
-          <span className="text-muted-foreground">{p.name}</span>
+          <span className="text-ink-2">{p.name}</span>
           <b className="tabular-nums ml-auto">{fmt ? fmt(p.value) : p.value}</b>
         </div>
       ))}
@@ -47,16 +47,16 @@ export function SharpeBars() {
           <CartesianGrid stroke={GRID} vertical={false} />
           <XAxis dataKey="name" {...AXIS} />
           <YAxis {...AXIS} width={36} />
-          <Tooltip content={<Tip fmt={f} />} cursor={{ fill: "rgba(0,0,0,0.04)" }} />
+          <Tooltip content={<Tip fmt={f} />} cursor={{ fill: "var(--raised)" }} />
           <Legend iconType="square" wrapperStyle={{ fontSize: 11 }} />
           {[["그대로", GRAY], ["줄이기", BLUE], ["기울이기", ORANGE]].map(([k, c]) => (
             <Bar key={k} dataKey={k} name={k} fill={c} radius={[4, 4, 0, 0]} isAnimationActive={false}>
-              <LabelList dataKey={k} position="top" formatter={(v: number) => f(v)} style={{ fontSize: 10, fill: "#374151" }} />
+              <LabelList dataKey={k} position="top" formatter={(v: number) => f(v)} style={{ fontSize: 11, fill: "var(--ink)" }} />
             </Bar>
           ))}
         </BarChart>
       </ResponsiveContainer>
-      <p className="text-[11px] text-muted-foreground">데이 국내는 샤프 수준이 달라(일봉 흉내 값) 같은 축에 두지 않고 아래 곡선과 표로 봅니다.</p>
+      <p className="text-xs text-ink-2">데이 국내는 샤프 수준이 달라(일봉 흉내 값) 같은 축에 두지 않고 아래 곡선과 표로 봅니다.</p>
     </figure>
   );
 }
@@ -67,7 +67,7 @@ export function EquityGrid() {
   if (!cv?.length) return null;
   return (
     <figure>
-      <figcaption className="text-xs font-medium mb-1">누적 손익(ATR, 종목 같은 비중) — <span style={{ color: "#374151" }}>회색 = 그대로</span>, <span style={{ color: "#374151" }}>파랑 = 기울이기 규칙</span></figcaption>
+      <figcaption className="text-xs font-medium mb-1">누적 손익(ATR, 종목 같은 비중) — <span style={{ color: "var(--ink)" }}>회색 = 그대로</span>, <span style={{ color: "var(--ink)" }}>파랑 = 기울이기 규칙</span></figcaption>
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
         {SCOPES.map(([k, s]) => {
           const c = cv.find((x) => x.kind === k && x.scope === s);
@@ -77,7 +77,7 @@ export function EquityGrid() {
           return (
             <div key={k + s} className="rounded-lg border p-2">
               <div className="text-xs font-medium">{label(k, s)}</div>
-              <div className="text-[11px] text-muted-foreground tabular-nums">끝: 그대로 {last.그대로.toFixed(0)} · 기울이기 {last.기울이기.toFixed(0)} ATR</div>
+              <div className="text-xs text-ink-2 tabular-nums">끝: 그대로 {last.그대로.toFixed(0)} · 기울이기 {last.기울이기.toFixed(0)} ATR</div>
               <ResponsiveContainer width="100%" height={150}>
                 <LineChart data={data} margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid stroke={GRID} vertical={false} />
@@ -92,7 +92,7 @@ export function EquityGrid() {
           );
         })}
       </div>
-      <p className="text-[11px] text-muted-foreground mt-1">기울이기는 평균 비중이 거의 1이라 같은 축에서 비교할 수 있습니다(차이는 언제 크게·작게 들었느냐에서만 납니다).</p>
+      <p className="text-xs text-ink-2 mt-1">기울이기는 평균 비중이 거의 1이라 같은 축에서 비교할 수 있습니다(차이는 언제 크게·작게 들었느냐에서만 납니다).</p>
     </figure>
   );
 }
@@ -117,10 +117,10 @@ export function ChanceHist() {
                 <YAxis {...AXIS} width={28} allowDecimals={false} />
                 <Tooltip content={<Tip fmt={(v: number) => `${v}번`} />} labelFormatter={(v: number) => `통과 ${v}개`} />
                 <Bar dataKey="횟수" name="무작위 시도" fill={GRAY} radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                <ReferenceLine x={n[k].actual} stroke={BLUE} strokeWidth={2} label={{ value: `실제 ${n[k].actual}개`, position: "insideTopRight", fontSize: 11, fill: "#1f2937" }} />
+                <ReferenceLine x={n[k].actual} stroke={BLUE} strokeWidth={2} label={{ value: `실제 ${n[k].actual}개`, position: "insideTopRight", fontSize: 11, fill: "var(--ink)" }} />
               </BarChart>
             </ResponsiveContainer>
-            <p className="text-[11px] text-muted-foreground">가로: 통과한 판정 수 · 세로: 그렇게 나온 횟수. 평균 {n[k].mean.toFixed(1)}개, 가장 많을 때 {n[k].max}개.</p>
+            <p className="text-xs text-ink-2">가로: 통과한 판정 수 · 세로: 그렇게 나온 횟수. 평균 {n[k].mean.toFixed(1)}개, 가장 많을 때 {n[k].max}개.</p>
           </figure>
         );
       })}
@@ -135,14 +135,14 @@ export function QuintileGrid() {
   return (
     <figure>
       <figcaption className="text-xs font-medium mb-1">5등분해 본 결과 — 지표가 낮은 날(왼쪽)부터 높은 날(오른쪽)까지, 그 뒤 20일 결과 평균</figcaption>
-      <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
         {r.map((x) => {
           const data = x.quint.map((q, i) => ({ q: `${i + 1}`, v: q }));
           const up = x.diff > 0;
           return (
             <div key={x.kind + x.scope + x.ind + x.out} className="rounded-md border p-1.5">
-              <div className="text-[10px] leading-tight font-medium">{x.scope} · {IND_LABEL[x.ind]}</div>
-              <div className="text-[10px] leading-tight text-muted-foreground">→ {OUT_LABEL[x.out as Verdict["out"]]} {up ? "▲" : "▼"} · {x.quint_steps}/4</div>
+              <div className="text-xs leading-tight font-medium">{x.scope} · {IND_LABEL[x.ind]}</div>
+              <div className="text-xs leading-tight text-ink-2">→ {OUT_LABEL[x.out as Verdict["out"]]} {up ? "▲" : "▼"} · {x.quint_steps}/4</div>
               <ResponsiveContainer width="100%" height={60}>
                 <LineChart data={data} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
                   <YAxis hide domain={["auto", "auto"]} />
@@ -155,7 +155,7 @@ export function QuintileGrid() {
           );
         })}
       </div>
-      <p className="text-[11px] text-muted-foreground mt-1">▲는 지표가 높을수록 결과가 높아야 맞는 판정, ▼는 낮아야 맞는 판정입니다. n/4는 이웃 칸 네 번 중 그 방향으로 움직인 횟수입니다.</p>
+      <p className="text-xs text-ink-2 mt-1">▲는 지표가 높을수록 결과가 높아야 맞는 판정, ▼는 낮아야 맞는 판정입니다. n/4는 이웃 칸 네 번 중 그 방향으로 움직인 횟수입니다.</p>
     </figure>
   );
 }
@@ -174,16 +174,42 @@ export function PersistBars() {
           <CartesianGrid stroke={GRID} horizontal={false} />
           <XAxis type="number" domain={[0, 1]} {...AXIS} tickFormatter={f} />
           <YAxis type="category" dataKey="name" {...AXIS} width={130} />
-          <Tooltip content={<Tip fmt={f} />} cursor={{ fill: "rgba(0,0,0,0.04)" }} />
+          <Tooltip content={<Tip fmt={f} />} cursor={{ fill: "var(--raised)" }} />
           <Legend iconType="square" wrapperStyle={{ fontSize: 11 }} />
           <ReferenceLine x={1 / 3} stroke={GRAY} strokeDasharray="4 3" />
           <Bar dataKey="데이 국내" name="데이 국내" fill={BLUE} radius={[0, 4, 4, 0]} isAnimationActive={false}>
-            <LabelList dataKey="데이 국내" position="right" formatter={(v: number) => f(v)} style={{ fontSize: 10, fill: "#374151" }} />
+            <LabelList dataKey="데이 국내" position="right" formatter={(v: number) => f(v)} style={{ fontSize: 11, fill: "var(--ink)" }} />
           </Bar>
           <Bar dataKey="스윙 주가지수" name="스윙 주가지수" fill={ORANGE} radius={[0, 4, 4, 0]} isAnimationActive={false}>
-            <LabelList dataKey="스윙 주가지수" position="right" formatter={(v: number) => f(v)} style={{ fontSize: 10, fill: "#374151" }} />
+            <LabelList dataKey="스윙 주가지수" position="right" formatter={(v: number) => f(v)} style={{ fontSize: 11, fill: "var(--ink)" }} />
           </Bar>
         </BarChart>
+      </ResponsiveContainer>
+    </figure>
+  );
+}
+
+// 결론 화면의 큰 곡선 하나
+export function EquityCurve({ kind, scope }: { kind: string; scope: string }) {
+  const c = RESULTS.stage4?.curves?.find((x) => x.kind === kind && x.scope === scope);
+  if (!c) return null;
+  const data = c.ym.map((ym, i) => ({ ym, 그대로: c.base[i], 규칙: c.tilt[i] }));
+  return (
+    <figure className="min-w-0">
+      <figcaption className="mb-2 flex flex-wrap items-baseline gap-x-4 text-[13px]">
+        <span className="font-semibold">누적 손익 (ATR)</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block w-4 border-t-2" style={{ borderColor: BLUE }} />규칙 적용</span>
+        <span className="inline-flex items-center gap-1.5 text-ink-2"><span className="inline-block w-4 border-t-2" style={{ borderColor: GRAY }} />비중 그대로</span>
+      </figcaption>
+      <ResponsiveContainer width="100%" height={250}>
+        <LineChart data={data} margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
+          <CartesianGrid stroke={GRID} vertical={false} />
+          <XAxis dataKey="ym" {...AXIS} minTickGap={50} tickFormatter={(v: string) => v.slice(0, 4)} />
+          <YAxis {...AXIS} width={40} />
+          <Tooltip content={<Tip fmt={(v: number) => `${v.toFixed(1)} ATR`} />} />
+          <Line dataKey="그대로" name="비중 그대로" stroke={GRAY} strokeWidth={2} dot={false} isAnimationActive={false} />
+          <Line dataKey="규칙" name="규칙 적용" stroke={BLUE} strokeWidth={2.5} dot={false} isAnimationActive={false} />
+        </LineChart>
       </ResponsiveContainer>
     </figure>
   );

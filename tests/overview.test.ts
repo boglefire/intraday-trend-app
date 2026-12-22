@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { summarize, type OverviewPoint } from "../src/lib/overview";
+import { buildOverview, sparkOf, summarize as sum, type OverviewPoint } from "../src/lib/overview";
+import { findSymbol } from "../src/lib/symbols";
+
+const summarize = (id: string, pts: OverviewPoint[]) => sum(findSymbol(id)!, pts);
 
 const T = (adx: number | null) => ({ niti: 1, er: 1, volRatio: 1, adx, ac60: 1, trendFrac: 1, chopFrac: 1 }) as never;
 const R = (adx: number) => ({ niti: 0.5, er: 0.5, volRatio: 0.5, adx, ac60: 0.5, trendFrac: 0.5, chopFrac: 0.5 }) as never;
@@ -15,6 +18,8 @@ test("equity future: ADX top third is rule-grade overheat, counted since it star
   assert.equal(r.rule, true);
   assert.equal(r.since, 3);
   assert.equal(r.sinceFrom, "2026-01-03");
+  assert.equal(r.prev, 0); // 보통에서 과열로 바뀜
+  assert.deepEqual(r.ribbon, [1, 0, -1, -1, -1]);
   assert.equal(r.day, null); // MES는 데이 판단을 나스닥100 지수로
   assert.deepEqual(r.pct.find((p) => p.key === "adx"), { key: "adx", r: 0.9, main: true });
 });
@@ -33,4 +38,22 @@ test("no regime data → null; no-verdict sector → side null", () => {
   assert.equal(r.side, null);
   assert.equal(r.rule, false);
   assert.deepEqual(r.pct, []);
+});
+
+test("spark is scaled to 0..100; a flat series sits in the middle", () => {
+  assert.deepEqual(sparkOf([10, 15, 20]), [0, 50, 100]);
+  assert.deepEqual(sparkOf([5, 5]), [50, 50]);
+});
+
+test("one bad or slow symbol does not take the others down", async () => {
+  const symbols = ["MES", "MNQ", "MYM", "MCL"].map((x) => findSymbol(x)!);
+  const o = await buildOverview(async (id) => {
+    if (id === "MNQ") throw new Error("down");
+    if (id === "MYM") return new Promise(() => {}); // 끝나지 않음
+    return { points: [pt(0, 0), pt(1, 2)], failedYears: id === "MCL" ? [2026] : [] };
+  }, { symbols, deadlineMs: 50, now: new Date("2026-12-22T00:00:00Z") });
+  assert.deepEqual(o.rows.map((r) => r.id), ["MES"]);
+  assert.deepEqual(o.errors.map((e) => [e.id, e.error]), [
+    ["MNQ", "down"], ["MYM", "시간 안에 받지 못했습니다"], ["MCL", "올해 시세를 받지 못했습니다"],
+  ]);
 });
