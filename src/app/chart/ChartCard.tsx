@@ -5,6 +5,7 @@ import { loadSeries, useOverview } from "@/lib/clientData";
 import type { ChartData, Span } from "@/lib/chartData";
 import { indexRange, periodCheck, type Group as Avg } from "@/lib/periodCheck";
 import { SYMBOLS, findSymbol, type Group } from "@/lib/symbols";
+import { futureName } from "@/lib/labels";
 import { BASIS_LABEL, type BasisId } from "./options";
 import { BalanceChip, DayText, SwingChip } from "../components/Chips";
 
@@ -34,7 +35,7 @@ function Status({ d }: { d: ChartData }) {
         <div className="flex items-center gap-2"><dt className="text-ink-2">스윙</dt><dd><SwingChip side={d.now.side} rule={d.rule} /></dd></div>
         {d.size && <div className="flex items-center gap-2"><dt className="text-ink-2">변동성 비중</dt><dd className="font-semibold tabular-nums">×{d.size.w.toFixed(2)} <span className="font-normal text-ink-2">{d.size.asOf.slice(5).replace("-", "/")}부터{d.sizeMode === "줄이기만" ? ", 줄일 때만" : ""}</span></dd></div>}
         {bal && <div className="flex items-center gap-2"><dt className="text-ink-2">잔고 반영</dt><dd><BalanceChip b={bal} /></dd></div>}
-        {(d.dayMarket || d.dayHint) && <div className="flex items-center gap-2"><dt className="text-ink-2">데이 참고{d.dayHint ? "(나스닥100)" : ""}</dt><dd>{d.dayHint && !o ? "불러오는 중" : <DayText v={d.dayHint ? ndx : d.now.day} />}</dd></div>}
+        {(d.dayMarket || d.dayHint) && <div className="flex items-center gap-2"><dt className="text-ink-2">데이 참고{d.dayHint ? "(나스닥100 지수)" : d.judge ? "(선물 기준)" : ""}</dt><dd>{d.dayHint && !o ? "불러오는 중" : <DayText v={d.dayHint ? ndx : d.now.day} />}</dd></div>}
       </dl>
       <details className="mt-2 text-[13px]">
         <summary className="link w-fit">판단 근거</summary>
@@ -108,6 +109,7 @@ export default function ChartCard({ item, period, bars, pickBasis, first, onChan
         <div className="min-w-0">
           <h2 className="sr-only">{label}</h2>
           <select aria-label="종목 바꾸기" value={item.asset} onChange={(e) => onChange({ asset: e.target.value })} className="-ml-1 h-9 max-w-full rounded-md border-0 px-1 text-lg font-bold hover:bg-raised"><SymbolOptions /></select>
+          {mine?.judge && <p className="text-[13px]">차트와 판단은 <b>{mine.judge}</b>, 매매 종목은 <b>{futureName(mine.label)}</b></p>}
           <p className="text-xs text-ink-2">{mine?.source ?? "\u00a0"}</p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">

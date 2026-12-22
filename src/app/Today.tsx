@@ -6,7 +6,7 @@ import { useOverview, useStored } from "@/lib/clientData";
 import type { OverviewError, OverviewRow } from "@/lib/overview";
 import type { Dir } from "@/lib/scaleup";
 import { ACCOUNTS, readAccount } from "@/lib/accounts";
-import { KEY_LABEL, SECTOR_ORDER, pctText, shortName, tinyName, toneOf } from "@/lib/labels";
+import { FROM_FUTURE, KEY_LABEL, SECTOR_ORDER, byMarket, futureName, pctText, shortName, tinyName, toneOf } from "@/lib/labels";
 import MiniRegime from "./components/MiniRegime";
 import RegimeMap from "./components/RegimeMap";
 import SizePanel from "./components/SizePanel";
@@ -20,7 +20,7 @@ const FILTERS = ["전체", "규칙", "과열", "유리", "바뀜"] as const;
 type Filter = (typeof FILTERS)[number];
 const chartHref = (id: string) => `/chart?asset=${encodeURIComponent(id)}`;
 // 같은 지수로 판단하는 종목(코스피200·미니코스피200)은 판단이 똑같으므로 한 번만 셉니다.
-export const onePerIndex = (rows: OverviewRow[]) => rows.filter((r, i) => !r.judge || rows.findIndex((x) => x.judge === r.judge) === i);
+export const onePerIndex = (rows: OverviewRow[]) => byMarket(rows).map((g) => g[0]);
 const names = (rows: OverviewRow[]) => rows.map((r) => tinyName(r.label)).join(", ");
 const num = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(2)}`;
 const kst = (iso: string) => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
@@ -129,16 +129,23 @@ function Balance({ rows, usable, dir, setDir }: { rows: OverviewRow[]; usable: {
 
 const GRID = "lg:grid lg:grid-cols-[minmax(150px,1.3fr)_150px_minmax(150px,1fr)_116px_104px_minmax(180px,1.4fr)_64px] lg:items-center lg:gap-x-5";
 
-function Row({ r, dir, ndx }: { r: OverviewRow; dir: Dir; ndx: number | null | undefined }) {
+function Row({ g, dir, ndx }: { g: OverviewRow[]; dir: Dir; ndx: number | null | undefined }) {
+  const r = g[0];
   const day = r.dayHint ? ndx : r.day;
+  // 묶인 선물끼리 데이 판단이 다르면(코스피200과 미니) 각각 적습니다.
+  const split = !r.dayHint && g.some((x) => x.day !== r.day);
+  const from = r.dayHint ? "나스닥100 지수" : r.judge && r.day !== null ? "선물 기준" : null;
+  const dayCell = split ? g.map((x) => <span key={x.id} className="block"><span className="text-xs text-ink-2">{futureName(x.label)} </span><DayText v={x.day} /></span>)
+    : <><DayText v={day} />{from && <span className="block text-xs text-ink-2">{from}</span>}</>;
   return (
     <li className={`relative border-t px-4 py-3 hover:bg-raised ${GRID}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link href={chartHref(r.id)} className="text-sm font-semibold after:absolute after:inset-0">{shortName(r.label)}</Link>
-          <div className="text-xs tabular-nums text-ink-2">{r.date.slice(5).replace("-", "/")} · {r.judge ? `${r.judge} ` : ""}{r.close.toLocaleString("ko-KR", { maximumSignificantDigits: 7 })}</div>
+          <Link href={chartHref(r.id)} className="text-sm font-semibold after:absolute after:inset-0">{r.judge ?? shortName(r.label)}</Link>
+          <div className="text-xs tabular-nums text-ink-2">{r.date.slice(5).replace("-", "/")} · {r.close.toLocaleString("ko-KR", { maximumSignificantDigits: 7 })}</div>
+          {r.judge && <div className="text-xs text-ink-2">매매 종목 <span className="font-medium text-ink">{g.map((x) => futureName(x.label)).join(", ")}</span></div>}
         </div>
-        <span className={`text-sm tabular-nums lg:hidden ${toneOf(r.chg20)}`}>{pctText(r.chg20)}<span className="ml-1 text-xs text-ink-2">20일</span></span>
+        <span className={`shrink-0 whitespace-nowrap text-sm tabular-nums lg:hidden ${toneOf(r.chg20)}`}>{pctText(r.chg20)}<span className="ml-1 text-xs text-ink-2">20일</span></span>
       </div>
       <div className="mt-2 lg:mt-0"><MiniRegime spark={r.spark} ribbon={r.ribbon} rule={r.rule} width={600} /></div>
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 lg:mt-0">
@@ -146,14 +153,14 @@ function Row({ r, dir, ndx }: { r: OverviewRow; dir: Dir; ndx: number | null | u
         {r.side !== null && <span className="text-xs tabular-nums text-ink-2">{r.since === 1 ? "당일 바뀜" : `${r.since}일째`}</span>}
         <SizeText size={r.size} />
         <span className="lg:hidden"><BalanceChip b={r.bal?.[dir]} /></span>
-        {day !== null && day !== undefined && <span className="lg:hidden"><span className="text-xs text-ink-2">데이 </span><DayText v={day} /></span>}
+        {day !== null && day !== undefined && <span className="lg:hidden"><span className="text-xs text-ink-2">데이{from ? `(${from})` : ""} </span>{split ? g.map((x) => <span key={x.id} className="mr-2"><span className="text-xs text-ink-2">{futureName(x.label)} </span><DayText v={x.day} /></span>) : <DayText v={day} />}</span>}
       </div>
       <div className="hidden lg:block"><BalanceChip b={r.bal?.[dir]} /></div>
-      <div className="hidden lg:block"><DayText v={day} /></div>
+      <div className="hidden lg:block">{dayCell}</div>
       <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 lg:mt-0">
         {r.pct.map((p) => (
           <div key={p.key} className="grid grid-cols-[1fr_auto] gap-x-2 text-xs" title={`최근 250거래일 백분위 ${p.r === null ? "–" : Math.round(p.r * 100)}`}>
-            <span className={p.main ? "font-semibold" : "text-ink-2"}>{KEY_LABEL[p.key]}</span><span className="tabular-nums text-ink-2">{p.r === null ? "–" : Math.round(p.r * 100)}</span>
+            <span className={p.main ? "font-semibold" : "text-ink-2"}>{KEY_LABEL[p.key]}{r.judge && FROM_FUTURE.includes(p.key) && <span className="font-normal text-ink-2"> (선물)</span>}</span><span className="tabular-nums text-ink-2">{p.r === null ? "–" : Math.round(p.r * 100)}</span>
             <span className="col-span-2 mt-0.5"><Track r={p.r} strong={p.main} /></span>
           </div>
         ))}
@@ -164,7 +171,7 @@ function Row({ r, dir, ndx }: { r: OverviewRow; dir: Dir; ndx: number | null | u
 }
 
 const SECTOR_NOTE: Record<string, string> = {
-  주가지수: "규칙입니다. 선물도 지수로 판단합니다. 종가와 등락률도 지수 값이라 만기 교체로 생기는 가격 차이가 없습니다.", 금속: "차이는 있었지만 비중 규칙으로는 나아지지 않아 참고만 합니다.", 축산: "처음 보는 시기에서 버티지 못해 참고만 합니다.", 코인: "2020년 뒤 규칙으로 나아지지 않아 참고만 합니다.",
+  주가지수: "규칙입니다. 이름·종가·등락률·판단이 모두 지수 값이고, 매매하는 선물은 이름 아래에 적었습니다. (선물) 표시가 있는 지표만 선물 값입니다.", 금속: "차이는 있었지만 비중 규칙으로는 나아지지 않아 참고만 합니다.", 축산: "처음 보는 시기에서 버티지 못해 참고만 합니다.", 코인: "2020년 뒤 규칙으로 나아지지 않아 참고만 합니다.",
 };
 
 function Loading() {
@@ -189,7 +196,7 @@ export default function Today() {
   const show = (r: OverviewRow) =>
     (!text || `${r.label} ${r.id} ${r.sector ?? ""} ${r.judge ?? ""}`.toLowerCase().includes(text)) &&
     (filter === "전체" || (filter === "규칙" ? r.rule && r.side !== null : filter === "과열" ? r.side === -1 : filter === "유리" ? r.side === 1 : r.side !== null && r.since <= 5 && r.prev !== null));
-  const sectors = SECTOR_ORDER.map((s) => ({ s, rows: rows.filter((r) => r.sector === s && !r.twin && show(r)) })).filter((g) => g.rows.length);
+  const sectors = SECTOR_ORDER.map((s) => ({ s, rows: byMarket(rows.filter((r) => r.sector === s && !r.twin)).filter((g) => g.some(show)) })).filter((g) => g.rows.length);
   const errors: OverviewError[] = data?.errors ?? [];
   const h = headline(rule);
   const days = rows.filter((r) => r.day !== null && r.day !== undefined);
@@ -252,7 +259,7 @@ export default function Today() {
               {sectors.map(({ s, rows: xs }, i) => (
                 <section key={s} aria-label={s}>
                   <h3 className={`flex flex-wrap items-baseline gap-x-3 px-4 pb-2 pt-4 text-sm font-bold ${i ? "border-t" : ""}`}>{s}<span className="text-xs font-normal text-ink-2">{SECTOR_NOTE[s] ?? "검증을 통과한 국면 지표가 없습니다. 국면 판단 없이 운용합니다."}</span></h3>
-                  <ul>{xs.map((r) => <Row key={r.id} r={r} dir={dir} ndx={ndx} />)}</ul>
+                  <ul>{xs.map((g) => <Row key={g[0].id} g={g} dir={dir} ndx={ndx} />)}</ul>
                 </section>
               ))}
               {!sectors.length && <p className="p-8 text-center text-sm text-ink-2">조건에 맞는 종목이 없습니다. <button type="button" className="link" onClick={() => { setFilter("전체"); setQ(""); }}>조건 지우기</button></p>}
@@ -270,7 +277,7 @@ export default function Today() {
               <li><b className="text-ink">채운 색은 규칙, 점선은 참고</b>입니다. 처음 보는 시기에서도 비중 조절이 나았던 것은 주가지수 스윙뿐입니다.</li>
               <li><b className="text-ink">주가지수 과열</b>은 ADX가 최근 250거래일의 상위 1/3이라는 뜻입니다. ADX가 가운데면 효율비로 가릅니다. 추세가 이미 강할 때 그 뒤 20일의 추세 추종 손익이 낮았습니다.</li>
               <li><b className="text-ink">잔고 반영</b>은 일봉으로 흉내 낸 5일 채널 돌파 손익 곡선이 기준입니다. 효과가 작고, 실제 시스템의 곡선과 다를 수 있습니다.</li>
-              <li><b className="text-ink">주가지수 선물은 지수로 판단</b>합니다. 실제 매매는 월물을 갈아타므로 교체 때의 가격 차이는 손익이 아닙니다. 미니코스피200은 코스피200과 같은 지수로 판단하므로 위 요약에서는 하나로 셉니다. 국내 데이 참고만 하루 안의 움직임이라 선물로 봅니다.</li>
+              <li><b className="text-ink">주가지수 선물은 지수로 판단</b>합니다. 실제 매매는 월물을 갈아타므로 교체 때의 가격 차이는 손익이 아닙니다. 그래서 화면의 종가는 증권사 화면의 선물 가격과 다릅니다. 주문 가격은 선물 호가로 보세요. 코스피200과 미니코스피200은 같은 지수로 판단해 한 줄로 묶었습니다. 국내 데이 참고만 하루 안의 움직임이라 선물로 봅니다. 주가지수가 아닌 선물은 연결선물로 봅니다.</li>
               <li><b className="text-ink">변동성 비중</b>은 지금 변동성이 지난 1년의 보통보다 크면 1보다 작아집니다. 계약 수에 곱해 쓰는 값이고, 검증에서 낙폭이 줄어든 섹터(주가지수·금속·코인, 농산은 줄일 때만)에만 나옵니다. 이미 변동성에 맞춰 계약 수를 정하고 있다면 다시 곱하지 마세요.</li>
               <li><b className="text-ink">데이 참고</b>의 미국 선물은 나스닥100 지수(정규장)로 봅니다.</li>
               <li>장이 끝난 날의 봉만 씁니다. 국면은 몇 주 안에 자주 바뀌니 며칠마다 다시 보세요. 과거 통계이며 매매 권유가 아닙니다.</li>

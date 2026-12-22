@@ -47,7 +47,7 @@ export default function SizePanel({ rows, dayUs, us3 }: { rows: OverviewRow[]; d
           <div key={s}>
             <h3 className="mb-1 flex items-baseline justify-between text-[13px] font-medium text-ink-2"><span>{s}{s === "농산" && " (줄일 때만)"}</span><span className="text-xs font-normal">세로선이 평소(×1)</span></h3>
             <ul>{far.map((r) => <Item key={r.id} href={`/chart?asset=${encodeURIComponent(r.id)}`} name={nameOf(r)} w={r.size!.w} />)}
-              {s === "주가지수" && dayUs && <Item href="/chart?asset=IDX-NDX" name="나스닥 데이" w={dayUs.w} />}</ul>
+              {s === "주가지수" && dayUs && <Item href="/chart?asset=IDX-NDX" name="나스닥100 데이 (줄일 때만)" w={dayUs.w} />}</ul>
             {near.length > 0 && <p className="mt-1.5 text-[13px] text-ink-2">평소와 비슷: {near.map((r) => nameOf(r)).join(", ")}</p>}
           </div>
         ))}

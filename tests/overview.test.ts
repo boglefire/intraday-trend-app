@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildOverview, sparkOf, summarize as sum, type OverviewPoint } from "../src/lib/overview";
+import { byMarket, futureName } from "../src/lib/labels";
 import { findSymbol } from "../src/lib/symbols";
 
 const summarize = (id: string, pts: OverviewPoint[]) => sum(findSymbol(id)!, pts);
@@ -22,6 +23,13 @@ test("equity future: ADX top third is rule-grade overheat, counted since it star
   assert.deepEqual(r.ribbon, [1, 0, -1, -1, -1]);
   assert.equal(r.day, null); // MES는 데이 판단을 나스닥100 지수로
   assert.deepEqual(r.pct.find((p) => p.key === "adx"), { key: "adx", r: 0.9, main: true });
+});
+
+test("futures judged by one index share a row; others keep their own", () => {
+  const rows = [{ id: "a", judge: "코스피200 지수" }, { id: "b", judge: "코스피200 지수" }, { id: "c", judge: null }, { id: "d", judge: null }];
+  assert.deepEqual(byMarket(rows).map((g) => g.map((x) => x.id)), [["a", "b"], ["c"], ["d"]]);
+  assert.equal(futureName("MNQ 마이크로 나스닥100"), "MNQ");
+  assert.equal(futureName("미니코스피200"), "미니코스피200 선물");
 });
 
 test("20-day change uses the close 20 trading days back; missing regime days are skipped", () => {

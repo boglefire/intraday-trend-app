@@ -11,6 +11,7 @@ import { volSize, weeklySizes, type VolSize } from "./volsize";
 import { hasSonbal } from "./sonbal";
 import { earlierStamps, onlyFinished, sessionStamp } from "./session";
 import { findSymbol, firstYear, sourceLabel, JUDGE_INDEX, type SymbolSpec } from "./symbols";
+import { FROM_FUTURE } from "./labels";
 import { backfillLastYear, loadBackfillYear, currentBackfillVersion } from "./backfill";
 import { loadDatagokrYear } from "./sources/datagokr";
 import { loadYahooYear } from "./sources/yahoo";
@@ -83,23 +84,21 @@ export async function getSeries(id: string, startDateStr: string, endDateStr: st
     ownSeries(via, startDateStr, endDateStr, maPeriod, opts),
     profileFor(id).day ? ownSeries(id, startDateStr, endDateStr, maPeriod, opts) : null,
   ]);
-  const name = findSymbol(via)!.label;
-  if (!fut) return { ...ix, source: `${name}로 판단 · ${ix.source}` };
+  if (!fut) return ix;
   return {
     points: withIntraday(ix.points, fut.points), nitiMean: fut.nitiMean, size: ix.size,
     failedYears: Array.from(new Set([...ix.failedYears, ...fut.failedYears])).sort((a, b) => a - b),
-    source: `${name}로 판단, 하루 안 지표만 선물 · ${ix.source}`,
+    source: `${ix.source}, 데이 지표는 ${fut.source}`,
   };
 }
 
-const INTRADAY: RegimeKey[] = ["niti", "trendFrac", "chopFrac"];
 // 여러 날에 걸친 지표(ADX·효율비·변동성)와 손익·종가는 지수, 하루 안의 지표와 몸통은 선물. 선물 봉이 없는 날의 하루 안 지표는 비웁니다.
 export function withIntraday(ix: SeriesPoint[], fut: SeriesPoint[]): SeriesPoint[] {
   const by = new Map(fut.map((p) => [p.time, p]));
   return ix.map((p) => {
     const f = by.get(p.time);
     if (!p.rg) return { ...(f ?? p), close: p.close, rg: null };
-    const mix = <T,>(a: Record<RegimeKey, T | null>, b?: Record<RegimeKey, T | null>) => ({ ...a, ...Object.fromEntries(INTRADAY.map((k) => [k, b?.[k] ?? null])) }) as Record<RegimeKey, T | null>;
+    const mix = <T,>(a: Record<RegimeKey, T | null>, b?: Record<RegimeKey, T | null>) => ({ ...a, ...Object.fromEntries(FROM_FUTURE.map((k) => [k, b?.[k] ?? null])) }) as Record<RegimeKey, T | null>;
     const g = f?.rg;
     return { ...(f ?? p), close: p.close, rg: { ...p.rg, v: mix(p.rg.v, g?.v), r: mix(p.rg.r, g?.r), t: mix(p.rg.t, g?.t) as Terciles, td: g?.td ?? 0 } };
   });

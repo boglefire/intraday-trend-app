@@ -184,7 +184,7 @@ export default function RegimeChart({ data, range, bars, onVisible }: {
     <div>
       <div className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 text-[13px] tabular-nums">
         <span className="font-semibold">{data.t[i]}</span>
-        <span>종가 <b>{data.c[i].toLocaleString("ko-KR", { maximumSignificantDigits: 8 })}</b> <span className={toneOf(chg)}>{pctText(chg, 2)}</span></span>
+        <span>{data.judge ?? "종가"} <b>{data.c[i].toLocaleString("ko-KR", { maximumSignificantDigits: 8 })}</b> <span className={toneOf(chg)}>{pctText(chg, 2)}</span></span>
         {data.hasSwing && <span>국면 <b className={data.side[i] === 1 ? "text-good" : data.side[i] === -1 ? "text-hot" : ""}>{data.side[i] === null ? "판단 전" : SIDE_WORD[String(data.side[i])]}</b></span>}
         {data.keys.map((k) => (
           <span key={k.key} className="inline-flex items-center gap-1.5">
@@ -200,7 +200,7 @@ export default function RegimeChart({ data, range, bars, onVisible }: {
           <button type="button" className="btn min-h-8 w-8 px-0" onClick={() => zoom(1.6)} aria-label="축소">−</button>
         </span>
       </div>
-      <div ref={box} role="img" aria-label={`${data.label} 종가와 국면 차트, ${data.t[0]}부터 ${data.t.at(-1)}까지`} className={data.keys.length || bars !== "off" ? (data.w.length ? "h-[460px] sm:h-[540px]" : "h-[400px] sm:h-[460px]") : data.w.length ? "h-[400px]" : "h-[320px]"} />
+      <div ref={box} role="img" aria-label={`${data.judge ?? data.label} 종가와 국면 차트, ${data.t[0]}부터 ${data.t.at(-1)}까지`} className={data.keys.length || bars !== "off" ? (data.w.length ? "h-[460px] sm:h-[540px]" : "h-[400px] sm:h-[460px]") : data.w.length ? "h-[400px]" : "h-[320px]"} />
     </div>
   );
 }

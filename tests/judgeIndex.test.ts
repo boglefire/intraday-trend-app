@@ -26,7 +26,7 @@ test("an overseas index future is read entirely from its index", async () => {
   const f = await get("MES");
   assert.deepEqual(Array.from(new Set(asked)), ["IDX-SPX"]); // 연결선물은 받지도 않음
   assert.deepEqual(f.points, (await get("IDX-SPX")).points);
-  assert.match(f.source, /S&P500 지수로 판단/);
+  assert.match(f.source, /\^GSPC 지수/);
 });
 
 test("a domestic future takes multi-day measures from the index and only intraday ones from the future", async () => {
