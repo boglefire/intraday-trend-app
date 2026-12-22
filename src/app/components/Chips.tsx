@@ -23,6 +23,11 @@ export function DayText({ v }: { v: number | null | undefined }) {
   return <span className={`text-[13px] ${v ? "text-ink" : "text-ink-2"}`}>{v > 0 ? "움직임 커질 쪽" : v < 0 ? "잦아들 쪽" : "보통"}</span>;
 }
 
+export function SizeText({ size }: { size: { w: number; asOf: string } | null }) {
+  if (!size) return null;
+  return <span className="text-xs tabular-nums text-ink-2" title={`변동성에 맞춘 비중: 지난 1년 변동성의 가운데 값 ÷ 지금 변동성 (${size.asOf} 기준, 매주 바꿈)`}>변동성 비중 <b className="font-semibold text-ink">×{size.w.toFixed(2)}</b></span>;
+}
+
 // 백분위 눈금: 1/3·2/3 경계와 오늘 위치
 export function Track({ r, strong }: { r: number | null; strong?: boolean }) {
   return (

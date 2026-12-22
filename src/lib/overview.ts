@@ -3,6 +3,8 @@ import type { Terciles } from "./regimeRules";
 import { profileFor, swingSide, swingIsRule, daySignals, keysFor, ruleKeys } from "./regimeRules";
 import type { RegimeKey } from "./regime";
 import { symbolBalance, SCALE_STATE_LABEL, STAGE7, DIRS, type BalancePoint, type Dir } from "./scaleup";
+import { sizeFor, type VolSize } from "./volsize";
+import { forwardDays, scorecard, type FwdDay, type FwdPoint, type Scorecard } from "./scorecard";
 import { SYMBOLS, hasFuture, type Group, type SymbolSpec } from "./symbols";
 
 export type OverviewPoint = { time: string; close: number; rg: { t: Terciles; r: Record<RegimeKey, number | null> } | null };
@@ -30,12 +32,14 @@ export type OverviewRow = {
   spark: number[]; // 최근 90거래일 종가를 0~100으로 맞춘 값(작은 추이 그림)
   ribbon: (Side | null)[]; // spark와 같은 날들의 스윙 판단(배경색)
   bal: Record<Dir, BalanceView | null> | null;
+  size: VolSize | null; // 변동성에 맞춘 비중. 검증을 통과한 섹터만
 };
 export type OverviewError = { id: string; label: string; group: Group; sector: string | null; error: string };
 export type Overview = {
   generatedAt: string;
   rows: OverviewRow[];
   errors: OverviewError[];
+  forward: Scorecard; // 규칙을 정한 뒤에 생긴 자료만 센 성적(지수 10개)
   usable: { group: string; dir: Dir }[]; // 잔고 반영 규칙을 쓸 만한 섹터·방향
 };
 
@@ -50,7 +54,7 @@ export function sparkOf(closes: number[]): number[] {
   return closes.map((c) => (hi > lo ? Math.round(((c - lo) / (hi - lo)) * 100) : 50));
 }
 
-export function summarize(spec: Pick<SymbolSpec, "id" | "label" | "group">, points: OverviewPoint[]): OverviewRow | null {
+export function summarize(spec: Pick<SymbolSpec, "id" | "label" | "group">, points: OverviewPoint[], size: VolSize | null = null): OverviewRow | null {
   const pts = points.filter((p) => p.rg);
   const last = pts.at(-1);
   if (!last?.rg) return null;
@@ -85,18 +89,19 @@ export function summarize(spec: Pick<SymbolSpec, "id" | "label" | "group">, poin
     pct: keysFor(profile).map((k) => ({ key: k, r: last.rg!.r[k] ?? null, main: main.has(k) })),
     spark: sparkOf(all.slice(-SPARK_DAYS).map((p) => p.close)),
     ribbon: all.slice(-SPARK_DAYS).map((p) => swingSide(profile, p)),
-    bal,
+    bal, size: sizeFor(profile.sector, size),
   };
 }
 
 // 모든 종목을 한 번에. 한 종목이 실패하거나 늦어도 나머지는 돌려줍니다.
 export async function buildOverview(
-  load: (id: string) => Promise<{ points: OverviewPoint[]; failedYears: number[] }>,
+  load: (id: string) => Promise<{ points: OverviewPoint[]; failedYears: number[]; size?: VolSize | null }>,
   opts: { concurrency?: number; deadlineMs?: number; now?: Date; symbols?: SymbolSpec[] } = {}
 ): Promise<Overview> {
   const symbols = opts.symbols ?? SYMBOLS;
   const queue = symbols.map((s, i) => ({ s, i }));
   const out: (OverviewRow | OverviewError)[] = new Array(symbols.length);
+  const fwd: FwdDay[][] = [];
   const fail = (s: SymbolSpec, error: string): OverviewError => ({ id: s.id, label: s.label, group: s.group, sector: profileFor(s.id).sector, error });
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<"late">((r) => { timer = setTimeout(() => r("late"), opts.deadlineMs ?? 50_000); });
@@ -104,7 +109,8 @@ export async function buildOverview(
     for (let x = queue.shift(); x; x = queue.shift()) {
       try {
         const r = await load(x.s.id);
-        const row = summarize(x.s, r.points);
+        const row = summarize(x.s, r.points, r.size);
+        if (x.s.group === "지수" && row) fwd[x.i] = forwardDays(r.points as unknown as FwdPoint[]);
         // 올해를 못 받았으면 마지막 날이 작년 말이라 '지금 판단'이 아닙니다.
         const thisYear = (opts.now ?? new Date()).getFullYear();
         out[x.i] = r.failedYears.includes(thisYear) ? fail(x.s, "올해 시세를 받지 못했습니다") : row ?? fail(x.s, "국면을 판단할 자료가 아직 모자랍니다");
@@ -121,6 +127,7 @@ export async function buildOverview(
     generatedAt: (opts.now ?? new Date()).toISOString(),
     rows: done.filter((r): r is OverviewRow => !("error" in r)),
     errors: done.filter((r): r is OverviewError => "error" in r),
+    forward: scorecard(fwd.filter(Boolean)),
     usable: (STAGE7.usable ?? []).filter((u) => u.kind === "스윙").map((u) => ({ group: u.group, dir: u.dir })),
   };
 }

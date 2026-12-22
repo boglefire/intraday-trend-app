@@ -1,4 +1,614 @@
 {
+ "stage9": [
+  {
+   "kind": "스윙",
+   "group": "주가지수",
+   "mode": "날마다",
+   "n": 10,
+   "sharpe0": 0.3245,
+   "sharpe": 0.4936,
+   "dd0": 2.2416,
+   "dd": 1.6438,
+   "worst0": 1.4266,
+   "worst": 1.0079,
+   "periods": 2,
+   "symBetter": 0.7,
+   "usable": false
+  },
+  {
+   "kind": "스윙",
+   "group": "주가지수",
+   "mode": "주마다",
+   "n": 10,
+   "sharpe0": 0.3245,
+   "sharpe": 0.4666,
+   "dd0": 2.2416,
+   "dd": 1.6773,
+   "worst0": 1.4266,
+   "worst": 0.9894,
+   "periods": 3,
+   "symBetter": 0.7,
+   "usable": true
+  },
+  {
+   "kind": "스윙",
+   "group": "주가지수",
+   "mode": "줄이기만",
+   "n": 10,
+   "sharpe0": 0.3245,
+   "sharpe": 0.481,
+   "dd0": 2.2416,
+   "dd": 1.613,
+   "worst0": 1.4266,
+   "worst": 0.9178,
+   "periods": 3,
+   "symBetter": 0.8,
+   "usable": true
+  },
+  {
+   "kind": "스윙",
+   "group": "에너지",
+   "mode": "날마다",
+   "n": 4,
+   "sharpe0": -0.1108,
+   "sharpe": -0.1738,
+   "dd0": 4.9468,
+   "dd": 5.9919,
+   "worst0": 0.867,
+   "worst": 0.9294,
+   "periods": 1,
+   "symBetter": 0.75,
+   "usable": false
+  },
+  {
+   "kind": "스윙",
+   "group": "에너지",
+   "mode": "주마다",
+   "n": 4,
+   "sharpe0": -0.1108,
+   "sharpe": -0.148,
+   "dd0": 4.9468,
+   "dd": 5.7846,
+   "worst0": 0.867,
+   "worst": 0.9101,
+   "periods": 2,
+   "symBetter": 0.75,
+   "usable": false
+  },
+  {
+   "kind": "스윙",
+   "group": "에너지",
+   "mode": "줄이기만",
+   "n": 4,
+   "sharpe0": -0.1108,
+   "sharpe": -0.1621,
+   "dd0": 4.9468,
+   "dd": 5.826,
+   "worst0": 0.867,
+   "worst": 0.8814,
+   "periods": 2,
+   "symBetter": 0.25,
+   "usable": false
+  },
+  {
+   "kind": "스윙",
+   "group": "금속",
+   "mode": "날마다",
+   "n": 3,
+   "sharpe0": 0.1352,
+   "sharpe": 0.2727,
+   "dd0": 3.2942,
+   "dd": 2.591,
+   "worst0": 0.9274,
+   "worst": 0.8605,
+   "periods": 3,
+   "symBetter": 1.0,
+   "usable": true
+  },
+  {
+   "kind": "스윙",
+   "group": "금속",
+   "mode": "주마다",
+   "n": 3,
+   "sharpe0": 0.1352,
+   "sharpe": 0.2744,
+   "dd0": 3.2942,
+   "dd": 2.4796,
+   "worst0": 0.9274,
+   "worst": 0.8429,
+   "periods": 3,
+   "symBetter": 1.0,
+   "usable": true
+  },
+  {
+   "kind": "스윙",
+   "group": "금속",
+   "mode": "줄이기만",
+   "n": 3,
+   "sharpe0": 0.1352,
+   "sharpe": 0.2232,
+   "dd0": 3.2942,
+   "dd": 2.6985,
+   "worst0": 0.9274,
+   "worst": 0.8202,
+   "periods": 3,
+   "symBetter": 1.0,
+   "usable": true
+  },
+  {
+   "kind": "스윙",
+   "group": "축산",
+   "mode": "날마다",
+   "n": 3,
+   "sharpe0": 0.3052,
+   "sharpe": 0.275,
+   "dd0": 3.3799,
+   "dd": 3.2567,
+   "worst0": 0.9937,
+   "worst": 0.8991,
+   "periods": 1,
+   "symBetter": 0.3333,
+   "usable": false
+  },
+  {
+   "kind": "스윙",
+   "group": "축산",
+   "mode": "주마다",
+   "n": 3,
+   "sharpe0": 0.3052,
+   "sharpe": 0.2856,
+   "dd0": 3.3799,
+   "dd": 3.2396,
+   "worst0": 0.9937,
+   "worst": 0.9004,
+   "periods": 2,
+   "symBetter": 0.3333,
+   "usable": false
+  },
+  {
+   "kind": "스윙",
+   "group": "축산",
+   "mode": "줄이기만",
+   "n": 3,
+   "sharpe0": 0.3052,
+   "sharpe": 0.3065,
+   "dd0": 3.3799,
+   "dd": 3.1265,
+   "worst0": 0.9937,
+   "worst": 0.9627,
+   "periods": 2,
+   "symBetter": 0.3333,
+   "usable": false
+  },
+  {
+   "kind": "스윙",
+   "group": "농산",
+   "mode": "날마다",
+   "n": 5,
+   "sharpe0": 0.0097,
+   "sharpe": 0.0735,
+   "dd0": 6.2221,
+   "dd": 5.7587,
+   "worst0": 1.343,
+   "worst": 0.8901,
+   "periods": 2,
+   "symBetter": 0.6,
+   "usable": false
+  },
+  {
+   "kind": "스윙",
+   "group": "농산",
+   "mode": "주마다",
+   "n": 5,
+   "sharpe0": 0.0097,
+   "sharpe": 0.0808,
+   "dd0": 6.2221,
+   "dd": 5.6366,
+   "worst0": 1.343,
+   "worst": 0.9126,
+   "periods": 2,
+   "symBetter": 0.6,
+   "usable": false
+  },
+  {
+   "kind": "스윙",
+   "group": "농산",
+   "mode": "줄이기만",
+   "n": 5,
+   "sharpe0": 0.0097,
+   "sharpe": 0.0682,
+   "dd0": 6.2221,
+   "dd": 5.6504,
+   "worst0": 1.343,
+   "worst": 0.9945,
+   "periods": 3,
+   "symBetter": 0.8,
+   "usable": true
+  },
+  {
+   "kind": "스윙",
+   "group": "통화",
+   "mode": "날마다",
+   "n": 2,
+   "sharpe0": 0.047,
+   "sharpe": 0.1142,
+   "dd0": 5.6061,
+   "dd": 5.5333,
+   "worst0": 1.8988,
+   "worst": 1.0083,
+   "periods": 3,
+   "symBetter": 0.5,
+   "usable": false
+  },
+  {
+   "kind": "스윙",
+   "group": "통화",
+   "mode": "주마다",
+   "n": 2,
+   "sharpe0": 0.047,
+   "sharpe": 0.1056,
+   "dd0": 5.6061,
+   "dd": 5.5674,
+   "worst0": 1.8988,
+   "worst": 1.0369,
+   "periods": 3,
+   "symBetter": 0.5,
+   "usable": false
+  },
+  {
+   "kind": "스윙",
+   "group": "통화",
+   "mode": "줄이기만",
+   "n": 2,
+   "sharpe0": 0.047,
+   "sharpe": 0.0503,
+   "dd0": 5.6061,
+   "dd": 6.0867,
+   "worst0": 1.8988,
+   "worst": 1.0186,
+   "periods": 2,
+   "symBetter": 0.0,
+   "usable": false
+  },
+  {
+   "kind": "스윙",
+   "group": "금리",
+   "mode": "날마다",
+   "n": 1,
+   "sharpe0": 0.1864,
+   "sharpe": 0.2427,
+   "dd0": 2.6245,
+   "dd": 2.3627,
+   "worst0": 1.4507,
+   "worst": 1.5359,
+   "periods": 2,
+   "symBetter": 1.0,
+   "usable": false
+  },
+  {
+   "kind": "스윙",
+   "group": "금리",
+   "mode": "주마다",
+   "n": 1,
+   "sharpe0": 0.1864,
+   "sharpe": 0.2182,
+   "dd0": 2.6245,
+   "dd": 2.4433,
+   "worst0": 1.4507,
+   "worst": 1.5755,
+   "periods": 2,
+   "symBetter": 1.0,
+   "usable": false
+  },
+  {
+   "kind": "스윙",
+   "group": "금리",
+   "mode": "줄이기만",
+   "n": 1,
+   "sharpe0": 0.1864,
+   "sharpe": 0.2027,
+   "dd0": 2.6245,
+   "dd": 2.432,
+   "worst0": 1.4507,
+   "worst": 1.6817,
+   "periods": 2,
+   "symBetter": 1.0,
+   "usable": false
+  },
+  {
+   "kind": "스윙",
+   "group": "코인",
+   "mode": "날마다",
+   "n": 4,
+   "sharpe0": 1.4612,
+   "sharpe": 1.8515,
+   "dd0": 0.7949,
+   "dd": 0.6914,
+   "worst0": 0.7702,
+   "worst": 0.6638,
+   "periods": 4,
+   "symBetter": 0.75,
+   "usable": true
+  },
+  {
+   "kind": "스윙",
+   "group": "코인",
+   "mode": "주마다",
+   "n": 4,
+   "sharpe0": 1.4612,
+   "sharpe": 1.7623,
+   "dd0": 0.7949,
+   "dd": 0.7186,
+   "worst0": 0.7702,
+   "worst": 0.6968,
+   "periods": 4,
+   "symBetter": 0.75,
+   "usable": true
+  },
+  {
+   "kind": "스윙",
+   "group": "코인",
+   "mode": "줄이기만",
+   "n": 4,
+   "sharpe0": 1.4612,
+   "sharpe": 1.6152,
+   "dd0": 0.7949,
+   "dd": 0.7936,
+   "worst0": 0.7702,
+   "worst": 0.7677,
+   "periods": 3,
+   "symBetter": 1.0,
+   "usable": true
+  },
+  {
+   "kind": "데이",
+   "group": "국내",
+   "mode": "날마다",
+   "n": 4,
+   "sharpe0": 3.3189,
+   "sharpe": 3.5266,
+   "dd0": 1.1913,
+   "dd": 0.7055,
+   "worst0": 0.9269,
+   "worst": 0.6627,
+   "periods": 4,
+   "symBetter": 0.5,
+   "usable": false
+  },
+  {
+   "kind": "데이",
+   "group": "국내",
+   "mode": "주마다",
+   "n": 4,
+   "sharpe0": 3.3189,
+   "sharpe": 3.5032,
+   "dd0": 1.1913,
+   "dd": 0.6976,
+   "worst0": 0.9269,
+   "worst": 0.6381,
+   "periods": 4,
+   "symBetter": 0.25,
+   "usable": false
+  },
+  {
+   "kind": "데이",
+   "group": "국내",
+   "mode": "줄이기만",
+   "n": 4,
+   "sharpe0": 3.3189,
+   "sharpe": 3.4934,
+   "dd0": 1.1913,
+   "dd": 0.7805,
+   "worst0": 0.9269,
+   "worst": 0.6009,
+   "periods": 4,
+   "symBetter": 0.25,
+   "usable": false
+  },
+  {
+   "kind": "데이",
+   "group": "미국",
+   "mode": "날마다",
+   "n": 1,
+   "sharpe0": 3.1302,
+   "sharpe": 3.2682,
+   "dd0": 1.1432,
+   "dd": 0.8323,
+   "worst0": 0.8227,
+   "worst": 0.4966,
+   "periods": 2,
+   "symBetter": 1.0,
+   "usable": false
+  },
+  {
+   "kind": "데이",
+   "group": "미국",
+   "mode": "주마다",
+   "n": 1,
+   "sharpe0": 3.1302,
+   "sharpe": 3.2301,
+   "dd0": 1.1432,
+   "dd": 0.8416,
+   "worst0": 0.8227,
+   "worst": 0.4795,
+   "periods": 2,
+   "symBetter": 1.0,
+   "usable": false
+  },
+  {
+   "kind": "데이",
+   "group": "미국",
+   "mode": "줄이기만",
+   "n": 1,
+   "sharpe0": 3.1302,
+   "sharpe": 3.2699,
+   "dd0": 1.1432,
+   "dd": 0.8659,
+   "worst0": 0.8227,
+   "worst": 0.4949,
+   "periods": 3,
+   "symBetter": 1.0,
+   "usable": true
+  }
+ ],
+ "stage10": {
+  "rho": 0.4569,
+  "pairs": 325,
+  "sets": [
+   {
+    "name": "주가지수",
+    "n": 10,
+    "rho": 0.2341,
+    "eff": 3.2186,
+    "loseBad": 0.8557,
+    "loseNull": 0.7072,
+    "loseAll": 0.472,
+    "weeks": 1346
+   },
+   {
+    "name": "에너지",
+    "n": 4,
+    "rho": 0.268,
+    "eff": 2.2173,
+    "loseBad": 0.9136,
+    "loseNull": 0.8229,
+    "loseAll": 0.4875,
+    "weeks": 1354
+   },
+   {
+    "name": "금속",
+    "n": 3,
+    "rho": 0.257,
+    "eff": 1.9816,
+    "loseBad": 0.9158,
+    "loseNull": 0.8761,
+    "loseAll": 0.4919,
+    "weeks": 1221
+   },
+   {
+    "name": "축산",
+    "n": 3,
+    "rho": 0.1715,
+    "eff": 2.2339,
+    "loseBad": 0.9042,
+    "loseNull": 0.8668,
+    "loseAll": 0.4786,
+    "weeks": 1137
+   },
+   {
+    "name": "농산",
+    "n": 5,
+    "rho": 0.2211,
+    "eff": 2.6534,
+    "loseBad": 0.8787,
+    "loseNull": 0.7986,
+    "loseAll": 0.4979,
+    "weeks": 1214
+   },
+   {
+    "name": "통화",
+    "n": 2,
+    "rho": 0.0923,
+    "eff": 1.831,
+    "loseBad": 0.9173,
+    "loseNull": 0.9325,
+    "loseAll": 0.4917,
+    "weeks": 1322
+   },
+   {
+    "name": "코인",
+    "n": 4,
+    "rho": 0.3925,
+    "eff": 1.8369,
+    "loseBad": 0.875,
+    "loseNull": 0.8351,
+    "loseAll": 0.4779,
+    "weeks": 355
+   },
+   {
+    "name": "미국 지수 3종",
+    "n": 3,
+    "rho": 0.6016,
+    "eff": 1.3616,
+    "loseBad": 0.9632,
+    "loseNull": 0.859,
+    "loseAll": 0.485,
+    "weeks": 1354
+   },
+   {
+    "name": "앱 주가지수 8종",
+    "n": 8,
+    "rho": 0.2539,
+    "eff": 2.8804,
+    "loseBad": 0.888,
+    "loseNull": 0.7415,
+    "loseAll": 0.4762,
+    "weeks": 1353
+   },
+   {
+    "name": "국내 4종",
+    "n": 4,
+    "rho": 0.1226,
+    "eff": 2.9245,
+    "loseBad": 0.8557,
+    "loseNull": 0.8382,
+    "loseAll": 0.4839,
+    "weeks": 822
+   },
+   {
+    "name": "코인 뺀 전체",
+    "n": 28,
+    "rho": 0.0712,
+    "eff": 9.5833,
+    "loseBad": 0.696,
+    "loseNull": 0.6194,
+    "loseAll": 0.485,
+    "weeks": 1219
+   }
+  ]
+ },
+ "stage11": {
+  "side": {
+   "-1": [
+    0.0024,
+    24089
+   ],
+   "1": [
+    0.0324,
+    25701
+   ],
+   "0": [
+    0.0102,
+    6430
+   ]
+  },
+  "power": [
+   {
+    "years": 1,
+    "windows": 101,
+    "hit": 0.7228,
+    "rule": 0.7624
+   },
+   {
+    "years": 2,
+    "windows": 97,
+    "hit": 0.7938,
+    "rule": 0.866
+   },
+   {
+    "years": 3,
+    "windows": 93,
+    "hit": 0.871,
+    "rule": 0.914
+   },
+   {
+    "years": 5,
+    "windows": 85,
+    "hit": 0.9765,
+    "rule": 1.0
+   }
+  ]
+ },
  "stage4": {
   "overlay": [
    {
@@ -15424,17 +16034,9 @@
     "S1": -0.0478,
     "S2": 0.2289
    },
-   "코인": {
-    "S1": 1.2512,
-    "S2": 0.2743
-   },
-   "통화": {
-    "S1": 0.157,
-    "S2": 0.2303
-   },
-   "금속": {
-    "S1": 0.2865,
-    "S2": 0.2362
+   "농산": {
+    "S1": 0.1087,
+    "S2": 0.2299
    },
    "축산": {
     "S1": 0.2225,
@@ -15448,9 +16050,17 @@
     "S1": 0.3545,
     "S2": 0.2392
    },
-   "농산": {
-    "S1": 0.1087,
-    "S2": 0.2299
+   "코인": {
+    "S1": 1.2512,
+    "S2": 0.2743
+   },
+   "금속": {
+    "S1": 0.2865,
+    "S2": 0.2362
+   },
+   "통화": {
+    "S1": 0.157,
+    "S2": 0.2303
    }
   }
  },

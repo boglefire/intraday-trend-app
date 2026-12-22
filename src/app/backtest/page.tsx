@@ -6,6 +6,8 @@ import Conclusion from "./Conclusion";
 
 const Wait = () => <div className="skeleton h-96" role="status" aria-label="불러오는 중" />;
 const tab = (name: "RulesTab" | "VerdictTab" | "RobustTab" | "SymbolTab" | "BalanceTab" | "MethodTab") => dynamic(() => import("./RegimeResults").then((m) => m[name]), { ssr: false, loading: Wait });
+const Sizing = dynamic(() => import("./Sizing"), { ssr: false, loading: Wait });
+const Forward = dynamic(() => import("./Forward"), { ssr: false, loading: Wait });
 const Old = dynamic(() => import("./OldAnalysis"), { ssr: false, loading: Wait });
 const TABS = [
   { id: "summary", label: "결론", C: Conclusion },
@@ -14,6 +16,8 @@ const TABS = [
   { id: "robust", label: "우연·지속 점검", C: tab("RobustTab") },
   { id: "symbols", label: "종목별", C: tab("SymbolTab") },
   { id: "balance", label: "잔고 반영", C: tab("BalanceTab") },
+  { id: "sizing", label: "변동성 비중·분산", C: Sizing },
+  { id: "forward", label: "새 자료 성적표", C: Forward },
   { id: "method", label: "방법과 한계", C: tab("MethodTab") },
   { id: "old", label: "이전 분석", C: Old },
 ] as const;

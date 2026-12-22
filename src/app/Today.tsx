@@ -9,7 +9,7 @@ import { ACCOUNTS, readAccount } from "@/lib/accounts";
 import { KEY_LABEL, SECTOR_ORDER, pctText, shortName, tinyName, toneOf } from "@/lib/labels";
 import MiniRegime from "./components/MiniRegime";
 import RegimeMap from "./components/RegimeMap";
-import { BalanceChip, DayText, SIDE_WORD, SwingChip, Track } from "./components/Chips";
+import { BalanceChip, DayText, SIDE_WORD, SizeText, SwingChip, Track } from "./components/Chips";
 
 const DIRS: Dir[] = ["양방향", "매수", "매도"];
 const DIR_LABEL: Record<Dir, string> = { 양방향: "매수·매도 모두", 매수: "매수만", 매도: "매도만" };
@@ -140,6 +140,7 @@ function Row({ r, dir, ndx }: { r: OverviewRow; dir: Dir; ndx: number | null | u
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 lg:mt-0">
         <SwingChip side={r.side} rule={r.rule} />
         {r.side !== null && <span className="text-xs tabular-nums text-ink-2">{r.since === 1 ? "당일 바뀜" : `${r.since}일째`}</span>}
+        <SizeText size={r.size} />
         <span className="lg:hidden"><BalanceChip b={r.bal?.[dir]} /></span>
         {day !== null && day !== undefined && <span className="lg:hidden"><span className="text-xs text-ink-2">데이 </span><DayText v={day} /></span>}
       </div>
@@ -260,6 +261,7 @@ export default function Today() {
               <li><b className="text-ink">주가지수 과열</b>은 ADX가 최근 250거래일의 상위 1/3이라는 뜻입니다. ADX가 가운데면 효율비로 가릅니다. 추세가 이미 강할 때 그 뒤 20일의 추세 추종 손익이 낮았습니다.</li>
               <li><b className="text-ink">잔고 반영</b>은 일봉으로 흉내 낸 5일 채널 돌파 손익 곡선이 기준입니다. 효과가 작고, 실제 시스템의 곡선과 다를 수 있습니다.</li>
               <li><b className="text-ink">주가지수 선물은 지수로 판단</b>합니다. 실제 매매는 월물을 갈아타므로 교체 때의 가격 차이는 손익이 아닙니다. 국내 데이 참고만 하루 안의 움직임이라 선물로 봅니다.</li>
+              <li><b className="text-ink">변동성 비중</b>은 지금 변동성이 지난 1년의 보통보다 크면 1보다 작아집니다. 계약 수에 곱해 쓰는 값이고, 검증에서 낙폭이 줄어든 섹터(주가지수·금속·코인, 농산은 줄일 때만)에만 나옵니다. 이미 변동성에 맞춰 계약 수를 정하고 있다면 다시 곱하지 마세요.</li>
               <li><b className="text-ink">데이 참고</b>의 미국 선물은 나스닥100 지수(정규장)로 봅니다.</li>
               <li>장이 끝난 날의 봉만 씁니다. 국면은 몇 주 안에 자주 바뀌니 며칠마다 다시 보세요. 과거 통계이며 매매 권유가 아닙니다.</li>
             </ul>

@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   const end = format(now, "yyyy-MM-dd");
   const o = await buildOverview(async (id) => {
     const s = await getSeries(id, start, end, 20);
-    return { points: s.points as unknown as OverviewPoint[], failedYears: s.failedYears };
+    return { points: s.points as unknown as OverviewPoint[], failedYears: s.failedYears, size: s.size };
   }, { now });
   // 못 받은 종목이 있으면 짧게만 담아 두고 곧 다시 시도합니다.
   const maxAge = o.errors.length ? 60 : 900;

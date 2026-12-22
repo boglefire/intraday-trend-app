@@ -7,6 +7,7 @@ import { computeRegime, rollAdjust, channelS1Forward, channelParts, tercile, REG
 import { profileFor, type Terciles } from "./regimeRules";
 import { runBacktest, type BacktestResult } from "./backtest";
 import { loadRange } from "./yearCache";
+import { volSize, type VolSize } from "./volsize";
 import { hasSonbal } from "./sonbal";
 import { earlierStamps, onlyFinished, sessionStamp } from "./session";
 import { findSymbol, firstYear, sourceLabel, JUDGE_INDEX, type SymbolSpec } from "./symbols";
@@ -36,6 +37,7 @@ export interface Series {
   nitiMean: number | null;
   failedYears: number[];
   source: string;
+  size?: VolSize | null; // 변동성에 맞춘 비중(지난주 마지막 거래일 기준)
 }
 
 const ATR_PERIOD = 20;
@@ -83,7 +85,7 @@ export async function getSeries(id: string, startDateStr: string, endDateStr: st
   const name = findSymbol(via)!.label;
   if (!fut) return { ...ix, source: `${name}로 판단 · ${ix.source}` };
   return {
-    points: withIntraday(ix.points, fut.points), nitiMean: fut.nitiMean,
+    points: withIntraday(ix.points, fut.points), nitiMean: fut.nitiMean, size: ix.size,
     failedYears: Array.from(new Set([...ix.failedYears, ...fut.failedYears])).sort((a, b) => a - b),
     source: `${name}로 판단, 하루 안 지표만 선물 · ${ix.source}`,
   };
@@ -111,9 +113,11 @@ async function ownSeries(id: string, startDateStr: string, endDateStr: string, m
   const reg = computeRegime(rb, { weekends: prof.weekends });
   const s1 = new Map<string, number | null>();
   const sdaily = new Map<string, (number | null)[]>();
+  let size: VolSize | null = null;
   {
     const kept = new Set(reg.map((r) => r.date));
     const seq = rb.filter((b) => kept.has(b.date));
+    size = volSize(seq);
     channelS1Forward(seq).forEach((v, i) => s1.set(seq[i].date, v));
     const cp = channelParts(seq);
     seq.forEach((x, i) => sdaily.set(x.date, [cp.both[i], cp.long[i], cp.short[i]]));
@@ -127,7 +131,7 @@ async function ownSeries(id: string, startDateStr: string, endDateStr: string, m
     return { ...p, rg: { v, r: r.rank, t, td: r.td, s1: s1.get(p.time) ?? null, sd: sdaily.get(p.time)?.[0] ?? null, sl: sdaily.get(p.time)?.[1] ?? null, ss: sdaily.get(p.time)?.[2] ?? null } };
   });
   const { points, nitiMean } = windowFrom(all, startDateStr);
-  return { points, nitiMean, failedYears, source: sourceLabel(spec) };
+  return { points, nitiMean, failedYears, source: sourceLabel(spec), size };
 }
 
 // 백테스트: 종목마다 쓸 수 있는 가장 이른 해(since)부터 오늘까지 한 종목, 계산 방식 세 가지를 한 번 받은 자료로. 날짜 목록은 뺍니다.
