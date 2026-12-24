@@ -1,5 +1,5 @@
 "use client";
-// 첫 화면 '오늘 판단': 변동성 비중(효과가 더 넓게 확인됨) → 주가지수 국면 지도(보조) → 잔고 반영 → 전 종목 표 순서로 보여 줍니다.
+// 첫 화면 '오늘 판단': 이번 주 계약 수(종목마다 배수 하나) → 주가지수 국면 지도와 바뀐 판단 → 잔고 반영 → 전 종목 표 순서로 보여 줍니다.
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useOverview, useStored } from "@/lib/clientData";
@@ -7,13 +7,15 @@ import type { OverviewError, OverviewRow } from "@/lib/overview";
 import type { Dir } from "@/lib/scaleup";
 import { ACCOUNTS, readAccount } from "@/lib/accounts";
 import { FROM_FUTURE, KEY_LABEL, SECTOR_ORDER, byMarket, futureName, pctText, shortName, tinyName, toneOf } from "@/lib/labels";
+import { type Mode, buildPlan, headline, isContracts, isMine, isMode } from "@/lib/plan";
 import MiniRegime from "./components/MiniRegime";
 import RegimeMap from "./components/RegimeMap";
-import SizePanel from "./components/SizePanel";
+import PlanPanel from "./components/PlanPanel";
 import { BalanceChip, DayText, SIDE_WORD, SizeText, SwingChip, Track } from "./components/Chips";
 
 const DIRS: Dir[] = ["양방향", "매수", "매도"];
 const DIR_LABEL: Record<Dir, string> = { 양방향: "매수·매도 모두", 매수: "매수만", 매도: "매도만" };
+const isBool = (v: unknown): v is boolean => typeof v === "boolean";
 const isDir = (v: unknown): v is Dir => DIRS.includes(v as Dir);
 const isWeights = (v: unknown): v is Record<string, number> => !!v && typeof v === "object" && !Array.isArray(v) && Object.values(v).every((x) => typeof x === "number");
 const FILTERS = ["전체", "규칙", "과열", "유리", "바뀜"] as const;
@@ -24,18 +26,6 @@ export const onePerIndex = (rows: OverviewRow[]) => byMarket(rows).map((g) => g[
 const names = (rows: OverviewRow[]) => rows.map((r) => tinyName(r.label)).join(", ");
 const num = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(2)}`;
 const kst = (iso: string) => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
-
-export function headline(rule: OverviewRow[], sized: OverviewRow[]): { big: string; small: string } {
-  const hot = rule.filter((r) => r.side === -1), good = rule.filter((r) => r.side === 1);
-  const low = sized.filter((r) => r.size!.w < 0.8).sort((a, b) => a.size!.w - b.size!.w);
-  if (!rule.length && !sized.length) return { big: "판단을 받지 못했습니다", small: "잠시 뒤 새로 고침을 눌러 주세요." };
-  const big = low.length ? `평소보다 많이 흔들리는 ${low.length}종은 계약 수를 줄일 때` : "변동성은 평소 수준, 계약 수는 그대로";
-  const small = [
-    low.length ? `가장 크게 줄이는 곳은 ${low.slice(0, 3).map((r) => `${tinyName(r.label)}(×${r.size!.w.toFixed(2)})`).join(", ")}입니다.` : "",
-    hot.length ? `주가지수 스윙은 추세가 과열인 ${names(hot)} 비중을 더 줄이는 쪽입니다.` : good.length ? `주가지수 스윙에서 추종에 유리한 쪽은 ${names(good)}입니다.` : "",
-  ].filter(Boolean).join(" ") || "비중을 바꿀 근거가 없습니다.";
-  return { big, small };
-}
 
 function Changes({ rows }: { rows: OverviewRow[] }) {
   const xs = onePerIndex(rows).filter((r) => r.side !== null && r.prev !== null && r.since <= 5 && !r.twin).sort((a, b) => Number(b.rule) - Number(a.rule) || a.since - b.since).slice(0, 8);
@@ -200,8 +190,13 @@ export default function Today() {
     (filter === "전체" || (filter === "규칙" ? r.rule && r.side !== null : filter === "과열" ? r.side === -1 : filter === "유리" ? r.side === 1 : r.side !== null && r.since <= 5 && r.prev !== null));
   const sectors = SECTOR_ORDER.map((s) => ({ s, rows: byMarket(rows.filter((r) => r.sector === s && !r.twin)).filter((g) => g.some(show)) })).filter((g) => g.rows.length);
   const errors: OverviewError[] = data?.errors ?? [];
-  const sized = onePerIndex(rows.filter((r) => !r.twin && r.size));
-  const h = headline(rule, sized);
+  const [mode, setMode] = useStored<Mode>("sizingMode:v1", "fixed", isMode);
+  const [base, setBases] = useStored<Record<string, number>>("myContracts:v1", {}, isContracts);
+  const [mineOnly, setMineOnly] = useStored<boolean>("planMine:v1", false, isBool);
+  const plan = useMemo(() => buildPlan(rows, data?.dayUs ?? null, mode), [rows, data, mode]);
+  const mine = plan.filter((p) => isMine(p, base));
+  const h = headline(mine.length ? mine : plan, mode, mine.length > 0);
+  const setBase = (id: string, v: number) => { const n = { ...base }; if (v > 0) n[id] = v; else delete n[id]; setBases(n); };
   const days = rows.filter((r) => r.day !== null && r.day !== undefined);
 
   return (
@@ -219,12 +214,12 @@ export default function Today() {
       {error && <p role="alert" className="panel border-hot-line bg-hot-soft p-3 text-sm text-hot">현황을 받지 못했습니다: {error}. 잠시 뒤 새로 고침을 눌러 주세요.</p>}
       {!data ? (error ? null : <Loading />) : (
         <>
-          <SizePanel rows={sized} dayUs={data.dayUs} us3={data.us3} />
+          <PlanPanel plan={plan} mode={mode} setMode={setMode} base={base} setBase={setBase} mineOnly={mineOnly} setMineOnly={setMineOnly} us3={data.us3} asOf={plan.find((p) => !p.coin && p.row.size)?.row.size?.asOf ?? null} />
 
           <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
             <section className="panel flex flex-col p-4 sm:p-5" aria-labelledby="map">
-              <h2 id="map" className="text-base font-semibold">주가지수 국면 지도 <span className="font-normal text-ink-2">· 스윙 보조 판단</span></h2>
-              <p className="mb-3 mt-0.5 text-[13px] text-ink-2">변동성 비중을 정한 뒤, 추세 추종 비중을 조금 더하거나 뺄 때 봅니다. 효과는 변동성 비중보다 작고 주가지수 스윙에서만 확인됐습니다.</p>
+              <h2 id="map" className="text-base font-semibold">주가지수 국면 지도 <span className="font-normal text-ink-2">· 스윙</span></h2>
+              <p className="mb-3 mt-0.5 text-[13px] text-ink-2">지금 추세를 따라가기 좋은 때인지 봅니다. 규칙을 고를 때 쓰지 않은 시기에서는 효과가 크게 줄어, 변동성 비중보다 덜 믿을 만합니다.</p>
               <RegimeMap rows={rule} />
               <div className="mt-4 border-t pt-3 text-sm">
                 <span className="font-semibold">데이 참고</span>{" "}
@@ -246,9 +241,10 @@ export default function Today() {
 
           <Balance rows={rows} usable={data.usable} dir={dir} setDir={setDir} />
 
-          <section className="space-y-3 pt-2" aria-labelledby="all">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="all" className="text-lg font-semibold">전 종목</h2>
+          <details className="group">
+          <summary className="panel flex min-h-12 items-center justify-between gap-3 px-4 py-3 group-open:mb-3 sm:px-5"><span><span className="font-semibold">전 종목 표</span> <span className="text-[13px] text-ink-2">{rows.length}개 종목의 지표 위치·잔고 반영·데이 참고</span></span><span className="link text-[13px] group-open:hidden">펼치기</span><span className="link hidden text-[13px] group-open:inline">접기</span></summary>
+          <section className="space-y-3" aria-label="전 종목">
+            <div className="flex flex-wrap items-center justify-end gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="종목·섹터 찾기" aria-label="종목·섹터 찾기" className="field w-40" />
                 <div className="seg" role="group" aria-label="판단으로 거르기">
@@ -275,10 +271,11 @@ export default function Today() {
               </details>
             )}
           </section>
+          </details>
           <details className="panel p-4 text-sm">
             <summary className="font-semibold">읽는 법</summary>
             <ul className="mt-2 max-w-[80ch] list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-ink-2">
-              <li><b className="text-ink">변동성 비중</b>은 지금 변동성이 지난 1년의 보통보다 크면 1보다 작아집니다. 계약 수에 곱해 쓰는 값이고, 검증에서 낙폭이 줄어든 섹터(주가지수·금속·코인, 농산은 줄일 때만)에만 나옵니다. 이미 변동성에 맞춰 계약 수를 정하고 있다면 다시 곱하지 마세요. 그때는 스윙 국면의 비중만 곱하면 됩니다.</li>
+              <li><b className="text-ink">변동성 비중</b>은 지금 변동성이 지난 1년의 보통보다 크면 1보다 작아집니다. 계약 수에 곱해 쓰는 값이고, 검증에서 낙폭이 줄어든 섹터(주가지수·금속·코인, 농산은 줄일 때만)에만 나옵니다. 이미 변동성에 맞춰 계약 수를 정하고 있다면 다시 곱하지 마세요. 변동성 비중과 국면 비중을 함께 곱하면 수익 대비 흔들림은 나아졌지만 최대 낙폭이 변동성 비중만 쓸 때보다 14% 커져, 계약 수가 늘 같다면 변동성 비중만 곱하고 국면은 참고만 합니다. ATR로 정한 계약 수에 국면 비중을 곱할 때도 낙폭은 줄지 않았습니다.</li>
               <li><b className="text-ink">채운 색은 규칙, 점선은 참고</b>입니다. 국면 판단 가운데 처음 보는 시기에서도 비중 조절이 나았던 것은 주가지수 스윙뿐입니다.</li>
               <li><b className="text-ink">주가지수 과열</b>은 ADX가 최근 250거래일의 상위 1/3이라는 뜻입니다. ADX가 가운데면 효율비로 가릅니다. 추세가 이미 강할 때 그 뒤 20일의 추세 추종 손익이 낮았습니다. 검증에 쓴 크기는 과열 0.5배, 유리 1.5배이고, 개선 폭이 작아 이보다 크게 바꿀 근거는 없습니다.</li>
               <li><b className="text-ink">잔고 반영</b>은 일봉으로 흉내 낸 5일 채널 돌파 손익 곡선이 기준입니다. 효과가 작고, 실제 시스템의 곡선과 다를 수 있습니다.</li>

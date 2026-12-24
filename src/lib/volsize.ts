@@ -4,7 +4,7 @@ import type { Bar } from "./bars";
 import { atr } from "./regime";
 import { RESULTS } from "./regimeRules";
 
-export type VolSize = { w: number; asOf: string }; // 지난주 마지막 거래일에 정한 배수
+export type VolSize = { w: number; asOf: string; prev?: number | null }; // 지난주 마지막 거래일에 정한 배수, prev는 그 전주 값
 const weekOf = (d: string) => Math.floor((Date.parse(`${d}T00:00:00Z`) / 86400_000 + 3) / 7); // 월요일 시작
 const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
@@ -30,9 +30,14 @@ export function volSize(b: Bar[]): VolSize | null {
   // 마지막 봉이 금요일(주말에도 거래하면 일요일)이면 다음 주 봉을 기다리지 않고 그 주가 끝난 것으로 봅니다.
   const day = (x: Bar) => new Date(`${x.date}T00:00:00Z`).getUTCDay();
   const end = b.slice(-10).some((x) => day(x) === 6) ? 0 : 5;
-  for (let i = b.length - 1; i >= 249; i--)
-    if (i === b.length - 1 ? day(b[i]) === end : weekOf(b[i + 1].date) !== weekOf(b[i].date)) { const w = sizeAt(vol, i); if (w !== null) return { w, asOf: b[i].date }; }
-  return null;
+  let cur: VolSize | null = null;
+  for (let i = b.length - 1; i >= 249; i--) {
+    if (i === b.length - 1 ? day(b[i]) !== end : weekOf(b[i + 1].date) === weekOf(b[i].date)) continue;
+    const w = sizeAt(vol, i);
+    if (cur) return { ...cur, prev: w };
+    if (w !== null) cur = { w, asOf: b[i].date, prev: null };
+  }
+  return cur;
 }
 
 export type SizeRow = { kind: string; group: string; mode: string; n: number; sharpe0: number; sharpe: number; dd0: number; dd: number; worst0: number; worst: number; periods: number; symBetter: number; usable: boolean };
@@ -44,5 +49,5 @@ export function sizeMode(kind: string, group: string | null): "주마다" | "줄
 }
 export function sizeFor(group: string | null, s: VolSize | null): VolSize | null {
   const m = sizeMode("스윙", group);
-  return !m || !s ? null : m === "주마다" ? s : { ...s, w: Math.min(1, s.w) };
+  return !m || !s ? null : m === "주마다" ? s : { ...s, w: Math.min(1, s.w), prev: s.prev ? Math.min(1, s.prev) : null };
 }

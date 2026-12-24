@@ -132,7 +132,7 @@ export async function buildOverview(
     generatedAt: (opts.now ?? new Date()).toISOString(),
     rows: done.filter((r): r is OverviewRow => !("error" in r)),
     errors: done.filter((r): r is OverviewError => "error" in r),
-    dayUs: ndx && sizeMode("데이", "미국") ? { ...ndx, w: Math.min(1, ndx.w) } : null,
+    dayUs: ndx && sizeMode("데이", "미국") ? { ...ndx, w: Math.min(1, ndx.w), prev: ndx.prev ? Math.min(1, ndx.prev) : null } : null,
     us3: US3 && { n: US3.n, eff: US3.eff },
     forward: scorecard(fwd.filter(Boolean)),
     usable: (STAGE7.usable ?? []).filter((u) => u.kind === "스윙").map((u) => ({ group: u.group, dir: u.dir })),
