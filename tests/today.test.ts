@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildPlan, contracts, headline, isMine, whyOf } from "../src/lib/plan";
+import { boardColumns, buildPlan, contracts, headline, isMine, whyOf } from "../src/lib/plan";
 import type { OverviewRow } from "../src/lib/overview";
 
 const row = (id: string, label: string, o: Partial<OverviewRow> = {}) =>
@@ -45,4 +45,11 @@ test("the headline speaks about my symbols once contracts are entered", () => {
   assert.equal(headline(p, "fixed", false).big, "이번 주는 3개 가운데 1개의 계약 수를 줄일 때");
   assert.deepEqual(headline(mine, "fixed", true), { big: "이번 주는 내 종목 1개 가운데 1개의 계약 수를 줄일 때", small: "줄이기: S&P500 ×0.62." });
   assert.equal(headline([], "fixed", false).big, "판단을 받지 못했습니다");
+});
+
+test("the board holds every market with a multiplier or a regime, once", () => {
+  const more = [...rows, row("LE", "LE 생우", { sector: "축산", side: 1 }), row("BTCUSDT", "BTCUSDT (Binance 선물)", { group: "코인", sector: "코인", side: -1, size: { w: 0.45, asOf: "2026-12-20" } })];
+  const b = boardColumns(more, buildPlan(more, null, "fixed"));
+  assert.deepEqual(b.map((c) => [c.t, c.items.map((x) => x.name)]), [["주가지수", ["코스피200", "S&P500"]], ["금속·농산·축산", ["금", "생우"]], ["코인", ["BTCUSDT"]]]);
+  assert.equal(b[1].items[1].p, undefined); // 축산은 배수 없이 국면만
 });

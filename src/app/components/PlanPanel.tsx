@@ -75,8 +75,8 @@ function Item({ p, mode, base, setBase }: { p: PlanItem; mode: Mode; base: Recor
   );
 }
 
-export default function PlanPanel({ plan, mode, setMode, base, setBase, mineOnly, setMineOnly, us3, asOf }: {
-  plan: PlanItem[]; mode: Mode; setMode: (m: Mode) => void; base: Record<string, number>; setBase: (id: string, v: number) => void;
+export default function PlanPanel({ plan, mode, base, setBase, mineOnly, setMineOnly, us3, asOf }: {
+  plan: PlanItem[]; mode: Mode; base: Record<string, number>; setBase: (id: string, v: number) => void;
   mineOnly: boolean; setMineOnly: (v: boolean) => void; us3: Overview["us3"]; asOf: string | null;
 }) {
   const mine = plan.filter((p) => isMine(p, base));
@@ -84,15 +84,8 @@ export default function PlanPanel({ plan, mode, setMode, base, setBase, mineOnly
   const tiny = mine.filter((p) => p.act === "cut" && p.futures.some((f) => base[f.id] > 0 && contracts(base[f.id], p.mult, p.coin).n === 0));
   const usBoth = ["S&P500", "나스닥100", "다우"].filter((n) => mine.some((p) => p.name === n)).length >= 2;
   return (
-    <section className="panel overflow-hidden" aria-labelledby="plan">
+    <section className="panel overflow-hidden" aria-label="내 계약 수 계산">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4 sm:px-5">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h2 id="plan" className="text-[15px] font-semibold">평소 계약 수를 어떻게 정하나요?</h2>
-          <div className="seg" role="group" aria-label="계약 수를 정하는 방식">
-            <button type="button" aria-pressed={mode === "fixed"} onClick={() => setMode("fixed")}>늘 같은 계약 수</button>
-            <button type="button" aria-pressed={mode === "atr"} onClick={() => setMode("atr")}>ATR·손절폭으로 계산</button>
-          </div>
-        </div>
         {mine.length > 0 && (
           <div className="seg" role="group" aria-label="보여 줄 종목">
             <button type="button" aria-pressed={mineOnly} onClick={() => setMineOnly(true)}>내 종목 {mine.length}</button>

@@ -43,6 +43,20 @@ export function buildPlan(rows: OverviewRow[], dayUs: VolSize | null, mode: Mode
   return out.sort((a, b) => acct(a) - acct(b) || a.mult - b.mult);
 }
 
+// 한눈에 보기 표의 세 칸. 배수도 국면도 없는 섹터(에너지·통화·금리)는 뺍니다.
+export type BoardItem = { key: string; name: string; r: OverviewRow; p: PlanItem | undefined; day: boolean };
+export function boardColumns(rows: OverviewRow[], plan: PlanItem[]): { t: string; bal: boolean; items: BoardItem[] }[] {
+  const by = new Map(plan.map((p) => [p.key, p]));
+  const all: BoardItem[] = byMarket(rows.filter((r) => !r.twin && (r.size || r.side !== null))).map(([r]) => ({ key: r.id, r, p: by.get(r.id), day: false, name: r.judge ? r.judge.replace(/ 지수$/, "") : tinyName(r.label) }));
+  const pick = (ss: string[]) => ss.flatMap((s) => all.filter((x) => x.r.sector === s));
+  const day = plan.find((p) => p.day);
+  return [
+    { t: "주가지수", bal: true, items: [...pick(["주가지수"]), ...(day ? [{ key: day.key, name: "나스닥 데이", r: day.row, p: day, day: true }] : [])] },
+    { t: "금속·농산·축산", bal: false, items: pick(["금속", "농산", "축산"]) },
+    { t: "코인", bal: false, items: pick(["코인"]) },
+  ].filter((c) => c.items.length);
+}
+
 // 평소 계약 수 → 이번 주 계약 수. '평소대로'(0.9~1.1)면 그대로 두고, 아니면 선물은 내림, 코인은 소수 셋째 자리까지.
 export function contracts(base: number, mult: number, coin: boolean): { raw: number; n: number } {
   if (actOf(mult) === "keep") return { raw: base, n: base };

@@ -1,5 +1,5 @@
 "use client";
-// 첫 화면 '오늘 판단': 이번 주 계약 수(종목마다 배수 하나) → 주가지수 국면 지도와 바뀐 판단 → 잔고 반영 → 전 종목 표 순서로 보여 줍니다.
+// 첫 화면 '오늘 판단': 모든 종목의 배수·국면·잔고를 한 화면 표로. 계산기·지도·잔고·전 종목 표는 접어 두고 필요할 때 펼치게 보여 줍니다.
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useOverview, useStored } from "@/lib/clientData";
@@ -10,6 +10,7 @@ import { FROM_FUTURE, KEY_LABEL, SECTOR_ORDER, byMarket, futureName, pctText, sh
 import { type Mode, buildPlan, headline, isContracts, isMine, isMode } from "@/lib/plan";
 import MiniRegime from "./components/MiniRegime";
 import RegimeMap from "./components/RegimeMap";
+import Board from "./components/Board";
 import PlanPanel from "./components/PlanPanel";
 import { BalanceChip, DayText, SIDE_WORD, SizeText, SwingChip, Track } from "./components/Chips";
 
@@ -166,6 +167,15 @@ const SECTOR_NOTE: Record<string, string> = {
   주가지수: "규칙입니다. 이름·종가·등락률·판단이 모두 지수 값이고, 매매하는 선물은 이름 아래에 적었습니다. (선물) 표시가 있는 지표만 선물 값입니다.", 금속: "차이는 있었지만 비중 규칙으로는 나아지지 않아 참고만 합니다.", 축산: "처음 보는 시기에서 버티지 못해 참고만 합니다.", 코인: "2020년 뒤 규칙으로 나아지지 않아 참고만 합니다.",
 };
 
+function Fold({ title, note, children }: { title: string; note: string; children: React.ReactNode }) {
+  return (
+    <details className="group">
+      <summary className="panel flex min-h-12 items-center justify-between gap-3 px-4 py-2.5 group-open:mb-3 sm:px-5"><span><span className="font-semibold">{title}</span> <span className="ml-1 text-[13px] text-ink-2">{note}</span></span><span className="link shrink-0 text-[13px] group-open:hidden">펼치기</span><span className="link hidden shrink-0 text-[13px] group-open:inline">접기</span></summary>
+      {children}
+    </details>
+  );
+}
+
 function Loading() {
   return (
     <div className="space-y-4" role="status" aria-label="불러오는 중">
@@ -200,7 +210,7 @@ export default function Today() {
   const days = rows.filter((r) => r.day !== null && r.day !== undefined);
 
   return (
-    <main className="mx-auto max-w-[1400px] space-y-4 px-3 py-5 sm:px-6 sm:py-7">
+    <main className="mx-auto max-w-[1400px] space-y-3 px-3 py-5 sm:px-6 sm:py-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">{data ? h.big : "오늘의 시장 국면"}</h1>
@@ -214,8 +224,13 @@ export default function Today() {
       {error && <p role="alert" className="panel border-hot-line bg-hot-soft p-3 text-sm text-hot">현황을 받지 못했습니다: {error}. 잠시 뒤 새로 고침을 눌러 주세요.</p>}
       {!data ? (error ? null : <Loading />) : (
         <>
-          <PlanPanel plan={plan} mode={mode} setMode={setMode} base={base} setBase={setBase} mineOnly={mineOnly} setMineOnly={setMineOnly} us3={data.us3} asOf={plan.find((p) => !p.coin && p.row.size)?.row.size?.asOf ?? null} />
+          <Board rows={rows} plan={plan} mode={mode} setMode={setMode} base={base} dir={dir} />
 
+          <Fold title="내 계약 수 계산" note={mine.length ? `${mine.length}개 종목 입력됨` : "평소 계약 수를 넣으면 이번 주 계약 수가 나오고, 위 표에도 표시됩니다"}>
+          <PlanPanel plan={plan} mode={mode} base={base} setBase={setBase} mineOnly={mineOnly} setMineOnly={setMineOnly} us3={data.us3} asOf={plan.find((p) => !p.coin && p.row.size)?.row.size?.asOf ?? null} />
+          </Fold>
+
+          <Fold title="국면 지도와 바뀐 판단" note="주가지수의 추세가 어디쯤인지, 최근 5거래일에 무엇이 바뀌었는지">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
             <section className="panel flex flex-col p-4 sm:p-5" aria-labelledby="map">
               <h2 id="map" className="text-base font-semibold">주가지수 국면 지도 <span className="font-normal text-ink-2">· 스윙</span></h2>
@@ -238,11 +253,13 @@ export default function Today() {
             </section>
             <Changes rows={rows} />
           </div>
+          </Fold>
 
+          <Fold title="잔고를 늘려 반영할 때인가" note="매수·매도 방향 바꾸기, 계좌별 판단">
           <Balance rows={rows} usable={data.usable} dir={dir} setDir={setDir} />
+          </Fold>
 
-          <details className="group">
-          <summary className="panel flex min-h-12 items-center justify-between gap-3 px-4 py-3 group-open:mb-3 sm:px-5"><span><span className="font-semibold">전 종목 표</span> <span className="text-[13px] text-ink-2">{rows.length}개 종목의 지표 위치·잔고 반영·데이 참고</span></span><span className="link text-[13px] group-open:hidden">펼치기</span><span className="link hidden text-[13px] group-open:inline">접기</span></summary>
+          <Fold title="전 종목 표" note={`${rows.length}개 종목의 지표 위치·데이 참고`}>
           <section className="space-y-3" aria-label="전 종목">
             <div className="flex flex-wrap items-center justify-end gap-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -271,7 +288,7 @@ export default function Today() {
               </details>
             )}
           </section>
-          </details>
+          </Fold>
           <details className="panel p-4 text-sm">
             <summary className="font-semibold">읽는 법</summary>
             <ul className="mt-2 max-w-[80ch] list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-ink-2">
