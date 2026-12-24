@@ -1,5 +1,5 @@
 "use client";
-// 첫 화면 '오늘 판단': 무엇을 해야 하는지(규칙) → 무엇이 바뀌었는지 → 잔고 반영 → 전 종목 표 순서로 보여 줍니다.
+// 첫 화면 '오늘 판단': 변동성 비중(효과가 더 넓게 확인됨) → 주가지수 국면 지도(보조) → 잔고 반영 → 전 종목 표 순서로 보여 줍니다.
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useOverview, useStored } from "@/lib/clientData";
@@ -25,13 +25,15 @@ const names = (rows: OverviewRow[]) => rows.map((r) => tinyName(r.label)).join("
 const num = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(2)}`;
 const kst = (iso: string) => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
 
-function headline(rule: OverviewRow[]): { big: string; small: string } {
+export function headline(rule: OverviewRow[], sized: OverviewRow[]): { big: string; small: string } {
   const hot = rule.filter((r) => r.side === -1), good = rule.filter((r) => r.side === 1);
-  if (!rule.length) return { big: "주가지수 판단을 받지 못했습니다", small: "잠시 뒤 새로 고침을 눌러 주세요." };
-  const big = hot.length && good.length ? `주가지수 스윙: ${hot.length}종은 비중을 줄이고, ${good.length}종은 추종에 유리한 쪽`
-    : hot.length ? `주가지수 스윙: ${rule.length}종 가운데 ${hot.length}종이 과열`
-    : good.length ? `주가지수 스윙: ${rule.length}종 가운데 ${good.length}종이 추종에 유리한 쪽` : "주가지수 스윙: 평소대로";
-  const small = [hot.length ? `줄이는 쪽은 ${names(hot)}입니다.` : "", good.length ? `유리한 쪽은 ${names(good)}입니다.` : ""].filter(Boolean).join(" ") || "모든 종목이 가운데 구간에 있어 비중을 바꿀 근거가 없습니다.";
+  const low = sized.filter((r) => r.size!.w < 0.8).sort((a, b) => a.size!.w - b.size!.w);
+  if (!rule.length && !sized.length) return { big: "판단을 받지 못했습니다", small: "잠시 뒤 새로 고침을 눌러 주세요." };
+  const big = low.length ? `평소보다 많이 흔들리는 ${low.length}종은 계약 수를 줄일 때` : "변동성은 평소 수준, 계약 수는 그대로";
+  const small = [
+    low.length ? `가장 크게 줄이는 곳은 ${low.slice(0, 3).map((r) => `${tinyName(r.label)}(×${r.size!.w.toFixed(2)})`).join(", ")}입니다.` : "",
+    hot.length ? `주가지수 스윙은 추세가 과열인 ${names(hot)} 비중을 더 줄이는 쪽입니다.` : good.length ? `주가지수 스윙에서 추종에 유리한 쪽은 ${names(good)}입니다.` : "",
+  ].filter(Boolean).join(" ") || "비중을 바꿀 근거가 없습니다.";
   return { big, small };
 }
 
@@ -198,7 +200,8 @@ export default function Today() {
     (filter === "전체" || (filter === "규칙" ? r.rule && r.side !== null : filter === "과열" ? r.side === -1 : filter === "유리" ? r.side === 1 : r.side !== null && r.since <= 5 && r.prev !== null));
   const sectors = SECTOR_ORDER.map((s) => ({ s, rows: byMarket(rows.filter((r) => r.sector === s && !r.twin)).filter((g) => g.some(show)) })).filter((g) => g.rows.length);
   const errors: OverviewError[] = data?.errors ?? [];
-  const h = headline(rule);
+  const sized = onePerIndex(rows.filter((r) => !r.twin && r.size));
+  const h = headline(rule, sized);
   const days = rows.filter((r) => r.day !== null && r.day !== undefined);
 
   return (
@@ -216,9 +219,12 @@ export default function Today() {
       {error && <p role="alert" className="panel border-hot-line bg-hot-soft p-3 text-sm text-hot">현황을 받지 못했습니다: {error}. 잠시 뒤 새로 고침을 눌러 주세요.</p>}
       {!data ? (error ? null : <Loading />) : (
         <>
+          <SizePanel rows={sized} dayUs={data.dayUs} us3={data.us3} />
+
           <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
             <section className="panel flex flex-col p-4 sm:p-5" aria-labelledby="map">
-              <h2 id="map" className="mb-3 text-base font-semibold">주가지수 국면 지도</h2>
+              <h2 id="map" className="text-base font-semibold">주가지수 국면 지도 <span className="font-normal text-ink-2">· 스윙 보조 판단</span></h2>
+              <p className="mb-3 mt-0.5 text-[13px] text-ink-2">변동성 비중을 정한 뒤, 추세 추종 비중을 조금 더하거나 뺄 때 봅니다. 효과는 변동성 비중보다 작고 주가지수 스윙에서만 확인됐습니다.</p>
               <RegimeMap rows={rule} />
               <div className="mt-4 border-t pt-3 text-sm">
                 <span className="font-semibold">데이 참고</span>{" "}
@@ -238,8 +244,6 @@ export default function Today() {
             <Changes rows={rows} />
           </div>
 
-          <SizePanel rows={onePerIndex(rows.filter((r) => !r.twin))} dayUs={data.dayUs} us3={data.us3} />
-
           <Balance rows={rows} usable={data.usable} dir={dir} setDir={setDir} />
 
           <section className="space-y-3 pt-2" aria-labelledby="all">
@@ -254,7 +258,7 @@ export default function Today() {
             </div>
             <div className="panel overflow-hidden">
               <div className={`hidden bg-raised px-4 py-2 text-xs text-ink-2 ${GRID}`}>
-                <span>종목 · 기준일</span><span>90거래일 추이와 판단</span><span>스윙</span><span>잔고 반영</span><span>데이 참고</span><span>지표 위치(0~100)</span><span className="text-right">20일</span>
+                <span>종목 · 기준일</span><span>90거래일 추이와 판단</span><span>스윙 · 변동성 비중</span><span>잔고 반영</span><span>데이 참고</span><span>지표 위치(0~100)</span><span className="text-right">20일</span>
               </div>
               {sectors.map(({ s, rows: xs }, i) => (
                 <section key={s} aria-label={s}>
@@ -274,11 +278,11 @@ export default function Today() {
           <details className="panel p-4 text-sm">
             <summary className="font-semibold">읽는 법</summary>
             <ul className="mt-2 max-w-[80ch] list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-ink-2">
-              <li><b className="text-ink">채운 색은 규칙, 점선은 참고</b>입니다. 처음 보는 시기에서도 비중 조절이 나았던 것은 주가지수 스윙뿐입니다.</li>
+              <li><b className="text-ink">변동성 비중</b>은 지금 변동성이 지난 1년의 보통보다 크면 1보다 작아집니다. 계약 수에 곱해 쓰는 값이고, 검증에서 낙폭이 줄어든 섹터(주가지수·금속·코인, 농산은 줄일 때만)에만 나옵니다. 이미 변동성에 맞춰 계약 수를 정하고 있다면 다시 곱하지 마세요. 그때는 스윙 국면의 비중만 곱하면 됩니다.</li>
+              <li><b className="text-ink">채운 색은 규칙, 점선은 참고</b>입니다. 국면 판단 가운데 처음 보는 시기에서도 비중 조절이 나았던 것은 주가지수 스윙뿐입니다.</li>
               <li><b className="text-ink">주가지수 과열</b>은 ADX가 최근 250거래일의 상위 1/3이라는 뜻입니다. ADX가 가운데면 효율비로 가릅니다. 추세가 이미 강할 때 그 뒤 20일의 추세 추종 손익이 낮았습니다. 검증에 쓴 크기는 과열 0.5배, 유리 1.5배이고, 개선 폭이 작아 이보다 크게 바꿀 근거는 없습니다.</li>
               <li><b className="text-ink">잔고 반영</b>은 일봉으로 흉내 낸 5일 채널 돌파 손익 곡선이 기준입니다. 효과가 작고, 실제 시스템의 곡선과 다를 수 있습니다.</li>
               <li><b className="text-ink">주가지수 선물은 지수로 판단</b>합니다. 실제 매매는 월물을 갈아타므로 교체 때의 가격 차이는 손익이 아닙니다. 그래서 화면의 종가는 증권사 화면의 선물 가격과 다릅니다. 주문 가격은 선물 호가로 보세요. 코스피200과 미니코스피200은 같은 지수로 판단해 한 줄로 묶었습니다. 국내 데이 참고만 하루 안의 움직임이라 선물로 봅니다. 주가지수가 아닌 선물은 원래 크기의 연결선물로 보고(원유·금·구리·은을 마이크로로 매매해도 같음), 20일 등락률에 만기 교체 때의 가격 차이(보통 1~2%p)가 섞일 수 있습니다. 국면 판단은 큰 교체 차이를 빼고 계산합니다.</li>
-              <li><b className="text-ink">변동성 비중</b>은 지금 변동성이 지난 1년의 보통보다 크면 1보다 작아집니다. 계약 수에 곱해 쓰는 값이고, 검증에서 낙폭이 줄어든 섹터(주가지수·금속·코인, 농산은 줄일 때만)에만 나옵니다. 이미 변동성에 맞춰 계약 수를 정하고 있다면 다시 곱하지 마세요. 그때는 스윙 국면의 비중만 곱하면 됩니다.</li>
               <li><b className="text-ink">데이 참고</b>의 미국 선물은 나스닥100 지수(정규장)로 봅니다.</li>
               <li>장이 끝난 날의 봉만 씁니다. 국면은 몇 주 안에 자주 바뀌고 효과는 20일쯤 이어지니, 1주일에 한 번쯤 보면 됩니다. 과거 통계이며 매매 권유가 아닙니다.</li>
             </ul>

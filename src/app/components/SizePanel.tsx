@@ -37,7 +37,7 @@ export default function SizePanel({ rows, dayUs, us3 }: { rows: OverviewRow[]; d
   const low = xs.filter((r) => r.size!.w < 0.8).sort((a, b) => a.size!.w - b.size!.w);
   return (
     <section className="panel p-4 sm:p-5" aria-labelledby="size">
-      <h2 id="size" className="text-base font-semibold">이번 주 변동성 비중</h2>
+      <h2 id="size" className="text-base font-semibold">이번 주 변동성 비중 <span className="font-normal text-ink-2">· 먼저 볼 것</span></h2>
       <p className="mt-0.5 max-w-[90ch] text-[13px] text-ink-2">
         {low.length ? `${xs.length}종 가운데 ${low.length}종이 평소보다 20% 넘게 줄일 만큼 흔들립니다. 가장 크게 줄이는 곳은 ${nameOf(low[0])}(×${low[0].size!.w.toFixed(2)})입니다.` : "평소보다 크게 줄일 만큼 흔들리는 종목이 없습니다."} 계약 수에 곱해 쓰고, 매주 마지막 거래일에 바뀝니다.
       </p>
@@ -53,7 +53,7 @@ export default function SizePanel({ rows, dayUs, us3 }: { rows: OverviewRow[]; d
       </div>
       {calm.length > 0 && <p className="mt-3 text-[13px] text-ink-2">{calm.map((x) => x.s).join("·")}은 모두 평소와 비슷합니다.</p>}
       <p className="mt-4 border-t pt-3 text-[13px] leading-relaxed text-ink-2">
-        <b className="text-ink">이미 ATR로 계약 수를 정하고 있다면 다시 곱하지 마세요.</b> 같은 일을 두 번 하게 됩니다.
+        <b className="text-ink">이미 ATR로 계약 수를 정하고 있다면 다시 곱하지 마세요.</b> 같은 일을 두 번 하게 됩니다. 그때는 아래 국면 지도만 보면 됩니다.
         {us3 && ` S&P500·나스닥100·다우를 함께 하면 실제로는 ${us3.eff.toFixed(1)}종목에 나눈 정도라, 셋을 더한 위험을 따로 봐야 합니다.`}{" "}
         <Link href="/backtest#sizing" className="link">검증 결과</Link>
       </p>
