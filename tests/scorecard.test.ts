@@ -32,8 +32,10 @@ test("weekly volatility size matches the analysis code", () => {
   fx.weekly.forEach((x: number | null, i: number) => (x === null ? assert.equal(w[i], null) : assert.ok(Math.abs(w[i]! - x) < 1e-9, `${i} ${w[i]} ${x}`)));
   const day = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay(), last = (n: number) => fx.bars.findLastIndex((b: { date: string }) => day(b.date) === n);
   const wed = fx.bars.slice(0, last(3) + 1), fri = fx.bars.slice(0, last(5) + 1);
-  assert.equal(volSize(wed)!.w, weeklySizes(wed).at(-1)); // 주중에는 지난주 값
-  assert.equal(volSize(fri)!.asOf, fri.at(-1).date); // 금요일이 끝나면 바로 새 값
+  assert.equal(volSize(wed, wed.at(-1).date)!.w, weeklySizes(wed).at(-1)); // 주중에는 지난주 값
+  assert.equal(volSize(fri, fri.at(-1).date)!.asOf, fri.at(-1).date); // 금요일이 끝나면 바로 새 값
+  const monday = new Date(Date.parse(`${fri.at(-1).date}T00:00:00Z`) + 3 * 86400_000).toISOString().slice(0, 10);
+  assert.equal(volSize(wed, monday)!.asOf, wed.at(-1).date); // 금요일이 휴장이어도 새 주가 되면 지난주 마지막 날 값
 });
 test("size is shown only where it passed, and capped where only reducing passed", () => {
   const s = { w: 1.4, asOf: "2026-12-18" };

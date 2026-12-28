@@ -25,14 +25,17 @@ export function weeklySizes(b: Bar[]): (number | null)[] {
     return cur;
   });
 }
-export function volSize(b: Bar[]): VolSize | null {
+const kstToday = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+export function volSize(b: Bar[], today = kstToday()): VolSize | null {
   const vol = volOf(b);
   // 마지막 봉이 금요일(주말에도 거래하면 일요일)이면 다음 주 봉을 기다리지 않고 그 주가 끝난 것으로 봅니다.
   const day = (x: Bar) => new Date(`${x.date}T00:00:00Z`).getUTCDay();
   const end = b.slice(-10).some((x) => day(x) === 6) ? 0 : 5;
+  // 금요일이 휴장인 주(성탄절 등)는 달력이 다음 주로 넘어가면 끝난 것으로 봅니다.
+  const over = b.length > 0 && (day(b[b.length - 1]) === end || weekOf(today) > weekOf(b[b.length - 1].date));
   let cur: VolSize | null = null;
   for (let i = b.length - 1; i >= 249; i--) {
-    if (i === b.length - 1 ? day(b[i]) !== end : weekOf(b[i + 1].date) === weekOf(b[i].date)) continue;
+    if (i === b.length - 1 ? !over : weekOf(b[i + 1].date) === weekOf(b[i].date)) continue;
     const w = sizeAt(vol, i);
     if (cur) return { ...cur, prev: w };
     if (w !== null) cur = { w, asOf: b[i].date, prev: null };
