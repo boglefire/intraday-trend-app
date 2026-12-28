@@ -3,7 +3,7 @@
 // - atr(이미 ATR·손절폭으로 계약 수를 정함): 변동성은 이미 반영돼 있으므로 주가지수 스윙의 국면 비중만(과열 0.5, 유리 1.5).
 import type { OverviewRow, Side } from "./overview";
 import type { VolSize } from "./volsize";
-import { byMarket, futureName, tinyName } from "./labels";
+import { byMarket, futureName, market } from "./labels";
 
 export type Mode = "fixed" | "atr";
 export const isMode = (v: unknown): v is Mode => v === "fixed" || v === "atr";
@@ -11,6 +11,7 @@ export type Act = "cut" | "add" | "keep";
 export type PlanItem = {
   key: string;
   row: OverviewRow;
+  code: string; // 매매하는 종목 코드. 없으면 빈 글자
   name: string;
   futures: { id: string; name: string }[]; // 계약 수를 넣는 칸(코스피200과 미니처럼 여럿일 수 있음)
   coin: boolean;
@@ -31,14 +32,14 @@ export function buildPlan(rows: OverviewRow[], dayUs: VolSize | null, mode: Mode
     const mult = mode === "fixed" ? r.size?.w ?? null : r.rule && r.side !== null ? REGIME_MULT[String(r.side)] : null;
     if (mult === null) continue;
     out.push({
-      key: r.id, row: r, name: r.judge ? r.judge.replace(/ 지수$/, "") : tinyName(r.label), coin: r.group === "코인",
+      key: r.id, row: r, ...market(r), coin: r.group === "코인",
       futures: g.map((x) => ({ id: x.id, name: x.trade ?? (x.judge ? futureName(x.label) : "") })),
       mult, prev: mode === "fixed" ? r.size!.prev ?? null : null, act: actOf(mult), day: false, cutOnly: r.sector === "농산", byRegime: mode === "atr",
     });
   }
   const ndx = rows.find((r) => r.id === "MNQ") ?? rows.find((r) => r.id === "IDX-NDX");
   if (mode === "fixed" && dayUs && ndx)
-    out.push({ key: "NDX-DAY", row: ndx, name: "나스닥100 데이", futures: [{ id: "MNQ-DAY", name: "MNQ" }], coin: false, mult: dayUs.w, prev: dayUs.prev ?? null, act: actOf(dayUs.w), day: true, cutOnly: true, byRegime: false });
+    out.push({ key: "NDX-DAY", row: ndx, code: "MNQ 데이", name: "나스닥100 데이", futures: [{ id: "MNQ-DAY", name: "MNQ" }], coin: false, mult: dayUs.w, prev: dayUs.prev ?? null, act: actOf(dayUs.w), day: true, cutOnly: true, byRegime: false });
   // 계좌(국내 선물 → 해외 선물 → 코인)끼리 모으고, 그 안에서는 많이 줄이는 것부터
   const acct = (p: PlanItem) => (p.row.group === "국내 선물" ? 0 : p.coin ? 2 : 1);
   return out.sort((a, b) => acct(a) - acct(b) || a.mult - b.mult);

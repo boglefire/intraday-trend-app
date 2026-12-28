@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { OverviewRow } from "@/lib/overview";
-import { tinyName } from "@/lib/labels";
+import { codeOf, market } from "@/lib/labels";
 
 const LANE = 38;
 export function placeLanes(items: { x: number; w: number; zone?: number }[], width: number): { left: number; lane: number }[] {
@@ -35,7 +35,7 @@ export default function RegimeMap({ rows }: { rows: OverviewRow[] }) {
     .map((r) => ({ r, x: r.pct.find((p) => p.key === "adx")?.r ?? null }))
     .filter((i): i is { r: OverviewRow; x: number } => i.x !== null && i.r.side !== null)
     .sort((a, b) => b.r.side! - a.r.side! || a.x - b.x);
-  const names = items.map((i) => tinyName(i.r.label));
+  const names = items.map((i) => codeOf(i.r));
   const spots = placeLanes(items.map((i, k) => ({ x: i.x, zone: 1 - i.r.side!, w: 34 + [...names[k]].reduce((s, c) => s + (c.charCodeAt(0) > 255 ? 14 : 8.5), 0) })), width);
   const lanes = Math.max(1, ...spots.map((s) => s.lane + 1));
   const zones = [
@@ -50,7 +50,7 @@ export default function RegimeMap({ rows }: { rows: OverviewRow[] }) {
           {zones.map((z) => <div key={z.t} className={`px-2.5 pt-2 text-[13px] font-semibold ${z.c}`}>{z.t}</div>)}
         </div>
         {width > 0 && items.map(({ r, x }, k) => (
-          <Link key={r.id} href={`/chart?asset=${encodeURIComponent(r.id)}`} title={`ADX가 최근 250거래일 가운데 ${Math.round(x * 100)}% 자리, ${r.since}일째 이 국면`}
+          <Link key={r.id} href={`/chart?asset=${encodeURIComponent(r.id)}`} title={`${market(r).name}: ADX가 최근 250거래일 가운데 ${Math.round(x * 100)}% 자리, ${r.since}일째 이 국면`}
             className="absolute flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md border bg-surface pl-1.5 pr-2 text-[13px] font-medium hover:border-accent"
             style={{ left: spots[k].left, top: 42 + spots[k].lane * LANE }}>
             <span className={`h-2 w-2 rounded-full ${r.side === 1 ? "bg-good" : r.side === -1 ? "bg-hot" : "bg-ink-2"}`} />

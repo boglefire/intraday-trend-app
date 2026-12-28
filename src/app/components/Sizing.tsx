@@ -27,7 +27,7 @@ function Row({ p, base, setBase, edit, own }: { p: PlanItem; base: Record<string
   return (
     <li className="relative border-t first:border-t-0 hover:bg-raised">
       <div className="flex min-h-11 items-center gap-3 px-4 py-1.5 sm:px-5">
-        <Link href={href(p)} title={whyOf(p)} className="min-w-0 flex-1 font-medium after:absolute after:inset-0">{p.name}</Link>
+        <Link href={href(p)} title={`${p.name}: ${whyOf(p)}`} className="min-w-0 flex-1 font-medium after:absolute after:inset-0">{p.code || p.name}</Link>
         <span className="flex shrink-0 flex-col items-end sm:flex-row sm:items-center sm:gap-3">
         {p.act !== "keep" && <span className={`w-[5.75rem] shrink-0 whitespace-nowrap text-right text-sm font-semibold tabular-nums ${TONE[p.act]}`}>{adjustText(p.mult)}</span>}
         {!edit && (own ? mine.length > 0 : p.act !== "keep") && (
@@ -103,7 +103,7 @@ export default function Sizing({ plan, mode, setMode, base, setBase, mineOnly, s
         <div className="grid min-w-0 gap-4">{group("늘려도 됨", "add", add)}{group("평소대로", "keep", keep)}{at === "right" && children}</div>
       </div>
       {at === "below" && <div className="mt-4">{children}</div>}
-      {tiny.length > 0 && <p className="mt-3 text-sm text-hot"><b>{tiny.map((p) => p.name).join(", ")}</b>: 1계약보다 적게 줄일 수 없습니다. 1계약을 그대로 두면 흔들리는 금액이 평소의 {tiny.map((p) => `${(1 / p.mult).toFixed(1)}배`).join(", ")}입니다.</p>}
+      {tiny.length > 0 && <p className="mt-3 text-sm text-hot"><b>{tiny.map((p) => p.code || p.name).join(", ")}</b>: 1계약보다 적게 줄일 수 없습니다. 1계약을 그대로 두면 흔들리는 금액이 평소의 {tiny.map((p) => `${(1 / p.mult).toFixed(1)}배`).join(", ")}입니다.</p>}
       {usBoth && us3 && <p className="mt-3 text-sm text-hot">S&amp;P500, 나스닥100, 다우는 거의 함께 움직입니다. 셋을 같은 위험으로 하면 실제로는 {us3.eff.toFixed(1)}종목에 나눈 정도입니다.</p>}
       <p className="mt-3 text-[13px] text-ink-2">
         {mode === "fixed" ? `${asOf ? `${Number(asOf.slice(5, 7))}월 ${Number(asOf.slice(8))}일 종가 기준이고 ` : ""}매주 한 번 바뀝니다.` : "꼭 따라야 하는 조절은 아닙니다. 과거에 수익 대비 흔들림은 나아졌지만 최대 낙폭은 줄지 않았습니다."}

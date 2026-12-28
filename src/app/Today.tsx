@@ -6,7 +6,7 @@ import { useOverview, useStored } from "@/lib/clientData";
 import type { OverviewError, OverviewRow } from "@/lib/overview";
 import type { Dir } from "@/lib/scaleup";
 import { ACCOUNTS, readAccount } from "@/lib/accounts";
-import { FROM_FUTURE, KEY_LABEL, SECTOR_ORDER, byMarket, futureName, pctText, shortName, tinyName, toneOf } from "@/lib/labels";
+import { FROM_FUTURE, KEY_LABEL, SECTOR_ORDER, byMarket, futureName, pctText, shortName, codeOf, market, toneOf } from "@/lib/labels";
 import { type Mode, buildPlan, headline, isContracts, isMine, isMode } from "@/lib/plan";
 import MiniRegime from "./components/MiniRegime";
 import RegimeMap from "./components/RegimeMap";
@@ -32,7 +32,7 @@ function Regime({ rows, mode }: { rows: OverviewRow[]; mode: Mode }) {
       <h2 id="map" className="text-lg font-semibold">주가지수 추세 국면</h2>
       <p className="mb-3 mt-1 text-sm text-ink-2">추세를 따라가는 스윙이 앞으로 20일쯤 유리한지 봅니다. {mode === "fixed" ? "계약 수 조절보다 덜 믿을 만하니 참고만 하세요." : "위의 계약 수는 이 국면으로 정했습니다."}</p>
       <RegimeMap rows={rows} />
-      {moved.length > 0 && <p className="mt-3 text-sm"><span className="text-ink-2">최근 5거래일에 바뀐 종목: </span>{moved.map((r) => `${tinyName(r.label)}(${SIDE_WORD[String(r.prev)]}에서 ${SIDE_WORD[String(r.side)]})`).join(", ")}</p>}
+      {moved.length > 0 && <p className="mt-3 text-sm"><span className="text-ink-2">최근 5거래일에 바뀐 종목: </span>{moved.map((r) => `${codeOf(r)}(${SIDE_WORD[String(r.prev)]}에서 ${SIDE_WORD[String(r.side)]})`).join(", ")}</p>}
     </section>
   );
 }
@@ -61,7 +61,7 @@ function Balance({ rows, usable, dir, setDir }: { rows: OverviewRow[]; usable: {
           {([["더해도 됨", good, "text-good"], ["미루기", bad, "text-hot"]] as const).map(([t, xs, c]) => xs.length > 0 && (
             <div key={t}>
               <h3 className={`text-sm font-semibold ${c}`}>{t} <span className="tabular-nums">{xs.length}</span></h3>
-              <p className="mt-1 text-sm leading-7">{xs.map((r, i) => <span key={r.id}>{i > 0 && ", "}<Link href={chartHref(r.id)} className="inline-block hover:text-accent hover:underline">{tinyName(r.label)}</Link></span>)}</p>
+              <p className="mt-1 text-sm leading-7">{xs.map((r, i) => <span key={r.id}>{i > 0 && ", "}<Link href={chartHref(r.id)} className="inline-block hover:text-accent hover:underline" title={market(r).name}>{codeOf(r)}</Link></span>)}</p>
             </div>
           ))}
         </div>
@@ -81,7 +81,7 @@ function Balance({ rows, usable, dir, setDir }: { rows: OverviewRow[]; usable: {
               <legend className="mb-1 font-semibold">{a}</legend>
               {tradable.filter((r) => r.group === a).map((r) => (
                 <label key={r.id} className="flex items-center justify-between gap-2 py-0.5">
-                  <span className="truncate">{r.trade ? `${r.trade} ${tinyName(r.label)}` : shortName(r.label)}</span>
+                  <span className="truncate">{codeOf(r)}</span>
                   <input type="number" min={0} step="any" inputMode="decimal" placeholder="0" value={weights[r.id] ?? ""} className="field w-20 text-right tabular-nums"
                     onChange={(e) => { const v = parseFloat(e.target.value); const n = { ...weights }; if (v > 0) n[r.id] = v; else delete n[r.id]; setWeights(n); }} />
                 </label>
@@ -108,9 +108,8 @@ function Row({ g, dir, ndx }: { g: OverviewRow[]; dir: Dir; ndx: number | null |
     <li className={`relative border-t px-4 py-3 hover:bg-raised ${GRID}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link href={chartHref(r.id)} className="text-sm font-semibold after:absolute after:inset-0">{r.judge ?? shortName(r.label)}</Link>
-          <div className="text-xs tabular-nums text-ink-2">{r.date.slice(5).replace("-", "/")} 종가 {r.close.toLocaleString("ko-KR", { maximumSignificantDigits: 7 })}</div>
-          {(r.judge || r.trade) && <div className="text-xs text-ink-2">매매 종목 <span className="font-medium text-ink">{r.trade ?? g.map((x) => futureName(x.label)).join(", ")}</span></div>}
+          <Link href={chartHref(r.id)} className="text-sm font-semibold after:absolute after:inset-0">{market(r).code || shortName(r.label)}</Link>
+          <div className="text-xs tabular-nums text-ink-2">{r.date.slice(5).replace("-", "/")} {r.judge ? `${r.judge} ` : r.trade ? `${futureName(r.label)} 선물 ` : ""}{r.close.toLocaleString("ko-KR", { maximumSignificantDigits: 7 })}</div>
         </div>
         <span className={`shrink-0 whitespace-nowrap text-sm tabular-nums lg:hidden ${toneOf(r.chg20)}`}>{pctText(r.chg20)}<span className="ml-1 text-xs text-ink-2">20일</span></span>
       </div>

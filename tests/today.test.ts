@@ -18,6 +18,7 @@ test("fixed contracts: one multiplier per market from volatility only", () => {
   assert.deepEqual(p.map((x) => [x.name, x.mult, x.act]), [["코스피200", 0.95, "keep"], ["S&P500", 0.62, "cut"], ["금", 1.3, "add"]]);
   assert.deepEqual(p[0].futures.map((f) => f.name), ["코스피200 선물", "미니코스피200 선물"]);
   assert.equal(p[2].futures[0].name, "MGC");
+  assert.deepEqual(p.map((x) => x.code), ["", "MES", "MGC"]); // 원래 크기 자료(GC)로 봐도 매매하는 코드로 적음
   assert.equal(whyOf(p[1]), "평소의 1.6배로 흔들립니다. 지난주: 30% 줄이기.");
 });
 
