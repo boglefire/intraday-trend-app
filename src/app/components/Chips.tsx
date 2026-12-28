@@ -1,20 +1,21 @@
 // 판단을 글자와 색으로 보여 주는 작은 표시. '규칙'은 색으로 채우고, '참고'는 점선 테두리만 둡니다.
 import type { BalanceView, Side } from "@/lib/overview";
+import { actOf, adjustText } from "@/lib/plan";
 
 export const SIDE_WORD: Record<string, string> = { "1": "유리", "-1": "과열", "0": "보통" };
 
 export function SwingChip({ side, rule, wait }: { side: Side | null; rule: boolean; wait?: boolean }) {
   if (side === null) return <span className="text-[13px] text-ink-2">{wait ? "자료 모으는 중" : "국면 지표 없음"}</span>;
-  if (!rule) return <span className="chip chip-ref">참고 · {SIDE_WORD[String(side)]}</span>;
-  return <span className={`chip ${side === 1 ? "chip-good" : side === -1 ? "chip-hot" : "chip-mid"}`}>{side === 1 ? "추종 유리" : side === -1 ? "과열 · 줄이기" : "보통"}</span>;
+  if (!rule) return <span className="chip chip-ref">{SIDE_WORD[String(side)]}, 참고만</span>;
+  return <span className={`chip ${side === 1 ? "chip-good" : side === -1 ? "chip-hot" : "chip-mid"}`}>{SIDE_WORD[String(side)]}</span>;
 }
 
-export const balanceWord = (score: number) => (score > 0 ? "늘리기 좋음" : score < 0 ? "늘리기 미룸" : "보통");
+export const balanceWord = (score: number) => (score > 0 ? "더해도 됨" : score < 0 ? "미루기" : "보통");
 export function BalanceChip({ b }: { b: BalanceView | null | undefined }) {
   if (!b?.lines.length) return <span className="text-[13px] text-ink-2">근거 없음</span>;
   const tip = b.lines.map((l) => `${l.label}: ${l.ter === null ? "자료 부족" : ["하위 1/3", "가운데", "상위 1/3"][l.ter]}${l.dir > 0 ? " → 좋았던 쪽" : l.dir < 0 ? " → 덜 좋았던 쪽" : ""}`).join("\n");
   const w = balanceWord(b.score);
-  if (!b.usable) return <span className="chip chip-ref" title={tip}>참고 · {w}</span>;
+  if (!b.usable) return <span className="chip chip-ref" title={tip}>{w}, 참고만</span>;
   return <span className={`chip ${b.score > 0 ? "chip-good" : b.score < 0 ? "chip-hot" : "chip-mid"}`} title={tip}>{w}</span>;
 }
 
@@ -25,7 +26,7 @@ export function DayText({ v }: { v: number | null | undefined }) {
 
 export function SizeText({ size }: { size: { w: number; asOf: string } | null }) {
   if (!size) return null;
-  return <span className="text-xs tabular-nums text-ink-2" title={`변동성에 맞춘 비중: 지난 1년 변동성의 가운데 값 ÷ 지금 변동성 (${size.asOf} 기준, 매주 바꿈)`}>변동성 비중 <b className="font-semibold text-ink">×{size.w.toFixed(2)}</b></span>;
+  return <span className="whitespace-nowrap text-[13px] tabular-nums" title={`지난 1년의 보통 변동성 ÷ 지금 변동성 = ${size.w.toFixed(2)} (${size.asOf} 기준, 매주 바뀜)`}><span className="text-ink-2">계약 수 </span><span className={actOf(size.w) === "cut" ? "font-semibold text-hot" : actOf(size.w) === "add" ? "font-semibold text-good" : ""}>{adjustText(size.w)}</span></span>;
 }
 
 // 백분위 눈금: 1/3·2/3 경계와 오늘 위치

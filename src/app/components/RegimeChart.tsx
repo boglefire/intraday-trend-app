@@ -192,7 +192,7 @@ export default function RegimeChart({ data, range, bars, onVisible }: {
             <span className={k.strong ? "font-semibold" : "text-ink-2"}>{k.label}</span> {data.v[k.key]?.[i] ?? "–"} <span className="text-ink-2">{TER(data.r[k.key]?.[i])}</span>
           </span>
         ))}
-        {data.w[i] != null && <span className="inline-flex items-center gap-1.5"><span className="inline-block w-3.5" style={{ borderTop: "2px solid var(--k-volRatio)" }} /><span className="text-ink-2">변동성 비중</span> ×{data.w[i]!.toFixed(2)}</span>}
+        {data.w[i] != null && <span className="inline-flex items-center gap-1.5"><span className="inline-block w-3.5" style={{ borderTop: "2px solid var(--k-volRatio)" }} /><span className="text-ink-2">계약 수 배수</span> ×{data.w[i]!.toFixed(2)}</span>}
         {data.td[i] ? <span className={data.td[i]! > 0 ? "text-up" : "text-down"}>{data.td[i]! > 0 ? "▲ 상승 추세일" : "▼ 하락 추세일"}</span> : null}
         {long && <span className="text-ink-2">로그 눈금{data.keys.some((k) => k.strong) && data.keys.length > 1 ? ", 규칙 지표만 표시" : ""}</span>}
         <span className="ml-auto flex gap-1">

@@ -36,29 +36,29 @@ export default function RegimeMap({ rows }: { rows: OverviewRow[] }) {
     .filter((i): i is { r: OverviewRow; x: number } => i.x !== null && i.r.side !== null)
     .sort((a, b) => b.r.side! - a.r.side! || a.x - b.x);
   const names = items.map((i) => tinyName(i.r.label));
-  const spots = placeLanes(items.map((i, k) => ({ x: i.x, zone: 1 - i.r.side!, w: (width >= 560 ? 56 : 34) + [...names[k]].reduce((s, c) => s + (c.charCodeAt(0) > 255 ? 14 : 8.5), 0) })), width);
+  const spots = placeLanes(items.map((i, k) => ({ x: i.x, zone: 1 - i.r.side!, w: 34 + [...names[k]].reduce((s, c) => s + (c.charCodeAt(0) > 255 ? 14 : 8.5), 0) })), width);
   const lanes = Math.max(1, ...spots.map((s) => s.lane + 1));
   const zones = [
-    { t: "추종 유리", c: "bg-good-soft text-good", more: "" },
-    { t: "보통", c: "bg-raised text-ink-2", more: "" },
-    { t: "과열", c: "bg-hot-soft text-hot", more: " · 비중 줄이기" },
+    { t: "유리", c: "bg-good-soft text-good" },
+    { t: "보통", c: "bg-raised text-ink-2" },
+    { t: "과열", c: "bg-hot-soft text-hot" },
   ];
   return (
     <div className="flex flex-1 flex-col">
       <div ref={box} className="relative flex-1" style={{ minHeight: lanes * LANE + 56 }}>
         <div className="absolute inset-0 grid grid-cols-3 gap-0.5 overflow-hidden rounded-lg">
-          {zones.map((z) => <div key={z.t} className={`px-2.5 pt-2 text-[13px] font-semibold ${z.c}`}>{z.t}{width >= 560 && z.more}</div>)}
+          {zones.map((z) => <div key={z.t} className={`px-2.5 pt-2 text-[13px] font-semibold ${z.c}`}>{z.t}</div>)}
         </div>
         {width > 0 && items.map(({ r, x }, k) => (
-          <Link key={r.id} href={`/chart?asset=${encodeURIComponent(r.id)}`} title={`${r.label} · ADX 백분위 ${Math.round(x * 100)}`}
-            className="absolute flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md border bg-surface pl-1.5 pr-2 text-[13px] font-semibold shadow-sm transition-transform hover:-translate-y-px"
+          <Link key={r.id} href={`/chart?asset=${encodeURIComponent(r.id)}`} title={`ADX가 최근 250거래일 가운데 ${Math.round(x * 100)}% 자리, ${r.since}일째 이 국면`}
+            className="absolute flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md border bg-surface pl-1.5 pr-2 text-[13px] font-medium hover:border-accent"
             style={{ left: spots[k].left, top: 42 + spots[k].lane * LANE }}>
             <span className={`h-2 w-2 rounded-full ${r.side === 1 ? "bg-good" : r.side === -1 ? "bg-hot" : "bg-ink-2"}`} />
-            {names[k]}{width >= 560 && <span className="text-xs font-normal tabular-nums text-ink-2">{Math.round(x * 100)}</span>}
+            {names[k]}
           </Link>
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-xs text-ink-2"><span>추세가 약함</span><span className={width >= 560 ? "" : "hidden"}>숫자는 ADX 위치(0~100), 가운데면 효율비로 가름</span><span>추세가 강함</span></div>
+      <div className="mt-1 flex justify-between text-xs text-ink-2"><span>추세가 약함</span><span>추세가 강함</span></div>
     </div>
   );
 }

@@ -28,7 +28,7 @@ export default function Sizing() {
             <tbody>
               {groups.map(({ kind, group, mode, r }) => (
                 <tr key={kind + group} className={`border-t ${mode ? "" : "text-ink-2"}`}>
-                  <th scope="row" className="whitespace-nowrap !bg-transparent text-left !text-ink">{kind} · {group}</th>
+                  <th scope="row" className="whitespace-nowrap !bg-transparent text-left !text-ink">{group} {kind}</th>
                   <td className="p-2">{mode ? <span className="chip chip-good">{mode === "주마다" ? "매주 늘리고 줄이기" : "줄이기만"}</span> : "탈락"}</td>
                   <td className="whitespace-nowrap p-2 text-center tabular-nums">{f2(r.dd0)} → {f2(r.dd)}</td><td className="whitespace-nowrap p-2 text-center tabular-nums">{f2(r.worst0)} → {f2(r.worst)}</td>
                   <td className="whitespace-nowrap p-2 text-center tabular-nums">{f2(r.sharpe0)} → {f2(r.sharpe)}</td><td className="p-2 text-center tabular-nums">{r.periods}/4</td><td className="p-2 text-center tabular-nums">{pc(r.symBetter)}</td>

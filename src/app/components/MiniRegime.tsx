@@ -14,7 +14,7 @@ export default function MiniRegime({ spark, ribbon, rule, width = 150, height = 
     else bands.push({ a: i, b: i, s });
   });
   return (
-    <svg viewBox="0 0 100 40" preserveAspectRatio="none" width={width} height={height} className="block max-w-full rounded" aria-hidden>
+    <svg viewBox="0 0 100 40" preserveAspectRatio="none" width={width} height={height} className="block w-full rounded lg:w-auto lg:max-w-full" aria-hidden>
       <rect width="100" height="40" fill="var(--raised)" />
       {bands.map((b) => (
         <rect key={b.a} x={Math.max(0, x(b.a - 0.5))} width={Math.min(100, x(b.b + 0.5)) - Math.max(0, x(b.a - 0.5))} height="40" fill={b.s === 1 ? "var(--good-line)" : "var(--hot-line)"} opacity={rule ? 0.6 : 0.28} />

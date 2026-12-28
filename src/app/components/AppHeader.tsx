@@ -43,7 +43,7 @@ export default function AppHeader() {
             const on = path === t.href;
             return (
               <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined}
-                className={`relative flex items-center px-3 text-sm ${on ? "font-semibold text-ink after:absolute after:inset-x-2 after:bottom-0 after:border-b-[3px] after:border-accent" : "text-ink-2 hover:text-ink"}`}>
+                className={`relative flex items-center px-3 text-sm font-medium ${on ? "text-ink after:absolute after:inset-x-2 after:bottom-0 after:border-b-[3px] after:border-accent" : "text-ink-2 hover:text-ink"}`}>
                 {t.label}
               </Link>
             );

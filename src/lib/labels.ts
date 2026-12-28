@@ -8,7 +8,7 @@ export const keyColor = (k: RegimeKey) => `var(--k-${k})`;
 // 업비트 코인은 Binance의 같은 코인과 구별되게 거래소를 남깁니다.
 export const shortName = (label: string) => label.split(" (")[0] + (label.includes("(업비트") ? " (업비트)" : "");
 // 화면 폭이 좁은 곳: "MES 마이크로 S&P500" → "S&P500"
-export const tinyName = (label: string) => shortName(label).replace(/^[A-Z0-9]{2,4} /, "").replace(/^(마이크로|미니) /, "");
+export const tinyName = (label: string) => shortName(label).replace(/^[A-Z0-9]{2,4} /, "").replace(/^(마이크로|미니) /, "").replace(/(?<=항셍|가권) 지수$/, "");
 // 매매하는 선물의 짧은 이름: "MNQ 마이크로 나스닥100" → "MNQ", "미니코스피200" → "미니코스피200 선물"
 export const futureName = (label: string) => /^([A-Z0-9]{2,4}) /.exec(label)?.[1] ?? `${shortName(label)} 선물`;
 // 주가지수 선물에서도 하루 안의 움직임으로 만드는 지표는 선물 값입니다(krx.ts의 withIntraday).

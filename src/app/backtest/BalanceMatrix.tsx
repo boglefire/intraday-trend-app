@@ -23,7 +23,7 @@ export default function BalanceMatrix() {
                   <td key={c.group + c.dir} className="p-2 align-top">
                     <div className="flex flex-wrap gap-1">
                       {xs.length ? xs.map((v) => (
-                        <span key={v.out} className={`chip ${v.diff > 0 ? "chip-good" : "chip-hot"}`} title={`하위 ${signed(v.low, 2)} · 가운데 ${signed(v.mid, 2)} · 상위 ${signed(v.high, 2)} (네 시기 중 ${v.same}번 같은 방향)`}>
+                        <span key={v.out} className={`chip ${v.diff > 0 ? "chip-good" : "chip-hot"}`} title={`하위 ${signed(v.low, 2)}, 가운데 ${signed(v.mid, 2)}, 상위 ${signed(v.high, 2)} (네 시기 중 ${v.same}번 같은 방향)`}>
                           {OUT[v.out]} {v.out === "DD60" ? (v.diff > 0 ? "얕음" : "깊음") : v.diff > 0 ? "높음" : "낮음"}
                         </span>
                       )) : <span className="text-ink-2">–</span>}

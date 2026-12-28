@@ -49,11 +49,13 @@
 @layer components {
   .panel { @apply rounded-xl border bg-surface; }
   .btn { @apply inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border bg-surface px-3 text-sm font-medium transition-colors hover:bg-raised disabled:opacity-50; }
+  /* 화면마다 하나뿐인 주된 단추 */
+  .btn-main { @apply border-accent bg-accent text-surface hover:bg-accent hover:opacity-90; }
   .field { @apply h-9 rounded-lg border px-2.5 text-sm; }
   /* 나란한 선택 단추 */
   .seg { @apply inline-flex rounded-lg border bg-raised p-0.5; }
   .seg > button { @apply min-h-8 whitespace-nowrap rounded-md px-2.5 text-sm text-ink-2 transition-colors hover:text-ink; }
-  .seg > button[aria-pressed="true"] { @apply bg-surface font-semibold text-ink; box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.08); }
+  .seg > button[aria-pressed="true"] { @apply bg-surface text-ink; box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.08); }
   .chip { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-[13px] font-medium leading-5; }
   .chip-good { @apply border-good-line bg-good-soft font-semibold text-good; }
   .chip-hot { @apply border-hot-line bg-hot-soft font-semibold text-hot; }
@@ -64,6 +66,8 @@
   .tbl th { @apply bg-raised p-2 font-medium text-ink-2; }
   .tabs-scroll { overflow-x: auto; scrollbar-width: none; }
   .scroll-x { overflow-x: auto; scrollbar-width: thin; }
+  /* 손가락으로 누르는 기기에서는 단추와 입력 칸을 44px로 */
+  @media (pointer: coarse) { .btn, .field { min-height: 2.75rem; } .seg > button, [role="tab"] { min-height: 2.75rem; } .btn.w-9 { width: 2.75rem; } }
   .skeleton { @apply rounded-md bg-raised; animation: pulse 1.4s ease-in-out infinite; }
 }
 @keyframes pulse { 50% { opacity: 0.45; } }

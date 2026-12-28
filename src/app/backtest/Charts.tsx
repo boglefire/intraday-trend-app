@@ -79,7 +79,7 @@ export function EquityGrid() {
           return (
             <div key={k + s} className="rounded-lg border p-2">
               <div className="text-xs font-medium">{label(k, s)}</div>
-              <div className="text-xs text-ink-2 tabular-nums">끝: 그대로 {last.그대로.toFixed(0)} · 기울이기 {last.기울이기.toFixed(0)} ATR</div>
+              <div className="text-xs text-ink-2 tabular-nums">끝: 그대로 {last.그대로.toFixed(0)}, 기울이기 {last.기울이기.toFixed(0)} ATR</div>
               <ResponsiveContainer width="100%" height={150}>
                 <LineChart data={data} margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid stroke={GRID} vertical={false} />
@@ -122,7 +122,7 @@ export function ChanceHist() {
                 <ReferenceLine x={n[k].actual} stroke={BLUE} strokeWidth={2} label={{ value: `실제 ${n[k].actual}개`, position: "insideTopRight", fontSize: 11, fill: "var(--ink)" }} />
               </BarChart>
             </ResponsiveContainer>
-            <p className="text-xs text-ink-2">가로: 통과한 판정 수 · 세로: 그렇게 나온 횟수. 평균 {n[k].mean.toFixed(1)}개, 가장 많을 때 {n[k].max}개.</p>
+            <p className="text-xs text-ink-2">가로: 통과한 판정 수, 세로: 그렇게 나온 횟수. 평균 {n[k].mean.toFixed(1)}개, 가장 많을 때 {n[k].max}개.</p>
           </figure>
         );
       })}
@@ -143,8 +143,8 @@ export function QuintileGrid() {
           const up = x.diff > 0;
           return (
             <div key={x.kind + x.scope + x.ind + x.out} className="rounded-md border p-1.5">
-              <div className="text-xs leading-tight font-medium">{x.scope} · {IND_LABEL[x.ind]}</div>
-              <div className="text-xs leading-tight text-ink-2">→ {OUT_LABEL[x.out as Verdict["out"]]} {up ? "▲" : "▼"} · {x.quint_steps}/4</div>
+              <div className="text-xs leading-tight font-medium">{x.scope}, {IND_LABEL[x.ind]}</div>
+              <div className="text-xs leading-tight text-ink-2">→ {OUT_LABEL[x.out as Verdict["out"]]} {up ? "▲" : "▼"}, {x.quint_steps}/4</div>
               <ResponsiveContainer width="100%" height={60}>
                 <LineChart data={data} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
                   <YAxis hide domain={["auto", "auto"]} />

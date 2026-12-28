@@ -13,7 +13,7 @@ const SECTORS = ["주가지수", "에너지", "금속", "축산", "농산", "통
 const AGREE_COLS = ["niti_ma", "er", "vol_ratio", "adx", "ac60", "trend_frac", "chop_frac"];
 // 분석에 쓴 원래 크기 선물·코인의 이름(앱 목록의 id와 다른 것)
 const TARGET_NAME: Record<string, string> = { CL: "WTI 원유", GC: "금", HG: "구리", BTC: "비트코인", ETH: "이더리움" };
-const PAIR_NAME: Record<string, string> = { "코스피200↔IDX-KS200": "코스피200 선물 · 지수", "ES↔IDX-SPX": "S&P500 선물 · 지수", "NQ↔IDX-NDX": "나스닥100 선물 · 지수", "YM↔IDX-DJI": "다우 선물 · 지수" };
+const PAIR_NAME: Record<string, string> = { "코스피200↔IDX-KS200": "코스피200 선물, 지수", "ES↔IDX-SPX": "S&P500 선물, 지수", "NQ↔IDX-NDX": "나스닥100 선물, 지수", "YM↔IDX-DJI": "다우 선물, 지수" };
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? "–" : `${Math.round(v * 100)}%`);
 
 function find(kind: string, scope: string, ind: string, out: string): Verdict | undefined {
@@ -25,7 +25,7 @@ function VCell({ v }: { v?: Verdict }) {
   const title = [
     `상위−하위 ${fmtDiff(v.out, v.diff)} (99% 구간 ${fmtDiff(v.out, v.ci99[0])} ~ ${fmtDiff(v.out, v.ci99[1])})`,
     ...v.period_diffs.map((d, i) => `${periods[i]}: ${fmtDiff(v.out, d)}`),
-    `같은 방향 시기 ${v.same_dir_periods}/4 · 종목 ${v.n_targets}개`,
+    `같은 방향 시기 ${v.same_dir_periods}/4, 종목 ${v.n_targets}개`,
   ].join("\n");
   const cls = v.useful ? (v.diff > 0 ? "bg-good-soft text-good font-semibold" : "bg-hot-soft text-hot font-semibold") : "text-ink-2";
   return (
@@ -93,9 +93,9 @@ function RuleBacktest() {
   const per = ["시기1", "시기2", "시기3", "시기4"];
   return (
     <section className="bg-surface border rounded-xl p-4 space-y-2">
-      <h2 className="text-lg font-semibold">운용 규칙으로 바꿨을 때 (비중 조절 백테스트)</h2>
+      <h2 className="text-lg font-semibold">추세 국면에 따라 비중을 조절했다면</h2>
       <p className="text-[13px] text-ink-2">
-        차트의 판단과 같은 점수로 그날 종가에 다음 날 비중을 정했습니다. &apos;줄이기&apos;는 불리한 쪽이면 0.5, &apos;기울이기&apos;는 불리 0.5 · 유리 1.5, 나머지는 1입니다. 비중을 바꾼 만큼 0.03 ATR을 비용으로 뺐습니다.
+        차트의 판단과 같은 점수로 그날 종가에 다음 날 비중을 정했습니다. &apos;줄이기&apos;는 불리한 쪽이면 0.5, &apos;기울이기&apos;는 불리 0.5, 유리 1.5, 나머지는 1입니다. 비중을 바꾼 만큼 0.03 ATR을 비용으로 뺐습니다.
         손익은 데이는 장중 돌파, 스윙은 5일 채널 돌파의 날마다 값이고 종목마다 같은 비중으로 섞었습니다. 샤프는 비중 크기와 상관없는 비교입니다. 데이 미국은 쓸 판정(추세일·돌파)이 없어 뺐습니다.
       </p>
       <SharpeBars />
@@ -119,7 +119,7 @@ function RuleBacktest() {
                 if (!all) return null;
                 return (
                   <tr key={k + s + m} className={i === 2 ? "border-b" : ""}>
-                    {i === 0 && <td className="p-2 align-top font-medium whitespace-nowrap" rowSpan={3}>{k} · {s}</td>}
+                    {i === 0 && <td className="p-2 align-top font-medium whitespace-nowrap" rowSpan={3}>{s} {k}</td>}
                     <td className="p-1 whitespace-nowrap">{m}</td>
                     <td className={`p-1 text-center tabular-nums ${m !== "그대로" && all.sharpe > base("전체") ? "text-good font-semibold" : m !== "그대로" ? "text-bad" : ""}`}>{signed(all.sharpe, 2, false)}</td>
                     {per.map((p) => {
@@ -254,7 +254,7 @@ function ScaleUp() {
                   <td className="p-2 whitespace-nowrap">{a}</td>
                   {["b", "c", "d"].map((m) => {
                     const x = s.policy!.find((p) => p.account === a && p.mode === m && p.pnl === "샤프 0.5로 맞춤");
-                    return <td key={m} className="p-2 text-center tabular-nums">{x ? `${x.better}/${x.n} · 연 ${signed(x.dcagr * 100, 1)}%p · 낙폭 ${signed(x.dmdd * 100, 1)}%p` : "–"}</td>;
+                    return <td key={m} className="p-2 text-center tabular-nums">{x ? `${x.better}/${x.n}, 연 ${signed(x.dcagr * 100, 1)}%p, 낙폭 ${signed(x.dmdd * 100, 1)}%p` : "–"}</td>;
                   })}
                 </tr>
               ))}
@@ -295,11 +295,11 @@ function ScaleUpSymbols() {
         <summary className="link w-fit text-[13px]">판정마다 숫자 보기</summary>
       <div className="overflow-x-auto mt-2">
         <table className="w-full text-[13px]">
-          <thead className="bg-raised text-ink-2"><tr><th className="text-left p-2">묶음 · 방향</th><th className="text-left p-2">상태</th><th className="text-left p-2">결과</th><th className="p-2">하위 1/3</th><th className="p-2">가운데</th><th className="p-2">상위 1/3</th><th className="p-2">네 시기</th></tr></thead>
+          <thead className="bg-raised text-ink-2"><tr><th className="text-left p-2">묶음, 방향</th><th className="text-left p-2">상태</th><th className="text-left p-2">결과</th><th className="p-2">하위 1/3</th><th className="p-2">가운데</th><th className="p-2">상위 1/3</th><th className="p-2">네 시기</th></tr></thead>
           <tbody>
             {vs.map((v, i) => (
               <tr key={i} className={`border-t ${usable(v.group, v.dir) ? "" : "text-ink-2"}`}>
-                <td className="p-2 whitespace-nowrap">{v.kind} {v.group} · {v.dir}{usable(v.group, v.dir) ? "" : " (참고)"}</td><td className="p-2 whitespace-nowrap">{SL[v.state]}</td><td className="p-2 whitespace-nowrap">{OL[v.out]}</td>
+                <td className="p-2 whitespace-nowrap">{v.kind} {v.group}, {v.dir}{usable(v.group, v.dir) ? "" : " (참고)"}</td><td className="p-2 whitespace-nowrap">{SL[v.state]}</td><td className="p-2 whitespace-nowrap">{OL[v.out]}</td>
                 <td className="p-2 text-center tabular-nums">{f(v.low)}</td><td className="p-2 text-center tabular-nums">{f(v.mid)}</td><td className="p-2 text-center tabular-nums">{f(v.high)}</td><td className="p-2 text-center">{v.same}/4</td>
               </tr>
             ))}
@@ -310,16 +310,16 @@ function ScaleUpSymbols() {
       <details>
         <summary className="link w-fit text-[13px]">처음 보는 시기 비교 표 보기</summary>
         <table className="mt-2 w-full text-[13px]">
-          <thead className="bg-raised text-ink-2"><tr><th className="text-left p-2">묶음 · 방향</th><th className="p-2">늘 때 좋은 상태만</th><th className="p-2">줄 때 나쁜 상태만</th><th className="p-2">둘 다</th><th className="p-2">판단</th></tr></thead>
+          <thead className="bg-raised text-ink-2"><tr><th className="text-left p-2">묶음, 방향</th><th className="p-2">늘 때 좋은 상태만</th><th className="p-2">줄 때 나쁜 상태만</th><th className="p-2">둘 다</th><th className="p-2">판단</th></tr></thead>
           <tbody>
             {keys.map((k) => {
               const [kind, g, d] = k.split("|");
               return (
                 <tr key={k} className="border-t">
-                  <td className="p-2 whitespace-nowrap">{kind} {g} · {d}</td>
+                  <td className="p-2 whitespace-nowrap">{kind} {g}, {d}</td>
                   {["b", "c", "d"].map((m) => {
                     const x = s.policy!.find((p) => `${p.kind}|${p.group}|${p.dir}` === k && p.mode === m);
-                    return <td key={m} className="p-2 text-center tabular-nums">{x ? `${Math.round(x.better * 100)}% · ${signed(x.dmar, 3)}` : "–"}</td>;
+                    return <td key={m} className="p-2 text-center tabular-nums">{x ? `${Math.round(x.better * 100)}%, ${signed(x.dmar, 3)}` : "–"}</td>;
                   })}
                   <td className="p-2 text-center">{usable(g, d) ? "쓸 만함" : "참고"}</td>
                 </tr>
@@ -327,7 +327,7 @@ function ScaleUpSymbols() {
             })}
           </tbody>
         </table>
-        <p className="mt-1 text-[13px] text-ink-2">종목 × 빼 둔 시기 가운데 매월 그대로 반영할 때보다 수익/낙폭 비율이 높았던 비율 · 평균 차이(샤프 0.5로 맞춘 손익). &apos;쓸 만함&apos; = 셋 중 하나라도 50% 이상이고 평균이 플러스이며, 만기 교체 보정을 엄격하게 해도 그럴 것.</p>
+        <p className="mt-1 text-[13px] text-ink-2">종목 × 빼 둔 시기 가운데 매월 그대로 반영할 때보다 수익/낙폭 비율이 높았던 비율, 평균 차이(샤프 0.5로 맞춘 손익). &apos;쓸 만함&apos; = 셋 중 하나라도 50% 이상이고 평균이 플러스이며, 만기 교체 보정을 엄격하게 해도 그럴 것.</p>
       </details>
     </section>
   );
@@ -361,12 +361,12 @@ function Robustness() {
               const same = (d: number | null | undefined) => (d === null || d === undefined || !Number.isFinite(d) ? "text-ink-2" : Math.sign(d) === Math.sign(x.diff) ? "" : "text-bad font-semibold");
               return (
                 <tr key={x.kind + x.scope + x.ind + x.out} className="border-b">
-                  <td className="p-2 whitespace-nowrap">{x.kind} · {x.scope}</td>
+                  <td className="p-2 whitespace-nowrap">{x.scope} {x.kind}</td>
                   <td className="p-2 whitespace-nowrap">{IND_LABEL[x.ind]} → {OUT_LABEL[x.out]}</td>
                   <td className="p-1 text-center tabular-nums font-semibold">{fmtDiff(x.out, x.diff)}</td>
                   <td className={`p-1 text-center tabular-nums ${same(x.vol_ctrl)}`}>{x.vol_ctrl === null ? "(자신)" : fmtDiff(x.out, x.vol_ctrl)}</td>
                   <td className="p-1 text-center tabular-nums whitespace-nowrap" title={x.quint.map((q) => fmtLevel(x.out, q)).join(" → ")}>
-                    {x.quint.map((q) => fmtLevel(x.out, q)).join(" · ")} <span className={x.quint_steps >= 3 ? "text-good" : "text-bad"}>({x.quint_steps}/4)</span>
+                    {x.quint.map((q) => fmtLevel(x.out, q)).join(", ")} <span className={x.quint_steps >= 3 ? "text-good" : "text-bad"}>({x.quint_steps}/4)</span>
                   </td>
                   {[x.h5, x.h10, x.h20, x.h40].map((d, i) => <td key={i} className={`p-1 text-center tabular-nums ${same(d)}`}>{fmtDiff(x.out, d)}</td>)}
                   <td className={`p-1 text-center tabular-nums ${same(x.long)}`}>{x.long === null ? "–" : fmtDiff("S1", x.long)}</td>
@@ -402,7 +402,7 @@ export function VerdictTab() {
       <section className="bg-surface border rounded-xl p-4 space-y-3">
         <h2 className="text-lg font-semibold">스윙 트레이딩 판정표 (섹터별)</h2>
         <p className="text-[13px] text-ink-2">
-          섹터마다 따로 판정합니다. &apos;널리&apos;는 두 섹터 이상에서 같은 방향으로 통과한 경우입니다. 해외 선물은 예스트레이더 연결선물(2003년부터, 그 전은 Yahoo 비율 연결)이고 만기 교체 갭을 보정했습니다. 주가지수는 지수 일봉 10개로 판정했습니다. 코인의 네 시기는 {RESULTS.coin_periods.join(" · ")}입니다. &apos;전체&apos;는 코인을 뺀 합산이며 참고용입니다.
+          섹터마다 따로 판정합니다. &apos;널리&apos;는 두 섹터 이상에서 같은 방향으로 통과한 경우입니다. 해외 선물은 예스트레이더 연결선물(2003년부터, 그 전은 Yahoo 비율 연결)이고 만기 교체 갭을 보정했습니다. 주가지수는 지수 일봉 10개로 판정했습니다. 코인의 네 시기는 {RESULTS.coin_periods.join(", ")}입니다. &apos;전체&apos;는 코인을 뺀 합산이며 참고용입니다.
         </p>
         <VerdictTable kind="스윙" scopes={[...SECTORS, "전체"]} outs={["S1", "S2"]} />
       </section>
@@ -453,9 +453,9 @@ export function RobustTab() {
             <tbody>
               {RESULTS.walkForward.map((w) => (
                 <tr key={w.kind + w.scope + w.ind + w.out} className="border-b">
-                  <td className="p-2 whitespace-nowrap">{w.kind} · {w.scope}</td>
+                  <td className="p-2 whitespace-nowrap">{w.scope} {w.kind}</td>
                   <td className="p-2 whitespace-nowrap">{IND_LABEL[w.ind]} → {OUT_LABEL[w.out as Verdict["out"]]}</td>
-                  <td className="p-1 text-center">{w.most_chosen.replace("n", "").replace("/w", "일 · ")}일</td>
+                  <td className="p-1 text-center">{w.most_chosen.replace("n", "").replace("/w", "일, ")}일</td>
                   <td className="p-1 text-center tabular-nums">{fmtDiff(w.out as Verdict["out"], w.gain)}</td>
                   {w.period_gain.map((g, i) => <td key={i} className="p-1 text-center tabular-nums text-ink-2">{fmtDiff(w.out as Verdict["out"], g)}</td>)}
                   <td className={`p-1 text-center ${w.better ? "text-good font-semibold" : "text-ink-2"}`}>{w.better ? "나음" : "고정 유지"}</td>
@@ -503,7 +503,7 @@ export function MethodTab() {
           <li><b>자료</b>: 국내 선물은 2019년까지 예스트레이더 연결선물, 그 뒤 data.go.kr 근월물. 해외 선물은 예스트레이더 연결선물(2003년부터)에 앞부분을 Yahoo(비공식) 원래 크기 선물로 비율 연결. 미니·마이크로는 원래 크기 선물로 분석했습니다. 해외 선물은 전날 ATR의 2배 넘는 시가 갭을 만기 교체로 보고 비율 보정했는데(23종목 1,277일), 진짜 밤사이 갭도 일부 지워졌을 수 있습니다(축산은 보정 전후 부호가 바뀐 칸이 14칸 중 4칸).</li>
           <li><b>주가지수는 지수로</b>(2026-12-22): 연결선물은 월물 교체 때의 가격 차이가 끼어들고, 작은 차이는 위 보정에도 걸리지 않습니다. 실제 매매는 월물을 갈아타 순수 움직임만 손익이 되므로 주가지수 스윙의 판정·비중 규칙·잔고 반영을 지수 10개로 다시 검증해 바꿨습니다. 교체 차이를 뺀 선물 손익에 대해서도 지수 ADX와 선물 ADX의 효과는 비슷했습니다(−0.44, −0.43 ATR). 합산·우연 점검·종목별·계좌별 결과까지 모두 지수 기준으로 다시 계산했습니다. 지표와 설정은 바꾸지 않았습니다. 국내 데이는 하루 안의 움직임이라 선물로 봅니다. 지수로 바꾸면 몸통 크기와 추세일 비율이 검증을 통과하지 못했습니다.</li>
           <li><b>흉내 낸 매매</b>: 결과는 일봉으로 흉내 낸 장중 돌파(시가 ± 전날 범위의 절반, 수수료 0.03 ATR)와 5일 채널 돌파입니다. 실제 분봉 시스템의 피라미딩이나 개별 필터가 들어간 손익과는 다를 수 있습니다.</li>
-          <li><b>변동성 비중·분산·성적표</b>(2026-12-22): 변동성 비중은 낙폭이 전체와 네 시기 중 셋 이상에서 줄고, 샤프가 0.05 넘게 나빠지지 않고, 종목 60% 이상에서 줄 때만 통과입니다. 함께 잃는 위험은 스윙 손익의 주간 상관으로 쟀습니다. 성적표는 주가지수 스윙 규칙을 고정하고 그날 이후의 결과만 셉니다. 세 가지 모두 결과를 보기 전에 기준을 문서에 적었습니다.</li>
+          <li><b>계약 수 조절, 분산, 성적표</b>(2026-12-22): 계약 수 조절은 낙폭이 전체와 네 시기 중 셋 이상에서 줄고, 샤프가 0.05 넘게 나빠지지 않고, 종목 60% 이상에서 줄 때만 통과입니다. 함께 잃는 위험은 스윙 손익의 주간 상관으로 쟀습니다. 성적표는 주가지수 스윙 규칙을 고정하고 그날 이후의 결과만 셉니다. 세 가지 모두 결과를 보기 전에 기준을 문서에 적었습니다.</li>
           <li><b>남은 한계</b>: 종목 목록을 지금 정했습니다(살아남은 종목 위주). 금리는 국내 10년국채 하나, 통화는 둘뿐이라 표본이 적습니다. 코인은 주말도 거래해 &apos;20일&apos;이 달력 약 3주입니다.</li>
         </ul>
       </details>

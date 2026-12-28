@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { boardColumns, buildPlan, contracts, headline, isMine, whyOf } from "../src/lib/plan";
+import { adjustText, buildPlan, contracts, headline, isMine, whyOf } from "../src/lib/plan";
 import type { OverviewRow } from "../src/lib/overview";
 
 const row = (id: string, label: string, o: Partial<OverviewRow> = {}) =>
@@ -18,13 +18,13 @@ test("fixed contracts: one multiplier per market from volatility only", () => {
   assert.deepEqual(p.map((x) => [x.name, x.mult, x.act]), [["코스피200", 0.95, "keep"], ["S&P500", 0.62, "cut"], ["금", 1.3, "add"]]);
   assert.deepEqual(p[0].futures.map((f) => f.name), ["코스피200 선물", "미니코스피200 선물"]);
   assert.equal(p[2].futures[0].name, "MGC");
-  assert.equal(whyOf(p[1], "fixed"), "평소의 1.6배로 흔들림");
+  assert.equal(whyOf(p[1]), "평소의 1.6배로 흔들립니다. 지난주: 30% 줄이기.");
 });
 
 test("ATR sizing: only the validated equity regime, never multiplied by volatility", () => {
   const p = buildPlan(rows, { w: 0.6, asOf: "2026-12-18" }, "atr");
   assert.deepEqual(p.map((x) => [x.name, x.mult]), [["코스피200", 1.5], ["S&P500", 0.5]]);
-  assert.equal(whyOf(p[1], "atr"), "추세가 과열 (ADX 위치 87)");
+  assert.equal(whyOf(p[1]), "추세 국면이 과열입니다.");
 });
 
 test("the Nasdaq day system is its own line and never goes above 1", () => {
@@ -42,14 +42,12 @@ test("contracts round down; coins keep decimals", () => {
 
 test("the headline speaks about my symbols once contracts are entered", () => {
   const p = buildPlan(rows, null, "fixed"), mine = p.filter((x) => isMine(x, { MES: 10 }));
-  assert.equal(headline(p, "fixed", false).big, "이번 주는 3개 가운데 1개의 계약 수를 줄일 때");
-  assert.deepEqual(headline(mine, "fixed", true), { big: "이번 주는 내 종목 1개 가운데 1개의 계약 수를 줄일 때", small: "줄이기: S&P500 ×0.62." });
+  assert.equal(headline(p, "fixed", false).big, "이번 주는 1개의 계약 수를 줄이세요");
+  assert.equal(headline(mine, "fixed", true).big, "이번 주는 내 종목 1개의 계약 수를 줄이세요");
+  assert.equal(headline(p.filter((x) => x.act === "keep"), "fixed", false).big, "이번 주는 모두 평소 계약 수대로 하세요");
   assert.equal(headline([], "fixed", false).big, "판단을 받지 못했습니다");
 });
 
-test("the board holds every market with a multiplier or a regime, once", () => {
-  const more = [...rows, row("LE", "LE 생우", { sector: "축산", side: 1 }), row("BTCUSDT", "BTCUSDT (Binance 선물)", { group: "코인", sector: "코인", side: -1, size: { w: 0.45, asOf: "2026-12-20" } })];
-  const b = boardColumns(more, buildPlan(more, null, "fixed"));
-  assert.deepEqual(b.map((c) => [c.t, c.items.map((x) => x.name)]), [["주가지수", ["코스피200", "S&P500"]], ["금속·농산·축산", ["금", "생우"]], ["코인", ["BTCUSDT"]]]);
-  assert.equal(b[1].items[1].p, undefined); // 축산은 배수 없이 국면만
+test("a multiplier reads as what to do", () => {
+  assert.deepEqual([0.62, 0.95, 1.5, 0.5].map(adjustText), ["38% 줄이기", "평소대로", "50% 늘리기", "50% 줄이기"]);
 });
